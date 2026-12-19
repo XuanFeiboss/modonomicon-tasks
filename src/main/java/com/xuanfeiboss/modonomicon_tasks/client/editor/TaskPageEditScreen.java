@@ -348,7 +348,9 @@ public class TaskPageEditScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        // Render the blurred world background and widgets once at the base layer.
+        // Calling renderBackground here and again inside super.render() blurred our own editor content.
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         Component title = Component.translatable("editor.modonomicon_tasks.page_editor.title");
         guiGraphics.drawString(this.font, title, MARGIN, 6, COLOR_ACCENT, false);
@@ -397,7 +399,6 @@ public class TaskPageEditScreen extends Screen {
         }
         guiGraphics.disableScissor();
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         int statusY = panelBottom + 24;
         if (this.statusMessage != null) {

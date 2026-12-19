@@ -370,7 +370,9 @@ public class TaskEditScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        // Render the blurred world background and widgets once at the base layer.
+        // Calling renderBackground here and again inside super.render() blurred our own editor content.
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         Component title = Component.translatable("editor.modonomicon_tasks.task_editor.title");
         guiGraphics.drawString(this.font, title, MARGIN, 6, COLOR_ACCENT, false);
@@ -406,7 +408,6 @@ public class TaskEditScreen extends Screen {
         guiGraphics.drawString(this.font, this.font.plainSubstrByWidth(rewardText, this.width - MARGIN * 2),
                 MARGIN, rewardY, COLOR_MUTED, false);
 
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
         int statusY = this.height - 60 + 6;
         if (this.statusMessage != null) {
