@@ -113,6 +113,7 @@
   "editor.modonomicon_tasks.task_editor.page_submit": "提交与自动完成",
   "editor.modonomicon_tasks.task_editor.editing": "正在修改已有任务",
   "editor.modonomicon_tasks.task_editor.creating": "正在创建新任务",
+  "editor.modonomicon_tasks.task_editor.summary": "任务概要",
   "editor.modonomicon_tasks.field.page_title": "页面标题",
   "editor.modonomicon_tasks.field.page_text": "页面简介",
   "editor.modonomicon_tasks.field.page_unlock": "页面解锁条件",
