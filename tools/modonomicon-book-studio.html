@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modonomicon 书籍工作室 · 单文件可视化编辑器</title>
+<style>
+:root{
+  --ink:#2c2418; --ink-soft:#5e5140; --paper:#f1e9d8; --paper-2:#fffcf6; --line:#d9cdb7;
+  --forest:#1c2923; --forest-2:#26382f; --forest-line:#3a5145; --cream:#f5ecd8; --gold:#d3a24a; --gold-2:#f0c36a;
+  --rust:#9b5b32; --green:#2f7d54; --danger:#a6473c; --shadow:0 10px 28px rgba(28,26,20,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(circle at 12% 8%, rgba(211,162,74,.14), transparent 26rem),
+    radial-gradient(circle at 88% 12%, rgba(47,125,84,.12), transparent 30rem),
+    var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  font-size:14px; line-height:1.5;
+}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky; top:0; z-index:60; height:64px; display:flex; align-items:center; gap:16px;
+  padding:0 22px; background:linear-gradient(90deg,#16211c,#22342b 60%,#1b2922);
+  color:var(--cream); border-bottom:2px solid var(--gold); box-shadow:0 4px 18px rgba(15,22,18,.25);
+}
+.brand{display:flex; align-items:center; gap:11px; min-width:250px}
+.brand-mark{width:36px; height:36px; border-radius:9px; background:#2e4438; border:1px solid #7d673d; display:grid; place-items:center; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.brand-title{display:flex; flex-direction:column; line-height:1.15}
+.brand-title strong{font-family:Georgia,"Songti SC",serif; font-size:17px; letter-spacing:.5px; color:#f8e7bf}
+.brand-title small{font-size:10px; letter-spacing:1.4px; color:#a9bba9; text-transform:uppercase}
+.toolbar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex:1; justify-content:flex-end}
+.btn{
+  border:1px solid #6f6045; background:rgba(255,255,255,.04); color:#f3e7ce;
+  padding:7px 12px; border-radius:8px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px;
+  transition:.15s ease; white-space:nowrap;
+}
+.btn:hover{background:rgba(255,255,255,.1); border-color:#c8a35f; color:#fff4d9}
+.btn.primary{background:linear-gradient(180deg,#e3b563,#c58f36); border-color:#a87525; color:#22170a; font-weight:700}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{border-color:transparent; background:transparent}
+.btn.danger{color:#ffd8d0; border-color:#7b443d}
+.btn.small{padding:4px 8px; font-size:11.5px; border-radius:6px}
+.btn.icon{padding:4px 6px; min-width:26px; justify-content:center}
+
+/* ===== 主布局 ===== */
+.layout{
+  display:grid; grid-template-columns:282px minmax(0,1fr) 404px; gap:16px;
+  padding:16px 20px 42px; max-width:1920px; margin:0 auto; align-items:start;
+}
+.panel{
+  background:var(--paper-2); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
+}
+
+/* ===== 侧栏 ===== */
+.sidebar{
+  position:sticky; top:80px; max-height:calc(100vh - 96px); overflow:auto;
+  background:linear-gradient(180deg,#1d2b24,#1a2620); color:#efe4cb; border:1px solid #34483c;
+  border-radius:16px; padding:13px 11px 14px; box-shadow:0 12px 30px rgba(17,23,19,.25);
+}
+.sidebar::-webkit-scrollbar,.editor::-webkit-scrollbar,.preview::-webkit-scrollbar{width:8px}
+.sidebar::-webkit-scrollbar-thumb{background:#405649; border-radius:8px}
+.side-head{display:flex; align-items:center; justify-content:space-between; padding:2px 5px 10px; border-bottom:1px solid #34483c; margin-bottom:9px}
+.side-head span{font-size:11px; letter-spacing:1.5px; color:#a9bba9; text-transform:uppercase; font-weight:700}
+.side-actions{display:flex; gap:5px}
+.tree-book{
+  display:flex; align-items:center; gap:9px; padding:9px 10px; border-radius:10px; cursor:pointer;
+  border:1px solid transparent; margin-bottom:7px;
+}
+.tree-book:hover{background:rgba(255,255,255,.05)}
+.tree-book.active{background:linear-gradient(90deg,rgba(211,162,74,.22),rgba(211,162,74,.05)); border-color:#8f7241}
+.tree-book .book-glyph{width:34px; height:40px; border-radius:4px 7px 7px 4px; background:linear-gradient(135deg,#2e5a43,#1e3d2e); border:1px solid #b58a46; box-shadow:inset 4px 0 0 #173024; display:grid; place-items:center; font-size:16px; flex:none}
+.tree-book .meta{display:flex; flex-direction:column; min-width:0; flex:1}
+.tree-book .meta strong{font-family:Georgia,"Songti SC",serif; font-size:14px; color:#f6e7c6; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tree-book .meta span{font-size:10.5px; color:#9eb2a5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tree-section-label{display:flex; align-items:center; justify-content:space-between; padding:8px 6px 4px; font-size:10.5px; letter-spacing:1.2px; color:#9eb2a5; text-transform:uppercase}
+.tree-item{border-radius:8px; margin-bottom:2px}
+.tree-row{display:flex; align-items:center; gap:6px; padding:6px 7px; border-radius:8px; cursor:pointer; min-height:32px}
+.tree-row:hover{background:rgba(255,255,255,.055)}
+.tree-row.active{background:rgba(211,162,74,.18); box-shadow:inset 2px 0 0 var(--gold)}
+.tree-row .caret{width:14px; color:#9eb2a5; font-size:9px; flex:none; text-align:center}
+.tree-row .label{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12.5px}
+.tree-row .label small{display:block; font-size:10px; color:#9eb2a5; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tree-row .count{font-size:10px; color:#b9c8be; background:#2a3d33; border-radius:99px; padding:1px 6px; flex:none}
+.row-tools{display:flex; gap:2px; flex:none; opacity:.55}
+.tree-row:hover .row-tools,.tree-row.active .row-tools{opacity:1}
+.mini-btn{border:0; background:transparent; color:#d9cbb0; padding:2px 4px; border-radius:5px; font-size:12px; line-height:1}
+.mini-btn:hover{background:rgba(255,255,255,.12); color:#ffe7b0}
+.tree-children{margin-left:12px; padding-left:8px; border-left:1px dashed #3d5447}
+.tree-pages{margin-left:8px; padding-left:8px; border-left:1px dashed #3d5447; margin-bottom:5px}
+.page-row{display:flex; align-items:center; gap:6px; padding:4px 6px; border-radius:7px; cursor:pointer; font-size:11.5px; color:#d9cfba}
+.page-row:hover{background:rgba(255,255,255,.055)}
+.page-row.active{background:rgba(211,162,74,.17); color:#fff1cf; box-shadow:inset 2px 0 0 var(--gold)}
+.type-dot{width:8px; height:8px; border-radius:2px; flex:none; background:#d3a24a}
+.type-dot.text{background:#c9a15b}.type-dot.task{background:#55a879}.type-dot.spotlight{background:#8c78c7}.type-dot.image{background:#c06a5a}.type-dot.empty{background:#8f887b}.type-dot.raw{background:#5c8aa8}
+.page-row .page-title{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sidebar-empty{padding:12px 8px; font-size:12px; color:#9eb2a5}
+.side-foot{margin-top:10px; padding-top:10px; border-top:1px solid #34483c; display:flex; flex-direction:column; gap:6px}
+.side-note{font-size:10.5px; color:#92a69a; padding:0 4px; line-height:1.5}
+
+/* ===== 编辑区 ===== */
+.editor{
+  background:var(--paper-2); border:1px solid var(--line); border-radius:16px; padding:20px 22px 26px;
+  min-height:640px; box-shadow:var(--shadow); min-width:0;
+}
+.crumb{display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--ink-soft); margin-bottom:8px; flex-wrap:wrap}
+.crumb .sep{opacity:.45}
+.crumb b{color:var(--rust); font-weight:600}
+.title-row{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #e6dcc9}
+.title-row h1{margin:0; font-family:Georgia,"Songti SC","SimSun",serif; font-size:24px; font-weight:700; color:#2a2116; line-height:1.25}
+.title-row p{margin:4px 0 0; color:var(--ink-soft); font-size:12.5px}
+.badge{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:700; letter-spacing:.3px; background:#efe3cb; color:#6f5325; border:1px solid #dcc69f}
+.badge.task{background:#e1f1e4; color:#256844; border-color:#bcdcc5}
+.badge.text{background:#f3ead8; color:#7d5d27; border-color:#e1cca8}
+.badge.spotlight{background:#eceaf8; color:#554390; border-color:#cfc8ea}
+.badge.image{background:#f9e7e2; color:#8d4437; border-color:#e8c5bd}
+.badge.raw{background:#e5eef4; color:#365f7a; border-color:#bfd4e2}
+.section{
+  background:#fbf7ee; border:1px solid #e5dac6; border-radius:12px; padding:15px 16px; margin-bottom:14px;
+}
+.section > h2{margin:0 0 12px; font-size:13px; letter-spacing:.6px; color:#6f5325; display:flex; align-items:center; gap:8px; text-transform:uppercase}
+.section > h2::before{content:""; width:4px; height:14px; border-radius:3px; background:var(--gold); display:inline-block}
+.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 13px}
+.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px 13px}
+.field{display:flex; flex-direction:column; gap:5px; min-width:0}
+.field > .label{font-size:11.5px; font-weight:700; color:#564733; letter-spacing:.2px}
+.field .hint{font-size:10.5px; color:#8b7b63; line-height:1.4}
+.inp{
+  width:100%; border:1px solid #cfc1a8; background:#fffefb; color:var(--ink); border-radius:8px;
+  padding:8px 10px; font-size:13px; min-height:36px; outline:none; transition:.15s;
+}
+textarea.inp{resize:vertical; min-height:82px; line-height:1.6}
+.inp:focus{border-color:#b6873e; box-shadow:0 0 0 3px rgba(211,162,74,.18)}
+.inp.mono{font-family:"JetBrains Mono","SFMono-Regular",Consolas,monospace; font-size:12px}
+.check-row{display:flex; align-items:center; gap:8px; padding:5px 0; font-size:12.5px; color:#4f4030; cursor:pointer}
+.check-row input{accent-color:#a9772d; width:15px; height:15px}
+.span2{grid-column:1/-1}
+.btn-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.btn.soft{background:#f3ead8; color:#62491e; border-color:#d6c19a}
+.btn.soft:hover{background:#ece0c8; border-color:#b99458}
+.btn.accent{background:#1f4a37; border-color:#173a2b; color:#f5ecd8}
+.btn.accent:hover{background:#285c45}
+.page-list{display:flex; flex-direction:column; gap:7px}
+.page-item{display:flex; align-items:center; gap:9px; border:1px solid #e1d5c0; border-radius:9px; padding:8px 9px; background:#fffdf8; cursor:pointer}
+.page-item:hover{border-color:#c5a26a; background:#fff9ec}
+.page-item.active{border-color:#b6873e; background:#fdf3dd; box-shadow:inset 3px 0 0 #b6873e}
+.page-item .num{width:22px; height:22px; border-radius:6px; background:#efe3cb; display:grid; place-items:center; font-size:10.5px; font-weight:700; color:#755a2d; flex:none}
+.page-item .info{flex:1; min-width:0; display:flex; flex-direction:column}
+.page-item .info strong{font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.page-item .info span{font-size:10.5px; color:#88775e; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.task-card{border:1px solid #dfd3bd; border-left:4px solid #3f8a61; border-radius:10px; padding:12px 13px 13px; margin-bottom:10px; background:#fffdf8}
+.task-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px}
+.task-head .task-title{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700; color:#2d4536; min-width:0}
+.task-head .task-title span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.task-index{font-size:10px; background:#e2f0e5; color:#2c7650; padding:1px 7px; border-radius:99px; font-weight:700; flex:none}
+.subpanel{border:1px dashed #dccfb9; border-radius:8px; padding:10px; margin-top:4px; background:#faf5ea}
+.subpanel-title{font-size:10.5px; letter-spacing:.7px; color:#8a6b39; font-weight:700; margin-bottom:8px; text-transform:uppercase}
+.hint-box{font-size:11.5px; color:#75644d; background:#f5eddf; border:1px solid #e4d5bd; border-radius:9px; padding:9px 11px; line-height:1.65}
+.hint-box code{font-family:Consolas,monospace; font-size:11px; background:#eadfca; padding:1px 4px; border-radius:4px}
+.empty-state{padding:26px 14px; text-align:center; color:#8b7a60; background:#faf5eb; border:1px dashed #d8c8ac; border-radius:12px}
+.cond-box{background:#f7f1e4; border:1px solid #e1d3bb; border-radius:10px; padding:11px 12px}
+.cond-row{display:grid; grid-template-columns:180px minmax(0,1fr); gap:10px}
+
+/* ===== 预览区 ===== */
+.preview{
+  position:sticky; top:80px; max-height:calc(100vh - 96px); overflow:auto;
+  background:linear-gradient(180deg,#241c15,#1c1610); border:1px solid #5a4630; border-radius:16px;
+  padding:14px; color:#f3e5cb; box-shadow:0 14px 32px rgba(22,17,11,.25);
+}
+.preview::-webkit-scrollbar-thumb{background:#5a4630; border-radius:8px}
+.preview-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:0 2px}
+.preview-head strong{font-family:Georgia,"Songti SC",serif; font-size:14px; color:#f6e4bc; letter-spacing:.4px}
+.preview-head span{font-size:10px; color:#bca986; letter-spacing:1px; text-transform:uppercase}
+.preview-note{font-size:10.5px; color:#bfae90; line-height:1.6; margin-top:10px; padding:8px 10px; background:rgba(255,255,255,.045); border:1px solid rgba(211,162,74,.25); border-radius:9px}
+.book-spread{
+  display:grid; grid-template-columns:1fr 1fr; border-radius:8px; overflow:hidden;
+  box-shadow:0 12px 26px rgba(0,0,0,.38), 0 0 0 1px #6d573a; min-height:330px;
+  background:#e8d9ba;
+}
+.book-page{
+  position:relative; padding:20px 16px 18px; color:#32271a; min-height:330px;
+  background:
+    radial-gradient(circle at 18% 15%, rgba(255,255,255,.55), transparent 28%),
+    radial-gradient(circle at 84% 86%, rgba(130,92,48,.18), transparent 34%),
+    linear-gradient(100deg,#f5ead2,#e6d3ad);
+  font-family:Georgia,"Noto Serif SC","Songti SC","SimSun",serif;
+}
+.book-page.has-bottom{padding-bottom:58px}
+.book-page.left{border-right:1px solid #8d7350; box-shadow:inset -14px 0 20px -16px rgba(77,53,25,.55)}
+.book-page.right{box-shadow:inset 14px 0 20px -16px rgba(77,53,25,.5); background:linear-gradient(100deg,#e9d6b2,#f4e8d0)}
+.book-page::after{content:""; position:absolute; inset:8px; border:1px solid rgba(123,91,48,.22); border-radius:3px; pointer-events:none}
+.bp-title{font-size:16px; font-weight:700; text-align:center; margin:2px 0 4px; letter-spacing:.15em; color:#2f2416}
+.bp-sep{display:flex; align-items:center; gap:7px; color:#5b4528; margin:4px 4px 11px; font-size:9px}
+.bp-sep::before,.bp-sep::after{content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#6e5534)}
+.bp-sep::after{background:linear-gradient(90deg,#6e5534,transparent)}
+.bp-text{font-size:12.2px; line-height:1.72; word-break:break-word}
+.bp-text p{margin:0 0 .45em}
+.bp-text h2,.bp-text h3,.bp-text h4{margin:.55em 0 .3em; font-size:13.5px; color:#2c4134}
+.bp-text blockquote{margin:.4em 0; padding:4px 8px; border-left:2px solid #9b743d; background:rgba(160,117,61,.09); font-size:11.5px}
+.bp-text .md-li{margin:.16em 0; padding-left:4px}
+.bp-text code{font-family:Consolas,monospace; font-size:11px; background:rgba(110,80,40,.12); padding:1px 4px; border-radius:3px}
+.bp-text .md-gap{height:6px}
+.bp-meta{font-family:"PingFang SC","Microsoft YaHei",sans-serif; font-size:11px; color:#5c4b36; line-height:1.65}
+.bp-meta h4{margin:0 0 6px; font-family:Georgia,"Songti SC",serif; font-size:12.5px; color:#5d421f; letter-spacing:.08em}
+.bp-meta .meta-row{display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dotted rgba(110,82,45,.28)}
+.bp-meta .meta-row span:first-child{color:#806a4e}
+.bp-meta .meta-row span:last-child{text-align:right; color:#342818; font-weight:600}
+.bp-bottom{position:absolute; left:12px; right:12px; bottom:10px; display:flex; align-items:center; gap:8px; padding-top:8px; border-top:1px solid rgba(112,82,45,.28); font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+.bp-bottom .item-icon{width:26px; height:26px; border-radius:5px; background:rgba(128,92,45,.16); border:1px solid rgba(104,74,35,.35); display:grid; place-items:center; font-size:15px; position:relative; flex:none}
+.bp-bottom .item-icon .badge-check{position:absolute; right:-5px; top:-6px; width:15px; height:15px}
+.bp-bottom .bottom-text{flex:1; font-size:10px; color:#5c4a34; line-height:1.35}
+.bp-bottom .bottom-text b{display:block; font-size:10.5px; color:#372a1b}
+.bp-bottom .pixel-btn{width:26px; height:26px; border:0; background:rgba(255,245,214,.5); border-radius:5px; display:grid; place-items:center; padding:0; flex:none}
+.px{display:block; shape-rendering:crispEdges}
+.item-chip{display:inline-flex; align-items:center; gap:7px; padding:3px 8px 3px 4px; background:rgba(131,97,53,.1); border:1px solid rgba(112,81,42,.25); border-radius:6px; font-size:10.5px; max-width:100%}
+.item-glyph{width:20px; height:20px; border-radius:4px; background:rgba(120,88,47,.16); display:grid; place-items:center; font-size:13px; flex:none}
+.task-preview-list{margin-top:8px; display:flex; flex-direction:column; gap:6px}
+.task-preview-item{border:1px solid rgba(108,78,40,.24); background:rgba(255,252,242,.55); border-radius:7px; padding:6px 7px}
+.task-preview-item .tp-title{font-size:10.5px; font-weight:700; color:#3b2d1c}
+.task-preview-item .tp-sub{font-size:9.5px; color:#6f5b42; margin-top:2px; line-height:1.45}
+.cover-preview{padding:6px 4px}
+.book-cover{
+  width:min(240px,80%); margin:8px auto 16px; aspect-ratio:3/4.1; border-radius:7px 12px 12px 7px;
+  background:linear-gradient(135deg,#28543e,#173728 62%,#11281e); border:2px solid #c69a50;
+  box-shadow:0 16px 30px rgba(0,0,0,.4), inset 8px 0 12px -6px rgba(0,0,0,.45), inset 0 0 0 5px rgba(232,197,122,.18);
+  padding:26px 20px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:#f5e5bf; position:relative;
+}
+.book-cover::before{content:""; position:absolute; inset:11px; border:1px solid rgba(240,203,124,.55); border-radius:4px; pointer-events:none}
+.book-cover .cover-mark{font-size:28px; margin-bottom:10px; color:#e6bc6a}
+.book-cover h2{font-family:Georgia,"Songti SC",serif; font-size:22px; margin:0 0 6px; letter-spacing:.12em; color:#f8e7bd; line-height:1.35}
+.book-cover .cover-sub{font-family:Georgia,"Songti SC",serif; font-size:11.5px; color:#c7d4c2; line-height:1.6}
+.cover-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px}
+.cover-stat{background:rgba(255,255,255,.05); border:1px solid rgba(211,162,74,.25); border-radius:9px; padding:9px 6px; text-align:center}
+.cover-stat strong{display:block; font-family:Georgia,serif; font-size:18px; color:#f2cd82}
+.cover-stat span{font-size:10px; color:#c6b594}
+.cover-cat-list{margin-top:12px; display:flex; flex-direction:column; gap:6px}
+.cover-cat{display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:8px; background:rgba(255,255,255,.045); border:1px solid rgba(211,162,74,.2); font-size:11.5px; color:#eadabb}
+.cover-cat .ct{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cover-cat .cn{font-size:10px; color:#b8a582}
+
+/* ===== 弹窗与提示 ===== */
+.modal-mask{position:fixed; inset:0; background:rgba(12,16,13,.66); z-index:120; display:flex; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(3px)}
+.modal{width:min(920px,95vw); max-height:88vh; background:#fffcf5; border-radius:16px; border:1px solid #cbb993; box-shadow:0 24px 70px rgba(0,0,0,.45); display:flex; flex-direction:column; overflow:hidden}
+.modal-head{display:flex; align-items:center; justify-content:space-between; padding:13px 16px; background:#1d2b24; color:#f5e8ca; border-bottom:2px solid var(--gold)}
+.modal-head strong{font-family:Georgia,"Songti SC",serif; font-size:15px}
+.modal-body{padding:16px; overflow:auto}
+.modal-foot{padding:11px 16px; border-top:1px solid #e3d7c2; display:flex; justify-content:flex-end; gap:8px; background:#faf5ea}
+.code-box{background:#141d18; color:#d9efd8; border-radius:10px; padding:14px; font-family:"JetBrains Mono",Consolas,monospace; font-size:11.5px; line-height:1.6; white-space:pre; overflow:auto; max-height:58vh; margin:0; tab-size:2}
+.toast{position:fixed; right:20px; bottom:20px; z-index:150; background:#1f3229; color:#f5e7c8; border:1px solid #c79b4d; padding:10px 14px; border-radius:10px; box-shadow:0 10px 26px rgba(0,0,0,.3); font-size:12.5px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; max-width:360px}
+.toast.show{opacity:1; transform:translateY(0)}
+
+@media (max-width:1380px){
+  .layout{grid-template-columns:252px minmax(0,1fr) 354px; gap:13px; padding:14px 14px 36px}
+  .editor{padding:17px 16px 22px}
+}
+@media (max-width:1160px){
+  .layout{grid-template-columns:236px minmax(0,1fr)}
+  .preview{grid-column:1/-1; position:static; max-height:none}
+  .sidebar{top:78px}
+}
+@media (max-width:820px){
+  .topbar{height:auto; min-height:62px; padding:10px 14px; flex-wrap:wrap}
+  .brand{min-width:0}
+  .toolbar{justify-content:flex-start}
+  .layout{grid-template-columns:1fr; padding:12px}
+  .sidebar{position:static; max-height:420px}
+  .grid2,.grid3,.cond-row{grid-template-columns:1fr}
+  .book-spread{grid-template-columns:1fr}
+  .book-page.left{border-right:0; border-bottom:1px solid #8d7350}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11V20H5.5C4.7 20 4 19.3 4 18.5V5.5Z" fill="#f1d79c" stroke="#8e6a33"/><path d="M20 5.5C20 4.7 19.3 4 18.5 4H13V20H18.5C19.3 20 20 19.3 20 18.5V5.5Z" fill="#e6c27a" stroke="#8e6a33"/><path d="M12 4V20" stroke="#8e6a33" stroke-width="1.4"/></svg>
+    </div>
+    <div class="brand-title">
+      <strong><span>Modonomicon 书籍工作室</span></strong>
+      <small><span>Offline Book &amp; Task Studio</span></small>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn ghost" data-action="new-blank" title="创建一本空白书"><span>＋ 空白书</span></button>
+    <button class="btn ghost" data-action="load-demo" title="载入示例项目"><span>载入示例</span></button>
+    <button class="btn ghost" data-action="import-project-trigger" title="导入本工具保存的 JSON 项目"><span>导入项目</span></button>
+    <button class="btn ghost" data-action="import-datapack-trigger" title="从导出的数据包文件夹导入"><span>导入数据包</span></button>
+    <button class="btn ghost" data-action="export-project" title="下载可再次导入的项目 JSON"><span>保存项目</span></button>
+    <button class="btn" data-action="export-kjs" title="生成使用 ModonomiconBooks KubeJS API 的脚本"><span>生成 KJS 脚本</span></button>
+    <button class="btn primary" data-action="export-zip" title="生成可直接放入数据包目录的 ZIP"><span>导出数据包 ZIP</span></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="editor" id="editor"></main>
+  <aside class="preview" id="preview"></aside>
+</div>
+
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<input type="file" id="datapackFiles" webkitdirectory directory multiple hidden>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* =========================================================================
+   一、基础工具
+   ========================================================================= */
+const STORAGE_KEY = 'modonomicon_book_studio_v1';
+const $ = (s, root = document) => root.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const splitList = (v) => {
+  if (Array.isArray(v)) return v.map(x => String(x).trim()).filter(Boolean);
+  return String(v ?? '').split(/[\n,]+/).map(x => x.trim()).filter(Boolean);
+};
+const jsStr = (v) => JSON.stringify(String(v ?? ''));
+const safeRel = (v) => String(v ?? '').trim().replace(/^\/+/, '').replace(/:+/g, '').replace(/\s+/g, '_');
+const relOf = (v) => { const s = String(v ?? '').trim(); const i = s.indexOf(':'); return i >= 0 ? s.slice(i + 1) : s; };
+
+function showToast(msg) {
+  const el = $('#toast');
+  el.innerHTML = '<span>' + esc(msg) + '</span>';
+  el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function mdToHtml(text) {
+  const lines = String(text ?? '').replace(/\r\n/g, '\n').split('\n');
+  const inline = (line) => esc(line)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/`([^`]+)`/g, '<code>$1</code>');
+  let html = '';
+  for (const raw of lines) {
+    const line = raw.trimEnd();
+    if (/^###\s+/.test(line)) html += '<h4>' + inline(line.replace(/^###\s+/, '')) + '</h4>';
+    else if (/^##\s+/.test(line)) html += '<h3>' + inline(line.replace(/^##\s+/, '')) + '</h3>';
+    else if (/^#\s+/.test(line)) html += '<h2>' + inline(line.replace(/^#\s+/, '')) + '</h2>';
+    else if (/^>\s?/.test(line)) html += '<blockquote>' + inline(line.replace(/^>\s?/, '')) + '</blockquote>';
+    else if (/^[-*]\s+/.test(line)) html += '<div class="md-li">• ' + inline(line.replace(/^[-*]\s+/, '')) + '</div>';
+    else if (!line.trim()) html += '<div class="md-gap"></div>';
+    else html += '<p>' + inline(line) + '</p>';
+  }
+  return html || '<p style="opacity:.45">（空白正文）</p>';
+}
+
+const ITEM_GLYPHS = {
+  'minecraft:oak_log': '🪵', 'minecraft:oak_planks': '🟫', 'minecraft:crafting_table': '🛠️',
+  'minecraft:apple': '🍎', 'minecraft:stick': '🥢', 'minecraft:amethyst_shard': '🔮',
+  'minecraft:book': '📖', 'minecraft:stone': '🪨', 'minecraft:iron_ingot': '⛓️', 'minecraft:diamond': '💎',
+  'minecraft:torch': '🕯️', 'minecraft:chest': '🧰', 'minecraft:pickaxe': '⛏️', 'minecraft:oak_sapling': '🌱'
+};
+function itemGlyph(id) {
+  const clean = String(id ?? '').trim();
+  return ITEM_GLYPHS[clean] || '▣';
+}
+function itemShort(id) {
+  const s = String(id ?? '').trim();
+  const i = s.indexOf(':');
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+
+const PX_ICONS = {
+  check: '<svg class="px" width="18" height="18" viewBox="0 0 16 16"><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#c5b091" stroke-width="4" stroke-linecap="square"/><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#fdf6e5" stroke-width="2.4" stroke-linecap="square"/></svg>',
+  checkGold: '<svg class="px" width="18" height="18" viewBox="0 0 16 16"><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#ba7900" stroke-width="4" stroke-linecap="square"/><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#ffd428" stroke-width="2.4" stroke-linecap="square"/></svg>',
+  checkGreen: '<svg class="px" width="18" height="18" viewBox="0 0 16 16"><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#0a8a00" stroke-width="4" stroke-linecap="square"/><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#0cda00" stroke-width="2.4" stroke-linecap="square"/></svg>',
+  checkMini: '<svg class="px" width="15" height="15" viewBox="0 0 16 16"><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#0a8a00" stroke-width="4.5" stroke-linecap="square"/><polyline points="2.5,8.5 6,12 13.5,3.5" fill="none" stroke="#0ce000" stroke-width="2.8" stroke-linecap="square"/></svg>',
+  hourglass: '<svg class="px" width="22" height="22" viewBox="0 0 16 16"><path d="M4 2h8M4 14h8M5 2c0 3 3 3.5 3 6 0-2.5 3-3 3-6M5 14c0-3 3-3.5 3-6 0 2.5 3 3 3 6" fill="none" stroke="#c5b091" stroke-width="1.5"/></svg>'
+};
+
+/* =========================================================================
+   二、数据模型与示例
+   ========================================================================= */
+function defaultCondition() { return { type: 'none', value: '', tasks: [] }; }
+function defaultTask() {
+  return {
+    id: 'new_task', title: '新任务', description: '', iconItem: 'minecraft:book',
+    submitMode: 'item', submitValue: 'minecraft:oak_log', count: 1, consume: true,
+    requires: [], unlockConditions: [], autoType: 'none', autoValue: '', autoTasks: [],
+    rewardItems: [], rewardXp: 0, rewardCommand: '', hideWhenLocked: false
+  };
+}
+function defaultPage(type) {
+  const base = { uid: uid(), type, anchor: '', condition: defaultCondition(), title: '', text: '', useMarkdownTitle: false, showTitleSeparator: true };
+  if (type === 'task') return Object.assign(base, { editorId: '', tasks: [defaultTask()] });
+  if (type === 'spotlight') return Object.assign(base, { item: 'minecraft:book' });
+  if (type === 'image') return Object.assign(base, { images: [], border: true, useLegacyRendering: false });
+  if (type === 'raw') return Object.assign(base, { rawJson: { type: 'modonomicon:text', title: '', text: '' } });
+  return base;
+}
+function normalizeCondition(c) {
+  const d = defaultCondition();
+  if (!c || typeof c !== 'object') return d;
+  const type = String(c.type ?? 'none').trim() || 'none';
+  const out = { type, value: '', tasks: [] };
+  if (type === 'all_tasks_completed' || type === 'any_tasks_completed') out.tasks = splitList(c.tasks ?? c.value ?? '');
+  else if (type === 'task_completed') out.value = String(c.value ?? c.task_id ?? c.taskId ?? '');
+  else if (type === 'advancement') out.value = String(c.value ?? c.advancement_id ?? c.advancementId ?? '');
+  else if (type === 'entry_unlocked' || type === 'entry_read') out.value = String(c.value ?? c.entry_id ?? c.entryId ?? '');
+  else if (type === 'mod_loaded') out.value = String(c.value ?? c.mod_id ?? c.modId ?? '');
+  else if (type === 'kjs') out.value = String(c.value ?? c.id ?? '');
+  else out.value = String(c.value ?? '');
+  return out;
+}
+function normalizeTask(t) {
+  const d = defaultTask();
+  const o = Object.assign(d, t && typeof t === 'object' ? t : {});
+  o.id = String(o.id ?? ''); o.title = String(o.title ?? ''); o.description = String(o.description ?? '');
+  o.iconItem = String(o.iconItem ?? 'minecraft:book');
+  o.submitMode = ['none', 'item', 'tag', 'items'].includes(o.submitMode) ? o.submitMode : 'item';
+  o.submitValue = String(o.submitValue ?? ''); o.count = Math.max(1, Number(o.count) || 1); o.consume = o.consume !== false;
+  o.requires = splitList(o.requires); o.unlockConditions = splitList(o.unlockConditions);
+  o.autoType = ['none', 'advancement', 'task_completed', 'all_tasks', 'any_tasks', 'kjs'].includes(o.autoType) ? o.autoType : 'none';
+  o.autoValue = String(o.autoValue ?? ''); o.autoTasks = splitList(o.autoTasks);
+  o.rewardItems = splitList(o.rewardItems); o.rewardXp = Math.max(0, Number(o.rewardXp) || 0);
+  o.rewardCommand = String(o.rewardCommand ?? ''); o.hideWhenLocked = !!o.hideWhenLocked;
+  return o;
+}
+function normalizePage(p) {
+  if (!p || typeof p !== 'object') return defaultPage('text');
+  const known = ['text', 'task', 'spotlight', 'image', 'empty', 'raw'];
+  const type = known.includes(p.type) ? p.type : 'raw';
+  const base = { uid: p.uid || uid(), type, anchor: String(p.anchor ?? ''), condition: normalizeCondition(p.condition), title: String(p.title ?? ''), text: String(p.text ?? ''), useMarkdownTitle: !!p.useMarkdownTitle, showTitleSeparator: p.showTitleSeparator !== false };
+  if (type === 'task') return Object.assign(base, { editorId: String(p.editorId ?? ''), tasks: Array.isArray(p.tasks) ? p.tasks.map(normalizeTask) : [] });
+  if (type === 'spotlight') return Object.assign(base, { item: String(p.item ?? 'minecraft:book') });
+  if (type === 'image') return Object.assign(base, { images: splitList(p.images), border: p.border !== false, useLegacyRendering: !!p.useLegacyRendering });
+  if (type === 'raw') return Object.assign(base, { rawType: p.rawType || (p.rawJson && p.rawJson.type) || '', rawJson: p.rawJson && typeof p.rawJson === 'object' ? p.rawJson : { type: 'modonomicon:text', title: '', text: '' } });
+  return base;
+}
+function normalizeEntry(e) {
+  const o = e && typeof e === 'object' ? e : {};
+  return {
+    id: String(o.id ?? 'basics/entry'), name: String(o.name ?? ''), description: String(o.description ?? ''),
+    iconItem: String(o.iconItem ?? 'minecraft:book'), x: Number(o.x) || 0, y: Number(o.y) || 0, sortNumber: Number(o.sortNumber) || 0,
+    backgroundU: Number(o.backgroundU) || 0, backgroundV: Number(o.backgroundV) || 0,
+    hideWhileLocked: !!o.hideWhileLocked, showWhenAnyParentUnlocked: !!o.showWhenAnyParentUnlocked,
+    parents: splitList(o.parents), condition: normalizeCondition(o.condition), pages: Array.isArray(o.pages) ? o.pages.map(normalizePage) : []
+  };
+}
+function normalizeCategory(c) {
+  const o = c && typeof c === 'object' ? c : {};
+  return {
+    id: String(o.id ?? 'basics'), name: String(o.name ?? ''), description: String(o.description ?? ''),
+    iconItem: String(o.iconItem ?? 'minecraft:book'), sortNumber: Number(o.sortNumber) || 0,
+    displayMode: o.displayMode === 'index' ? 'index' : 'node',
+    background: String(o.background ?? 'modonomicon:textures/gui/dark_slate_seamless.png'),
+    backgroundWidth: Number(o.backgroundWidth) || 512, backgroundHeight: Number(o.backgroundHeight) || 512,
+    maxScrollX: Number(o.maxScrollX) || 512, maxScrollY: Number(o.maxScrollY) || 256,
+    backgroundZoom: Number(o.backgroundZoom) || 1.0,
+    entryTextures: String(o.entryTextures ?? 'modonomicon:textures/gui/entry_textures.png'),
+    showCategoryButton: o.showCategoryButton !== false,
+    entryToOpen: String(o.entryToOpen ?? ''), openEntryToOpenOnlyOnce: !!o.openEntryToOpenOnlyOnce,
+    condition: normalizeCondition(o.condition), entries: Array.isArray(o.entries) ? o.entries.map(normalizeEntry) : []
+  };
+}
+function normalizeBook(b) {
+  const o = b && typeof b === 'object' ? b : {};
+  return {
+    path: String(o.path ?? 'guide'), name: String(o.name ?? '新的书籍'), description: String(o.description ?? ''), tooltip: String(o.tooltip ?? ''),
+    creativeTab: String(o.creativeTab ?? 'misc'), model: String(o.model ?? 'modonomicon:modonomicon_green'),
+    customBookItem: String(o.customBookItem ?? ''), generateBookItem: !!o.generateBookItem,
+    bookOverviewTexture: String(o.bookOverviewTexture ?? 'modonomicon:textures/gui/book_overview.png'),
+    frameTexture: String(o.frameTexture ?? 'modonomicon:textures/gui/book_frame.png'),
+    bookContentTexture: String(o.bookContentTexture ?? 'modonomicon:textures/gui/book_content.png'),
+    craftingTexture: String(o.craftingTexture ?? 'modonomicon:textures/gui/crafting_textures.png'),
+    turnPageSound: String(o.turnPageSound ?? 'modonomicon:turn_page'),
+    singlePageTexture: String(o.singlePageTexture ?? 'modonomicon:textures/gui/single_page_entry.png'),
+    font: String(o.font ?? 'modonomicon:default'), displayMode: o.displayMode === 'index' ? 'index' : 'node',
+    pageDisplayMode: o.pageDisplayMode === 'single_page' ? 'single_page' : 'double_page',
+    defaultTitleColor: String(o.defaultTitleColor ?? ''), defaultTextColor: String(o.defaultTextColor ?? ''),
+    categoryButtonIconScale: Number(o.categoryButtonIconScale) || 1.0,
+    autoAddReadConditions: !!o.autoAddReadConditions, allowOpenBooksWithInvalidLinks: o.allowOpenBooksWithInvalidLinks !== false,
+    offsets: { x: Number(o.offsets && o.offsets.x) || 0, y: Number(o.offsets && o.offsets.y) || 0, w: Number(o.offsets && o.offsets.w) || 0, h: Number(o.offsets && o.offsets.h) || 0 }
+  };
+}
+function normalizeProject(p) {
+  const o = p && typeof p === 'object' ? p : {};
+  const ns = String(o.namespace || 'mypack').trim() || 'mypack';
+  return { version: 1, namespace: ns, book: normalizeBook(o.book), categories: Array.isArray(o.categories) ? o.categories.map(normalizeCategory) : [] };
+}
+function demoProject() {
+  return normalizeProject({
+    version: 1, namespace: 'mypack',
+    book: {
+      path: 'guide', name: '旅者手记', description: '一本记录探索与发现的随身手册。', tooltip: '旅者手记 · 探索与神秘学入门',
+      creativeTab: 'modonomicon_tasks:main', model: 'modonomicon:modonomicon_green', customBookItem: 'modonomicon_tasks:guide_book',
+      generateBookItem: false, bookOverviewTexture: 'modonomicon:textures/gui/book_overview.png',
+      frameTexture: 'modonomicon:textures/gui/book_frame.png', bookContentTexture: 'modonomicon:textures/gui/book_content.png',
+      craftingTexture: 'modonomicon:textures/gui/crafting_textures.png', turnPageSound: 'modonomicon:turn_page',
+      singlePageTexture: 'modonomicon:textures/gui/single_page_entry.png', font: 'modonomicon:default',
+      displayMode: 'node', pageDisplayMode: 'double_page', defaultTitleColor: '', defaultTextColor: '',
+      categoryButtonIconScale: 1.0, autoAddReadConditions: false, allowOpenBooksWithInvalidLinks: true,
+      offsets: { x: 5, y: 0, w: -5, h: 0 }
+    },
+    categories: [
+      {
+        id: 'basics', name: '最初的摸索', description: '从零开始了解这个世界的生存与魔法。', iconItem: 'minecraft:oak_log',
+        sortNumber: 0, displayMode: 'node', background: 'modonomicon:textures/gui/dark_slate_seamless.png',
+        backgroundWidth: 512, backgroundHeight: 512, maxScrollX: 512, maxScrollY: 256, backgroundZoom: 1.0,
+        entryTextures: 'modonomicon:textures/gui/entry_textures.png', showCategoryButton: true,
+        entryToOpen: '', openEntryToOpenOnlyOnce: false, condition: defaultCondition(),
+        entries: [
+          {
+            id: 'basics/first_steps', name: '启程', description: '收集木头并制作第一张工作台，熟悉任务书的基本交互。',
+            iconItem: 'minecraft:oak_log', x: 0, y: 0, sortNumber: 0, backgroundU: 0, backgroundV: 0,
+            hideWhileLocked: false, showWhenAnyParentUnlocked: false, parents: [], condition: defaultCondition(),
+            pages: [
+              {
+                uid: 'demo_text_welcome', type: 'text', anchor: 'welcome', condition: defaultCondition(),
+                title: '欢迎，旅者', useMarkdownTitle: false, showTitleSeparator: true,
+                text: '欢迎来到**旅者手记**。这本书会记录你在世界中的每一步探索。\n\n## 如何使用\n- 翻动书页阅读正文\n- 页面底部的小图标显示当前任务需求\n- **将鼠标悬停在图标上**查看完整要求与背包进度\n- 备齐物品后点击弹出的金色对勾即可完成任务'
+              },
+              {
+                uid: 'demo_task_main', type: 'task', anchor: 'tasks', condition: defaultCondition(),
+                title: '最初的准备', useMarkdownTitle: false, showTitleSeparator: true, editorId: 'tasks_main',
+                text: '先收集一些基础物资，再制作工作台。\n\n完成任务后，新的篇章会自动解锁。',
+                tasks: [
+                  { id: 'gather_logs', title: '收集橡木原木', description: '砍伐橡木并带回 8 个橡木原木。', iconItem: 'minecraft:oak_log', submitMode: 'item', submitValue: 'minecraft:oak_log', count: 8, consume: true, requires: [], unlockConditions: [], autoType: 'none', autoValue: '', autoTasks: [], rewardItems: ['minecraft:apple'], rewardXp: 5, rewardCommand: '', hideWhenLocked: false },
+                  { id: 'planks', title: '制作木板', description: '将原木加工成木板。', iconItem: 'minecraft:oak_planks', submitMode: 'tag', submitValue: 'minecraft:planks', count: 4, consume: true, requires: ['gather_logs'], unlockConditions: [], autoType: 'none', autoValue: '', autoTasks: [], rewardItems: ['minecraft:stick'], rewardXp: 2, rewardCommand: '', hideWhenLocked: false },
+                  { id: 'craft_table', title: '制作工作台', description: '自动完成：获得进度「石器时代」。', iconItem: 'minecraft:crafting_table', submitMode: 'none', submitValue: '', count: 1, consume: true, requires: ['planks'], unlockConditions: [], autoType: 'advancement', autoValue: 'minecraft:story/root', autoTasks: [], rewardItems: [], rewardXp: 10, rewardCommand: '', hideWhenLocked: false }
+                ]
+              },
+              {
+                uid: 'demo_text_unlocked', type: 'text', anchor: 'unlocked', title: '新的发现', useMarkdownTitle: false, showTitleSeparator: true,
+                condition: { type: 'task_completed', value: 'gather_logs', tasks: [] },
+                text: '原木已经备齐，是时候制作木板了。\n\n> 打开任务页，底部的提示行会显示下一个任务。'
+              }
+            ]
+          },
+          {
+            id: 'basics/crafting_goal', name: '工作台与工具', description: '第一张工作台意味着你真正踏入了生存之路。',
+            iconItem: 'minecraft:crafting_table', x: 1, y: 0, sortNumber: 1, backgroundU: 1, backgroundV: 0,
+            hideWhileLocked: false, showWhenAnyParentUnlocked: false, parents: ['basics/first_steps'], condition: defaultCondition(),
+            pages: [
+              { uid: 'demo_spotlight', type: 'spotlight', anchor: 'spotlight', condition: defaultCondition(), title: '工作台', useMarkdownTitle: false, showTitleSeparator: true, text: '工作台是绝大多数合成配方的起点。\n\n把原木制成木板，再摆成 2×2 的形状即可合成。', item: 'minecraft:crafting_table' },
+              { uid: 'demo_text_next', type: 'text', anchor: 'next_steps', title: '下一步', useMarkdownTitle: false, showTitleSeparator: true, condition: { type: 'entry_read', value: 'basics/first_steps', tasks: [] }, text: '继续探索神秘学章节，认识一种全新的力量。' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'magic', name: '神秘学入门', description: '感知世界背后的能量流动。', iconItem: 'minecraft:amethyst_shard',
+        sortNumber: 1, displayMode: 'node', background: 'modonomicon:textures/gui/dark_slate_seamless.png',
+        backgroundWidth: 512, backgroundHeight: 512, maxScrollX: 512, maxScrollY: 256, backgroundZoom: 1.0,
+        entryTextures: 'modonomicon:textures/gui/entry_textures.png', showCategoryButton: true,
+        entryToOpen: '', openEntryToOpenOnlyOnce: false, condition: defaultCondition(),
+        entries: [
+          {
+            id: 'magic/energy', name: '魔法能量', description: '了解魔导透镜与神秘学的基础概念。', iconItem: 'minecraft:amethyst_shard',
+            x: 0, y: 0, sortNumber: 0, backgroundU: 0, backgroundV: 0, hideWhileLocked: false, showWhenAnyParentUnlocked: false, parents: [], condition: defaultCondition(),
+            pages: [
+              { uid: 'demo_magic_intro', type: 'text', anchor: 'intro', condition: defaultCondition(), title: '看不见的流动', useMarkdownTitle: false, showTitleSeparator: true, text: '世间万物之间都存在着微妙的魔法能量，只有借助特定的工具才能观察到它们。' },
+              { uid: 'demo_magic_task', type: 'task', anchor: 'practice', condition: defaultCondition(), title: '第一次尝试', useMarkdownTitle: false, showTitleSeparator: true, editorId: 'magic_tasks', text: '试用魔导透镜观察周围的方块。', tasks: [
+                { id: 'inspect_logs', title: '观察原木', description: '准备一些原木用于魔导实验。', iconItem: 'minecraft:amethyst_shard', submitMode: 'item', submitValue: 'minecraft:oak_log', count: 4, consume: true, requires: [], unlockConditions: [], autoType: 'none', autoValue: '', autoTasks: [], rewardItems: [], rewardXp: 3, rewardCommand: '', hideWhenLocked: false }
+              ] }
+            ]
+          }
+        ]
+      }
+    ]
+  });
+}
+function blankProject() {
+  return normalizeProject({
+    version: 1, namespace: 'mypack',
+    book: { path: 'guide', name: '新的书籍', description: '', tooltip: '', creativeTab: 'misc', model: 'modonomicon:modonomicon_green', customBookItem: '', generateBookItem: false, offsets: { x: 5, y: 0, w: -5, h: 0 } },
+    categories: [{ id: 'basics', name: '新章节', description: '', iconItem: 'minecraft:book', sortNumber: 0, condition: defaultCondition(), entries: [{ id: 'basics/first_entry', name: '第一个条目', description: '', iconItem: 'minecraft:book', x: 0, y: 0, sortNumber: 0, parents: [], condition: defaultCondition(), pages: [{ uid: uid(), type: 'text', anchor: 'page_1', condition: defaultCondition(), title: '第一页', useMarkdownTitle: false, showTitleSeparator: true, text: '在这里写下书页正文，支持 Modonomicon 的 Markdown 格式。' }] }] }]
+  });
+}
+
+/* =========================================================================
+   三、全局状态与选择
+   ========================================================================= */
+let project = loadSavedProject();
+let selection = { kind: 'book' };
+const collapsedCats = new Set();
+
+function loadSavedProject() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.book && Array.isArray(parsed.categories)) return normalizeProject(parsed);
+    }
+  } catch (e) { /* ignore corrupted local state */ }
+  return demoProject();
+}
+function saveProject() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(project)); } catch (e) { /* ignore quota */ }
+}
+function curCat() { return selection.ci != null ? project.categories[selection.ci] : null; }
+function curEntry() { const c = curCat(); return c && selection.ei != null ? c.entries[selection.ei] : null; }
+function curPage() { const e = curEntry(); return e && selection.pi != null ? e.pages[selection.pi] : null; }
+function ensureSelection() {
+  if (selection.kind === 'book') return;
+  const c = project.categories[selection.ci];
+  if (!c) { selection = { kind: 'book' }; return; }
+  if (selection.kind === 'category') return;
+  const e = c.entries[selection.ei];
+  if (!e) { selection = { kind: 'category', ci: selection.ci }; return; }
+  if (selection.kind === 'entry') return;
+  if (!e.pages[selection.pi]) selection = { kind: 'entry', ci: selection.ci, ei: selection.ei };
+}
+function selectBook() { selection = { kind: 'book' }; renderAll(); }
+function selectCategory(ci) { selection = { kind: 'category', ci }; collapsedCats.delete(ci); renderAll(); }
+function selectEntry(ci, ei) { selection = { kind: 'entry', ci, ei }; collapsedCats.delete(ci); renderAll(); }
+function selectPage(ci, ei, pi) { selection = { kind: 'page', ci, ei, pi }; collapsedCats.delete(ci); renderAll(); }
+
+function allEntries() {
+  const out = [];
+  project.categories.forEach((c, ci) => c.entries.forEach((e, ei) => out.push({ cat: c, catIndex: ci, entry: e, entryIndex: ei, ci, ei })));
+  return out;
+}
+function pageDisplayName(p, idx) {
+  if (p.title && p.title.trim()) return p.title.trim();
+  if (p.type === 'task' && p.tasks && p.tasks[0] && p.tasks[0].title) return p.tasks[0].title;
+  if (p.type === 'raw') return p.rawJson && p.rawJson.type ? p.rawJson.type : '自定义 JSON 页';
+  return ({ text: '文本页', task: '任务页', spotlight: '聚焦页', image: '图片页', empty: '空白页', raw: 'JSON 页' }[p.type] || '页面') + ' ' + (idx + 1);
+}
+const PAGE_TYPE_LABEL = { text: '文本页', task: '任务页', spotlight: '聚焦页', image: '图片页', empty: '空白页', raw: 'JSON 页' };
+const CONDITION_LABEL = {
+  none: '无', true: '总是通过', advancement: '进度', entry_unlocked: '条目已解锁', entry_read: '条目已阅读', mod_loaded: '模组已加载',
+  task_completed: '任务已完成', all_tasks_completed: '全部任务已完成', any_tasks_completed: '任一任务已完成', kjs: 'KubeJS 条件'
+};
+
+/* =========================================================================
+   四、侧栏渲染
+   ========================================================================= */
+function renderSidebar() {
+  const root = $('#sidebar');
+  const book = project.book;
+  let html = '<div class="side-head"><span>书籍结构</span><div class="side-actions"><button class="mini-btn" data-action="add-category" title="添加章节">＋章</button></div></div>';
+  html += '<div class="tree-book ' + (selection.kind === 'book' ? 'active' : '') + '" data-action="select-book">'
+    + '<div class="book-glyph">📖</div><div class="meta"><strong><span>' + esc(book.name || '未命名书籍') + '</span></strong><span><span>' + esc(project.namespace + ':' + book.path) + '</span></span></div></div>';
+  html += '<div class="tree-section-label"><span>章节目录</span><span>' + project.categories.length + ' 章</span></div>';
+  project.categories.forEach((cat, ci) => {
+    const activeCat = (selection.ci === ci) && selection.kind !== 'book';
+    const collapsed = collapsedCats.has(ci);
+    html += '<div class="tree-item">';
+    html += '<div class="tree-row ' + (activeCat && selection.kind === 'category' ? 'active' : '') + '" data-action="select-category" data-ci="' + ci + '">'
+      + '<span class="caret" data-action="toggle-cat" data-ci="' + ci + '">' + (collapsed ? '▸' : '▾') + '</span>'
+      + '<span class="label"><span>' + esc(cat.name || '未命名章节') + '</span><small><span>' + esc(relOf(cat.id)) + '</span></small></span>'
+      + '<span class="count">' + cat.entries.length + '</span>'
+      + '<span class="row-tools"><button class="mini-btn" data-action="add-entry" data-ci="' + ci + '" title="添加条目">＋</button><button class="mini-btn" data-action="del-category" data-ci="' + ci + '" title="删除章节">×</button></span>'
+      + '</div>';
+    if (!collapsed) {
+      html += '<div class="tree-children">';
+      if (!cat.entries.length) html += '<div class="sidebar-empty"><span>还没有条目</span></div>';
+      cat.entries.forEach((entry, ei) => {
+        const activeEntry = selection.ci === ci && selection.ei === ei && selection.kind !== 'book';
+        html += '<div class="tree-item">';
+        html += '<div class="tree-row ' + (activeEntry && selection.kind === 'entry' ? 'active' : '') + '" data-action="select-entry" data-ci="' + ci + '" data-ei="' + ei + '">'
+          + '<span class="caret">' + (entry.pages.length ? '•' : '·') + '</span>'
+          + '<span class="label"><span>' + esc(entry.name || '未命名条目') + '</span><small><span>' + esc(relOf(entry.id)) + '</span></small></span>'
+          + '<span class="count">' + entry.pages.length + '</span>'
+          + '<span class="row-tools"><button class="mini-btn" data-action="del-entry" data-ci="' + ci + '" data-ei="' + ei + '" title="删除条目">×</button></span>'
+          + '</div>';
+        if (activeEntry) {
+          html += '<div class="tree-pages">';
+          entry.pages.forEach((p, pi) => {
+            const activePage = selection.kind === 'page' && selection.ci === ci && selection.ei === ei && selection.pi === pi;
+            html += '<div class="page-row ' + (activePage ? 'active' : '') + '" data-action="select-page" data-ci="' + ci + '" data-ei="' + ei + '" data-pi="' + pi + '"><span class="type-dot ' + p.type + '"></span><span class="page-title"><span>' + esc(pageDisplayName(p, pi)) + '</span></span>'
+              + (activePage ? '<button class="mini-btn" data-action="del-page" data-pi="' + pi + '" title="删除页面">×</button>' : '') + '</div>';
+          });
+          if (!entry.pages.length) html += '<div class="sidebar-empty"><span>暂无页面</span></div>';
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+  });
+  html += '<div class="side-foot"><button class="btn soft small" data-action="add-category"><span>＋ 添加章节</span></button><div class="side-note"><span>数据自动保存在浏览器本地；导出 ZIP 可直接作为数据包使用，导出 KJS 脚本可在服务端脚本中定义整本书。</span></div></div>';
+  root.innerHTML = html;
+}
+
+/* =========================================================================
+   五、表单辅助
+   ========================================================================= */
+function textField(label, value, attrs, opts = {}) {
+  const cls = 'inp' + (opts.mono ? ' mono' : '');
+  const base = attrs || '';
+  const tag = opts.textarea
+    ? '<textarea class="' + cls + '" ' + base + ' rows="' + (opts.rows || 4) + '">' + esc(value) + '</textarea>'
+    : '<input class="' + cls + '" type="' + (opts.type || 'text') + '" value="' + esc(value) + '" ' + base + ' ' + (opts.extra || '') + '>';
+  return '<label class="field ' + (opts.span2 ? 'span2' : '') + '"><span class="label"><span>' + esc(label) + '</span></span>' + tag + (opts.hint ? '<span class="hint"><span>' + esc(opts.hint) + '</span></span>' : '') + '</label>';
+}
+function checkField(label, checked, attrs, opts = {}) {
+  return '<label class="check-row ' + (opts.span2 ? 'span2' : '') + '"><input type="checkbox" ' + attrs + ' ' + (checked ? 'checked' : '') + '><span><span>' + esc(label) + '</span></span></label>';
+}
+function selectField(label, value, options, attrs, opts = {}) {
+  const html = options.map(([val, text]) => '<option value="' + esc(val) + '" ' + (String(value) === String(val) ? 'selected' : '') + '>' + esc(text) + '</option>').join('');
+  return '<label class="field ' + (opts.span2 ? 'span2' : '') + '"><span class="label"><span>' + esc(label) + '</span></span><select class="inp" ' + attrs + '>' + html + '</select>' + (opts.hint ? '<span class="hint"><span>' + esc(opts.hint) + '</span></span>' : '') + '</label>';
+}
+function conditionBlock(owner, cond) {
+  const selectOptions = Object.entries(CONDITION_LABEL);
+  let html = '<div class="cond-box" data-cond-owner="' + owner + '"><div class="cond-row">';
+  html += '<label class="field"><span class="label"><span>解锁条件类型</span></span><select class="inp" data-scope="condition" data-owner="' + owner + '" data-sub="type" data-rerender="1">'
+    + selectOptions.map(([k, v]) => '<option value="' + k + '" ' + (cond.type === k ? 'selected' : '') + '>' + v + '</option>').join('') + '</select></label>';
+  if (cond.type === 'all_tasks_completed' || cond.type === 'any_tasks_completed') {
+    html += '<label class="field"><span class="label"><span>任务 ID 列表（逗号分隔）</span></span><input class="inp" data-scope="condition" data-owner="' + owner + '" data-sub="tasks" data-kind="condtasks" value="' + esc(cond.tasks.join(', ')) + '"><span class="hint"><span>例如：gather_logs, planks（不带命名空间时使用书籍命名空间）</span></span></label>';
+  } else if (cond.type !== 'none' && cond.type !== 'true') {
+    const placeholders = {
+      advancement: 'minecraft:story/root', entry_unlocked: 'basics/first_steps', entry_read: 'basics/first_steps',
+      mod_loaded: 'kubejs', task_completed: 'gather_logs', kjs: 'my_condition'
+    };
+    const labels = {
+      advancement: '进度 ID', entry_unlocked: '条目 ID', entry_read: '条目 ID', mod_loaded: '模组 ID',
+      task_completed: '任务 ID', kjs: 'KubeJS 条件 ID'
+    };
+    html += '<label class="field"><span class="label"><span>' + esc(labels[cond.type] || '参数') + '</span></span><input class="inp" data-scope="condition" data-owner="' + owner + '" data-sub="value" value="' + esc(cond.value) + '" placeholder="' + esc(placeholders[cond.type] || '') + '"></label>';
+  } else {
+    html += '<div class="field"><span class="label"><span>参数</span></span><div class="hint-box"><span>' + (cond.type === 'none' ? '没有额外解锁条件，玩家始终可以进入。' : '条件始终为真，通常用于调试。') + '</span></div></div>';
+  }
+  html += '</div></div>';
+  return html;
+}
+
+/* =========================================================================
+   六、编辑区渲染
+   ========================================================================= */
+function renderEditor() {
+  ensureSelection();
+  const root = $('#editor');
+  if (selection.kind === 'book') { root.innerHTML = renderBookEditor(); return; }
+  if (selection.kind === 'category') { root.innerHTML = renderCategoryEditor(); return; }
+  if (selection.kind === 'entry') { root.innerHTML = renderEntryEditor(); return; }
+  if (selection.kind === 'page') { root.innerHTML = renderPageEditor(); return; }
+}
+function renderBookEditor() {
+  const b = project.book;
+  return '<div class="crumb"><b><span>书籍</span></b><span class="sep">/</span><span><span>' + esc(project.namespace + ':' + b.path) + '</span></span></div>'
+    + '<div class="title-row"><div><h1><span>' + esc(b.name || '未命名书籍') + '</span></h1><p><span>定义整本书的元数据、纹理、颜色与书页布局。</span></p></div><span class="badge"><span>BOOK</span></span></div>'
+    + '<div class="section"><h2><span>基本信息</span></h2><div class="grid2">'
+    + textField('命名空间', project.namespace, 'data-scope="root" data-field="namespace"', { hint: '对应数据包路径 data/<命名空间>/modonomicon/...' })
+    + textField('书籍路径 ID', b.path, 'data-scope="book" data-field="path"', { hint: '书籍 ID = 命名空间:书籍路径，例如 mypack:guide' })
+    + textField('书籍名称', b.name, 'data-scope="book" data-field="name"', { span2: true })
+    + textField('悬停提示（tooltip）', b.tooltip, 'data-scope="book" data-field="tooltip"', { span2: true })
+    + textField('书籍描述', b.description, 'data-scope="book" data-field="description"', { textarea: true, rows: 3, span2: true })
+    + textField('创造模式标签页', b.creativeTab, 'data-scope="book" data-field="creativeTab"', { hint: '例如 misc 或 模组ID:标签页ID' })
+    + textField('自定义打开物品', b.customBookItem, 'data-scope="book" data-field="customBookItem"', { hint: '可选；绑定一个现有物品作为打开入口，例如 modonomicon_tasks:guide_book' })
+    + '</div></div>'
+    + '<div class="section"><h2><span>外观与书页布局</span></h2><div class="grid2">'
+    + textField('书籍模型', b.model, 'data-scope="book" data-field="model"')
+    + selectField('展示模式', b.displayMode, [['node', 'node（节点树）'], ['index', 'index（索引）']], 'data-scope="book" data-field="displayMode"')
+    + selectField('页面模式', b.pageDisplayMode, [['double_page', 'double_page（双页）'], ['single_page', 'single_page（单页）']], 'data-scope="book" data-field="pageDisplayMode"')
+    + textField('字体', b.font, 'data-scope="book" data-field="font"')
+    + textField('书籍总览纹理', b.bookOverviewTexture, 'data-scope="book" data-field="bookOverviewTexture"', { mono: true })
+    + textField('书框纹理', b.frameTexture, 'data-scope="book" data-field="frameTexture"', { mono: true })
+    + textField('书页内容纹理', b.bookContentTexture, 'data-scope="book" data-field="bookContentTexture"', { mono: true })
+    + textField('合成纹理', b.craftingTexture, 'data-scope="book" data-field="craftingTexture"', { mono: true })
+    + textField('单页模式纹理', b.singlePageTexture, 'data-scope="book" data-field="singlePageTexture"', { mono: true })
+    + textField('翻页音效', b.turnPageSound, 'data-scope="book" data-field="turnPageSound"', { mono: true })
+    + '</div><div class="grid3" style="margin-top:10px">'
+    + checkField('自动添加阅读条件', b.autoAddReadConditions, 'data-scope="book" data-field="autoAddReadConditions"')
+    + checkField('允许无效链接', b.allowOpenBooksWithInvalidLinks, 'data-scope="book" data-field="allowOpenBooksWithInvalidLinks"')
+    + checkField('自动生成书籍物品', b.generateBookItem, 'data-scope="book" data-field="generateBookItem"')
+    + '</div></div>'
+    + '<div class="section"><h2><span>颜色与偏移</span></h2><div class="grid2">'
+    + textField('标题颜色（留空为默认）', b.defaultTitleColor, 'data-scope="book" data-field="defaultTitleColor"', { type: 'color', hint: '选择颜色后如需恢复默认，可在下方清除' })
+    + textField('正文颜色（留空为默认）', b.defaultTextColor, 'data-scope="book" data-field="defaultTextColor"', { type: 'color' })
+    + textField('章节按钮图标缩放', b.categoryButtonIconScale, 'data-scope="book" data-field="categoryButtonIconScale"', { type: 'number', extra: 'step="0.1" min="0.1"' })
+    + '</div><div class="grid2" style="margin-top:10px">'
+    + textField('正文区域偏移 X', b.offsets.x, 'data-scope="book" data-field="offsets.x" data-kind="number"', { type: 'number' })
+    + textField('正文区域偏移 Y', b.offsets.y, 'data-scope="book" data-field="offsets.y" data-kind="number"', { type: 'number' })
+    + textField('正文区域偏移宽（相对）', b.offsets.w, 'data-scope="book" data-field="offsets.w" data-kind="number"', { type: 'number' })
+    + textField('正文区域偏移高（相对）', b.offsets.h, 'data-scope="book" data-field="offsets.h" data-kind="number"', { type: 'number' })
+    + '</div></div>';
+}
+function renderCategoryEditor() {
+  const cat = curCat();
+  return '<div class="crumb"><b><span>书籍</span></b><span class="sep">/</span><b><span>章节</span></b><span class="sep">/</span><span><span>' + esc(relOf(cat.id)) + '</span></span></div>'
+    + '<div class="title-row"><div><h1><span>' + esc(cat.name || '未命名章节') + '</span></h1><p><span>章节（Category）决定书页目录中的图标、背景和条目列表。</span></p></div><span class="badge"><span>CATEGORY</span></span></div>'
+    + '<div class="section"><h2><span>章节信息</span></h2><div class="grid2">'
+    + textField('章节 ID（相对路径）', cat.id, 'data-scope="category" data-field="id"', { span2: true, hint: '例如 basics 或 magic/basics；实际 ID 为 ' + project.namespace + ':' + relOf(cat.id) })
+    + textField('章节名称', cat.name, 'data-scope="category" data-field="name"', { span2: true })
+    + textField('章节描述', cat.description, 'data-scope="category" data-field="description"', { textarea: true, rows: 2, span2: true })
+    + textField('章节图标物品', cat.iconItem, 'data-scope="category" data-field="iconItem"')
+    + textField('排序编号', cat.sortNumber, 'data-scope="category" data-field="sortNumber" data-kind="number"', { type: 'number' })
+    + selectField('展示模式', cat.displayMode, [['node', 'node（节点图）'], ['index', 'index（列表）']], 'data-scope="category" data-field="displayMode" data-rerender="1"')
+    + '</div><div class="grid3" style="margin-top:10px">'
+    + checkField('显示章节按钮', cat.showCategoryButton, 'data-scope="category" data-field="showCategoryButton"')
+    + checkField('只自动打开一次入口', cat.openEntryToOpenOnlyOnce, 'data-scope="category" data-field="openEntryToOpenOnlyOnce"')
+    + '</div></div>'
+    + '<div class="section"><h2><span>背景与滚动区域</span></h2><div class="grid2">'
+    + textField('背景纹理', cat.background, 'data-scope="category" data-field="background"', { mono: true, span2: true })
+    + textField('背景宽度', cat.backgroundWidth, 'data-scope="category" data-field="backgroundWidth" data-kind="number"', { type: 'number' })
+    + textField('背景高度', cat.backgroundHeight, 'data-scope="category" data-field="backgroundHeight" data-kind="number"', { type: 'number' })
+    + textField('最大横向滚动', cat.maxScrollX, 'data-scope="category" data-field="maxScrollX" data-kind="number"', { type: 'number' })
+    + textField('最大纵向滚动', cat.maxScrollY, 'data-scope="category" data-field="maxScrollY" data-kind="number"', { type: 'number' })
+    + textField('背景缩放倍率', cat.backgroundZoom, 'data-scope="category" data-field="backgroundZoom" data-kind="float"', { type: 'number', extra: 'step="0.1"' })
+    + textField('条目纹理', cat.entryTextures, 'data-scope="category" data-field="entryTextures"', { mono: true })
+    + textField('自动打开条目 ID（可选）', cat.entryToOpen, 'data-scope="category" data-field="entryToOpen"', { hint: '例如 basics/first_steps' })
+    + '</div></div>'
+    + '<div class="section"><h2><span>章节解锁条件</span></h2>' + conditionBlock('category', cat.condition) + '</div>'
+    + '<div class="section"><h2><span>章节内条目（' + cat.entries.length + '）</span></h2><div class="page-list">'
+    + (cat.entries.length ? cat.entries.map((e, ei) => '<div class="page-item ' + (selection.ei === ei && selection.kind === 'entry' ? 'active' : '') + '" data-action="select-entry" data-ci="' + selection.ci + '" data-ei="' + ei + '"><span class="num"><span>' + (ei + 1) + '</span></span><span class="info"><strong><span>' + esc(e.name || '未命名条目') + '</span></strong><span><span>' + esc(relOf(e.id)) + ' · ' + e.pages.length + ' 页</span></span></span><button class="mini-btn" data-action="del-entry" data-ci="' + selection.ci + '" data-ei="' + ei + '">×</button></div>').join('') : '<div class="empty-state"><span>这个章节还没有条目，点击下方按钮创建第一个条目。</span></div>')
+    + '</div><div class="btn-row" style="margin-top:11px"><button class="btn soft" data-action="add-entry" data-ci="' + selection.ci + '"><span>＋ 添加条目</span></button><button class="btn danger" data-action="del-category" data-ci="' + selection.ci + '"><span>删除章节</span></button></div></div>';
+}
+function renderEntryEditor() {
+  const entry = curEntry();
+  const others = allEntries().filter(x => !(x.ci === selection.ci && x.ei === selection.ei));
+  const parentOptions = others.map(x => '<option value="' + esc(relOf(x.entry.id)) + '" ' + (entry.parents.includes(relOf(x.entry.id)) ? 'selected' : '') + '>' + esc((x.entry.name || relOf(x.entry.id)) + ' (' + relOf(x.entry.id) + ')') + '</option>').join('');
+  const addPageButtons = ['text', 'task', 'spotlight', 'image', 'empty', 'raw'].map(t => '<button class="btn soft small" data-action="add-page" data-type="' + t + '"><span>＋ ' + PAGE_TYPE_LABEL[t] + '</span></button>').join('');
+  return '<div class="crumb"><b><span>书籍</span></b><span class="sep">/</span><b><span>章节</span></b><span class="sep">/</span><span><span>' + esc(relOf(curCat().id)) + '</span></span><span class="sep">/</span><b><span>条目</span></b></div>'
+    + '<div class="title-row"><div><h1><span>' + esc(entry.name || '未命名条目') + '</span></h1><p><span>条目（Entry）是章节里的节点，包含书页列表、图标、坐标和解锁条件。</span></p></div><span class="badge"><span>ENTRY</span></span></div>'
+    + '<div class="section"><h2><span>条目信息</span></h2><div class="grid2">'
+    + textField('条目 ID（相对路径）', entry.id, 'data-scope="entry" data-field="id"', { span2: true, hint: '通常为 章节路径/条目名，例如 basics/first_steps；实际 ID 为 ' + project.namespace + ':' + relOf(entry.id) })
+    + textField('条目名称', entry.name, 'data-scope="entry" data-field="name"', { span2: true })
+    + textField('条目描述', entry.description, 'data-scope="entry" data-field="description"', { textarea: true, rows: 2, span2: true })
+    + textField('图标物品', entry.iconItem, 'data-scope="entry" data-field="iconItem"')
+    + textField('排序编号', entry.sortNumber, 'data-scope="entry" data-field="sortNumber" data-kind="number"', { type: 'number' })
+    + textField('节点坐标 X', entry.x, 'data-scope="entry" data-field="x" data-kind="number"', { type: 'number' })
+    + textField('节点坐标 Y', entry.y, 'data-scope="entry" data-field="y" data-kind="number"', { type: 'number' })
+    + textField('背景 U 索引', entry.backgroundU, 'data-scope="entry" data-field="backgroundU" data-kind="number"', { type: 'number' })
+    + textField('背景 V 索引', entry.backgroundV, 'data-scope="entry" data-field="backgroundV" data-kind="number"', { type: 'number' })
+    + '</div><div class="grid3" style="margin-top:10px">'
+    + checkField('锁定时隐藏', entry.hideWhileLocked, 'data-scope="entry" data-field="hideWhileLocked"')
+    + checkField('任一前置解锁即可见', entry.showWhenAnyParentUnlocked, 'data-scope="entry" data-field="showWhenAnyParentUnlocked"')
+    + '</div><div class="grid2" style="margin-top:10px">'
+    + '<label class="field span2"><span class="label"><span>前置条目（按住 Ctrl / Shift 多选）</span></span><select class="inp" multiple size="4" data-scope="entry" data-field="parentsList" data-kind="multi" data-rerender="1">' + parentOptions + '</select><span class="hint"><span>在节点图中会从这些前置条目连线到当前条目。</span></span></label>'
+    + '</div></div>'
+    + '<div class="section"><h2><span>条目解锁条件</span></h2>' + conditionBlock('entry', entry.condition) + '</div>'
+    + '<div class="section"><h2><span>书页（' + entry.pages.length + '）</span></h2>'
+    + '<div class="page-list">' + (entry.pages.length ? entry.pages.map((p, pi) => {
+        const active = selection.kind === 'page' && selection.pi === pi;
+        let sub = PAGE_TYPE_LABEL[p.type] || p.type;
+        if (p.type === 'task') sub += ' · ' + (p.tasks ? p.tasks.length : 0) + ' 个任务';
+        if (p.anchor) sub += ' · #' + p.anchor;
+        return '<div class="page-item ' + (active ? 'active' : '') + '" data-action="select-page" data-ci="' + selection.ci + '" data-ei="' + selection.ei + '" data-pi="' + pi + '"><span class="num"><span>' + (pi + 1) + '</span></span><span class="info"><strong><span>' + esc(pageDisplayName(p, pi)) + '</span></strong><span><span>' + esc(sub) + '</span></span></span><button class="mini-btn" data-action="move-page" data-pi="' + pi + '" data-dir="-1" title="上移">↑</button><button class="mini-btn" data-action="move-page" data-pi="' + pi + '" data-dir="1" title="下移">↓</button><button class="mini-btn" data-action="del-page" data-pi="' + pi + '" title="删除页面">×</button></div>';
+      }).join('') : '<div class="empty-state"><span>这个条目还没有页面。添加一页文本页或任务页开始编写内容。</span></div>') + '</div>'
+    + '<div class="btn-row" style="margin-top:12px">' + addPageButtons + '</div></div>'
+    + '<div class="btn-row"><button class="btn danger" data-action="del-entry" data-ci="' + selection.ci + '" data-ei="' + selection.ei + '"><span>删除条目</span></button></div>';
+}
+
+function renderPageEditor() {
+  const page = curPage(), entry = curEntry();
+  const type = page.type;
+  const badge = PAGE_TYPE_LABEL[type] || type;
+  let html = '<div class="crumb"><b><span>书籍</span></b><span class="sep">/</span><b><span>' + esc(curCat().name || '章节') + '</span></b><span class="sep">/</span><b><span>' + esc(entry.name || '条目') + '</span></b><span class="sep">/</span><b><span>第 ' + (selection.pi + 1) + ' 页</span></b></div>'
+    + '<div class="title-row"><div><h1><span>' + esc(pageDisplayName(page, selection.pi)) + '</span></h1><p><span>编辑当前书页的内容、条件与互动任务。</span></p></div><span class="badge ' + type + '"><span>' + esc(badge) + '</span></span></div>'
+    + '<div class="section"><h2><span>页面通用设置</span></h2><div class="grid2">'
+    + textField('锚点（anchor）', page.anchor, 'data-scope="page" data-field="anchor"', { hint: '可留空；用于其他页面链接到 #anchor' })
+    + (type === 'task' ? textField('页面编辑器 ID', page.editorId ?? '', 'data-scope="page" data-field="editorId"', { hint: '任务页的稳定 ID（可选），供游戏内编辑器定位' }) : '')
+    + '</div></div>';
+
+  if (type === 'raw') {
+    html += '<div class="section"><h2><span>自定义页面 JSON</span></h2>'
+      + '<label class="field"><span class="label"><span>页面 JSON 对象</span></span><textarea class="inp mono" rows="16" data-scope="page" data-field="rawJson" data-kind="json">' + esc(JSON.stringify(page.rawJson, null, 2)) + '</textarea><span class="hint"><span>直接使用 Modonomicon 原生页面 JSON 格式（例如 recipe / multiblock 等任意已注册页面类型）。修改后失去焦点或保存即可生效。</span></span></label></div>';
+  } else if (type !== 'empty') {
+    html += '<div class="section"><h2><span>书页文字（原版 Modonomicon 排版）</span></h2><div class="grid2">'
+      + textField('页面标题', page.title, 'data-scope="page" data-field="title"', { span2: true, hint: '留空则页面不显示标题与分隔线' })
+      + textField('页面正文（支持 Markdown）', page.text, 'data-scope="page" data-field="text"', { textarea: true, rows: 9, span2: true, mono: true, hint: '支持 # 标题、**加粗**、*斜体*、> 引用、- 列表、`代码` 等原版 Modonomicon 书页 Markdown 语法。' })
+      + '</div><div class="grid3" style="margin-top:9px">'
+      + checkField('标题使用 Markdown', page.useMarkdownTitle, 'data-scope="page" data-field="useMarkdownTitle"')
+      + checkField('显示标题分隔线', page.showTitleSeparator, 'data-scope="page" data-field="showTitleSeparator"')
+      + '</div></div>';
+  }
+
+  if (type === 'spotlight') {
+    html += '<div class="section"><h2><span>聚焦物品</span></h2><div class="grid2">'
+      + textField('展示物品 ID', page.item, 'data-scope="page" data-field="item"', { hint: '页面中央会展示这个物品的模型与原版提示信息' })
+      + '</div></div>';
+  }
+  if (type === 'image') {
+    html += '<div class="section"><h2><span>图片页设置</span></h2><div class="grid2">'
+      + textField('图片资源 ID（每行一个）', page.images.join('\n'), 'data-scope="page" data-field="images" data-kind="lines"', { textarea: true, rows: 4, span2: true, mono: true, hint: '例如 mypack:textures/gui/diagram.png' })
+      + checkField('显示边框', page.border, 'data-scope="page" data-field="border"')
+      + checkField('使用旧版渲染', page.useLegacyRendering, 'data-scope="page" data-field="useLegacyRendering"')
+      + '</div></div>';
+  }
+
+  if (type === 'task') {
+    html += '<div class="section"><h2><span>任务列表（' + page.tasks.length + '）</span></h2>';
+    page.tasks.forEach((t, ti) => { html += renderTaskCard(t, ti); });
+    html += '<div class="btn-row"><button class="btn accent" data-action="add-task"><span>＋ 添加任务</span></button><span class="hint"><span>同一任务页可包含多个任务，底部提示行点击可循环切换。</span></span></div></div>';
+  }
+
+  if (type !== 'raw') {
+    html += '<div class="section"><h2><span>页面解锁条件</span></h2>' + conditionBlock('page', page.condition) + '</div>';
+  }
+  html += '<div class="btn-row"><button class="btn danger" data-action="del-page" data-ci="' + selection.ci + '" data-ei="' + selection.ei + '" data-pi="' + selection.pi + '"><span>删除当前页面</span></button></div>';
+  return html;
+}
+function renderTaskCard(t, ti) {
+  const attr = 'data-scope="task" data-task="' + ti + '"';
+  let html = '<div class="task-card"><div class="task-head"><div class="task-title"><span class="task-index"><span>任务 ' + (ti + 1) + '</span></span><span><span>' + esc(t.title || t.id || '未命名任务') + '</span></span></div>'
+    + '<div class="btn-row"><button class="mini-btn" data-action="move-task" data-ti="' + ti + '" data-dir="-1" title="上移">↑</button><button class="mini-btn" data-action="move-task" data-ti="' + ti + '" data-dir="1" title="下移">↓</button><button class="mini-btn" data-action="del-task" data-ti="' + ti + '" title="删除任务">×</button></div></div>';
+  html += '<div class="grid2">'
+    + textField('任务 ID', t.id, attr + ' data-field="id"', { hint: '不带命名空间时使用当前书籍命名空间' })
+    + textField('任务标题', t.title, attr + ' data-field="title"')
+    + textField('任务图标物品', t.iconItem, attr + ' data-field="iconItem"')
+    + textField('任务描述', t.description, attr + ' data-field="description"', { textarea: true, rows: 2 })
+    + '</div>';
+  html += '<div class="subpanel" style="margin-top:11px"><div class="subpanel-title"><span>提交要求（底部提示行）</span></div><div class="grid3">'
+    + selectField('要求类型', t.submitMode, [['none', '无（纯自动/条件任务）'], ['item', '指定物品'], ['tag', '物品标签'], ['items', '多个可接受物品']], attr + ' data-field="submitMode" data-rerender="1"')
+    + (t.submitMode === 'none' ? '<div class="field"><span class="label"><span>说明</span></span><div class="hint-box"><span>不需要提交物品，任务依据完成条件自动完成。</span></div></div>' :
+        textField(t.submitMode === 'tag' ? '标签 ID' : (t.submitMode === 'items' ? '物品列表（逗号分隔）' : '物品 ID'), t.submitValue, attr + ' data-field="submitValue"', { hint: t.submitMode === 'tag' ? '例如 minecraft:planks' : (t.submitMode === 'items' ? '例如 minecraft:oak_log, minecraft:spruce_log' : '例如 minecraft:oak_log') }))
+    + (t.submitMode !== 'none' ? textField('需求数量', t.count, attr + ' data-field="count" data-kind="number"', { type: 'number', extra: 'min="1"' }) : '')
+    + '</div><div class="grid3">'
+    + (t.submitMode !== 'none' ? checkField('完成后消耗物品', t.consume, attr + ' data-field="consume"') : '<div></div>')
+    + (t.submitMode !== 'none' ? '<div class="hint"><span>背包备齐后，底部图标出现绿色对勾并弹出完成按钮。</span></div>' : '')
+    + '</div></div>';
+  html += '<div class="subpanel"><div class="subpanel-title"><span>前置与自动完成条件</span></div><div class="grid2">'
+    + textField('前置任务（逗号分隔）', t.requires.join(', '), attr + ' data-field="requires" data-kind="list"', { hint: '完成这些任务后本任务才会解锁' })
+    + textField('KJS 解锁条件（逗号分隔）', t.unlockConditions.join(', '), attr + ' data-field="unlockConditions" data-kind="list"', { hint: '通过 ModonomiconTasks.registerCondition 注册的条件 ID' })
+    + selectField('自动完成方式', t.autoType, [['none', '不自动完成'], ['advancement', '获得进度'], ['task_completed', '指定任务完成'], ['all_tasks', '全部任务完成'], ['any_tasks', '任一任务完成'], ['kjs', 'KubeJS 条件']], attr + ' data-field="autoType" data-rerender="1"', { span2: true })
+    + (t.autoType === 'all_tasks' || t.autoType === 'any_tasks'
+        ? textField('任务 ID 列表（逗号分隔）', t.autoTasks.join(', '), attr + ' data-field="autoTasks" data-kind="list"', { span2: true })
+        : (t.autoType !== 'none' ? textField(({ advancement: '进度 ID', task_completed: '任务 ID', kjs: 'KubeJS 条件 ID' }[t.autoType] || '条件参数'), t.autoValue, attr + ' data-field="autoValue"', { span2: true }) : ''))
+    + '</div></div>';
+  html += '<div class="subpanel"><div class="subpanel-title"><span>完成奖励</span></div><div class="grid3">'
+    + textField('奖励物品（逗号分隔）', t.rewardItems.join(', '), attr + ' data-field="rewardItems" data-kind="list"', { span2: true, hint: '例如 minecraft:apple, minecraft:stick' })
+    + textField('经验点数', t.rewardXp, attr + ' data-field="rewardXp" data-kind="number"', { type: 'number', extra: 'min="0"' })
+    + textField('奖励命令（可选）', t.rewardCommand, attr + ' data-field="rewardCommand"', { span2: true, mono: true, hint: '支持 {player} 占位符' })
+    + checkField('未解锁时隐藏', t.hideWhenLocked, attr + ' data-field="hideWhenLocked"', { span2: true })
+    + '</div></div>';
+  html += '</div>';
+  return html;
+}
+
+/* =========================================================================
+   七、预览区渲染
+   ========================================================================= */
+function renderPreview() {
+  ensureSelection();
+  const root = $('#preview');
+  let body = '';
+  if (selection.kind === 'book') body = previewBook();
+  else if (selection.kind === 'category') body = previewCategory();
+  else if (selection.kind === 'entry') body = previewEntry();
+  else body = previewPage();
+  root.innerHTML = '<div class="preview-head"><strong><span>游戏内效果预览</span></strong><span><span>LIVE PREVIEW</span></span></div>' + body
+    + '<div class="preview-note"><span>预览为离线示意，使用 CSS 模拟原版 Modonomicon 羊皮纸书页与像素图标；最终外观以游戏内加载为准。</span></div>';
+}
+function previewBook() {
+  const b = project.book;
+  const entries = allEntries().length;
+  const pages = allEntries().reduce((n, x) => n + x.entry.pages.length, 0);
+  const tasks = allEntries().reduce((n, x) => n + x.entry.pages.reduce((m, p) => m + (p.type === 'task' ? p.tasks.length : 0), 0), 0);
+  return '<div class="cover-preview"><div class="book-cover"><div class="cover-mark">✦</div><h2><span>' + esc(b.name || '未命名书籍') + '</span></h2><div class="cover-sub"><span>' + esc(b.tooltip || b.description || '一本书') + '</span></div></div>'
+    + '<div class="cover-stats"><div class="cover-stat"><strong><span>' + project.categories.length + '</span></strong><span>章节</span></div><div class="cover-stat"><strong><span>' + entries + '</span></strong><span>条目</span></div><div class="cover-stat"><strong><span>' + pages + '</span></strong><span>页面</span></div></div>'
+    + '<div class="cover-cat-list">' + project.categories.map(c => '<div class="cover-cat"><span>' + itemGlyph(c.iconItem) + '</span><span class="ct"><span>' + esc(c.name || relOf(c.id)) + '</span></span><span class="cn"><span>' + c.entries.length + ' 条目</span></span></div>').join('') + '</div>'
+    + '<div class="preview-note"><span>书籍 ID：' + esc(project.namespace + ':' + b.path) + ' · 共 ' + tasks + ' 个任务</span></div></div>';
+}
+function previewCategory() {
+  const c = curCat();
+  return '<div class="book-spread"><div class="book-page left"><div class="bp-title"><span>章节</span></div><div class="bp-sep">✦</div>'
+    + '<div class="bp-meta"><h4><span>' + esc(c.name || '未命名章节') + '</span></h4>'
+    + '<div class="meta-row"><span>章节 ID</span><span>' + esc(project.namespace + ':' + relOf(c.id)) + '</span></div>'
+    + '<div class="meta-row"><span>图标</span><span>' + esc(c.iconItem) + '</span></div>'
+    + '<div class="meta-row"><span>排序</span><span>' + c.sortNumber + '</span></div>'
+    + '<div class="meta-row"><span>条目数</span><span>' + c.entries.length + '</span></div>'
+    + '<div class="meta-row"><span>背景</span><span>' + esc(itemShort(c.background)) + '</span></div>'
+    + '</div><div class="bp-text" style="margin-top:12px">' + mdToHtml(c.description || '（无章节描述）') + '</div></div>'
+    + '<div class="book-page right"><div class="bp-meta"><h4><span>章节条目</span></h4>' + (c.entries.length ? c.entries.map(e => '<div class="meta-row"><span>' + itemGlyph(e.iconItem) + ' ' + esc(e.name || relOf(e.id)) + '</span><span>' + e.pages.length + ' 页</span></div>').join('') : '<span style="opacity:.55">暂无条目</span>') + '</div></div></div>';
+}
+function previewEntry() {
+  const e = curEntry();
+  return '<div class="book-spread"><div class="book-page left"><div class="bp-title"><span>' + esc(e.name || '未命名条目') + '</span></div><div class="bp-sep">✦</div>'
+    + '<div class="bp-text">' + mdToHtml(e.description || '（无条目描述）') + '</div>'
+    + '<div class="bp-meta" style="position:absolute;left:16px;right:16px;bottom:18px"><div class="meta-row"><span>条目 ID</span><span>' + esc(project.namespace + ':' + relOf(e.id)) + '</span></div><div class="meta-row"><span>坐标 / 排序</span><span>(' + e.x + ', ' + e.y + ') · ' + e.sortNumber + '</span></div></div></div>'
+    + '<div class="book-page right"><div class="bp-meta"><h4><span>页面目录</span></h4>' + (e.pages.length ? e.pages.map((p, i) => '<div class="meta-row"><span>' + (i + 1) + '. ' + PAGE_TYPE_LABEL[p.type] + '</span><span>' + esc(pageDisplayName(p, i)) + '</span></div>').join('') : '<span style="opacity:.55">暂无页面</span>') + '</div></div></div>';
+}
+function previewPage() {
+  const p = curPage(), e = curEntry();
+  const hasTitle = !!(p.title && p.title.trim());
+  let left = '';
+  if (p.type === 'raw') {
+    left = '<div class="bp-title"><span>自定义 JSON 页</span></div><div class="bp-sep">✦</div><div class="bp-text"><p><code>' + esc(p.rawJson && p.rawJson.type ? p.rawJson.type : 'raw') + '</code></p><p style="opacity:.65">此页面类型在编辑器内不解析外观，导出时原样输出 JSON。</p></div>';
+  } else {
+    if (hasTitle) left += '<div class="bp-title"><span>' + esc(p.title) + '</span></div>' + (p.showTitleSeparator ? '<div class="bp-sep">✦</div>' : '');
+    if (p.type === 'empty') left += '<div class="bp-text" style="opacity:.45"><p>（空白书页）</p></div>';
+    else left += '<div class="bp-text">' + mdToHtml(p.text) + '</div>';
+    if (p.type === 'spotlight') {
+      left += '<div style="margin-top:14px;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(111,80,40,.3);border-radius:8px;background:rgba(255,250,235,.5)"><div style="width:46px;height:46px;border-radius:8px;background:rgba(130,90,45,.15);display:grid;place-items:center;font-size:26px">' + itemGlyph(p.item) + '</div><div class="bp-meta"><div style="display:block"><span style="font-size:11px;font-weight:700;color:#3a2c1b">' + esc(itemShort(p.item)) + '</span><br><span style="font-size:10px">' + esc(p.item) + '</span></div></div></div>';
+    }
+    if (p.type === 'image') {
+      left += '<div style="margin-top:12px;border:1px dashed rgba(111,80,40,.45);border-radius:8px;padding:18px 10px;text-align:center;color:#766044;font-size:11px">' + (p.images.length ? p.images.map(img => '<div style="margin:3px 0">🖼️ ' + esc(img) + '</div>').join('') : '<span>尚未设置图片资源 ID</span>') + '</div>';
+    }
+    if (p.type === 'task') {
+      const t = p.tasks[0];
+      const bottom = t ? taskBottomPreview(t, p.tasks.length) : '<span class="bottom-text"><b><span>暂无任务</span></b><span>添加任务后，这里显示底部提示行</span></span>';
+      left += '<div class="bp-bottom">' + bottom + '</div>';
+    }
+  }
+  let right = '<div class="bp-meta"><h4><span>页面属性</span></h4>'
+    + '<div class="meta-row"><span>类型</span><span>' + esc(PAGE_TYPE_LABEL[p.type] || p.type) + '</span></div>'
+    + '<div class="meta-row"><span>所属条目</span><span>' + esc(e.name || relOf(e.id)) + '</span></div>'
+    + '<div class="meta-row"><span>锚点</span><span>' + esc(p.anchor || '—') + '</span></div>'
+    + '<div class="meta-row"><span>解锁条件</span><span>' + esc(CONDITION_LABEL[p.condition.type] || p.condition.type) + '</span></div>';
+  if (p.condition.type !== 'none' && p.condition.type !== 'true') {
+    right += '<div class="meta-row"><span>条件参数</span><span>' + esc(p.condition.type.includes('tasks_completed') ? p.condition.tasks.join(', ') : p.condition.value) + '</span></div>';
+  }
+  right += '</div>';
+  if (p.type === 'task' && p.tasks.length) {
+    right += '<div class="bp-meta" style="margin-top:12px"><h4><span>任务要求预览</span></h4><div class="task-preview-list">' + p.tasks.map(t => previewTaskItem(t)).join('') + '</div></div>';
+  }
+  return '<div class="book-spread"><div class="book-page left' + (p.type === 'task' ? ' has-bottom' : '') + '">' + left + '</div><div class="book-page right">' + right + '</div></div>';
+}
+function taskBottomPreview(t, taskCount) {
+  let glyph = '📦', badge = '', title = t.title || t.id || '任务', sub = '';
+  if (t.submitMode === 'none') {
+    glyph = PX_ICONS.hourglass;
+    sub = '自动完成任务 · 悬停查看详情';
+  } else {
+    glyph = '<span style="font-size:16px">' + itemGlyph(t.submitValue.split(',')[0].trim()) + '</span>';
+    badge = '<span class="badge-check">' + PX_ICONS.checkMini + '</span>';
+    let label = t.submitMode === 'tag' ? '#' + itemShort(t.submitValue) : (t.submitMode === 'items' ? '可选物品' : itemShort(t.submitValue));
+    sub = label + ' × ' + t.count + (taskCount > 1 ? ' · 任务 1/' + taskCount : '') + ' · 悬停展开要求';
+  }
+  return '<span class="item-icon">' + glyph + badge + '</span><span class="bottom-text"><b><span>' + esc(title) + '</span></b><span>' + esc(sub) + '</span></span>'
+    + (t.submitMode !== 'none' ? '<span class="pixel-btn" title="备齐后出现">' + PX_ICONS.checkGold + '</span>' : '');
+}
+function previewTaskItem(t) {
+  let req = '无提交要求';
+  if (t.submitMode === 'item') req = itemShort(t.submitValue) + ' × ' + t.count;
+  else if (t.submitMode === 'tag') req = '#' + t.submitValue + ' × ' + t.count;
+  else if (t.submitMode === 'items') req = '任意：' + t.submitValue + ' × ' + t.count;
+  const auto = t.autoType === 'none' ? '' : ' · 自动：' + t.autoType;
+  return '<div class="task-preview-item"><div class="tp-title"><span>' + esc(t.title || t.id || '未命名任务') + '</span></div><div class="tp-sub"><span>' + esc(req + auto) + '</span></div></div>';
+}
+
+/* =========================================================================
+   八、事件绑定：表单、按钮与选择
+   ========================================================================= */
+function resolveFieldTarget(el) {
+  const scope = el.dataset.scope;
+  if (scope === 'root') return project;
+  if (scope === 'book') return project.book;
+  if (scope === 'category') return curCat();
+  if (scope === 'entry') return curEntry();
+  if (scope === 'page') return curPage();
+  if (scope === 'task') return curPage() && curPage().tasks[Number(el.dataset.task)];
+  if (scope === 'condition') {
+    const owner = el.dataset.owner;
+    if (owner === 'category') return curCat() && curCat().condition;
+    if (owner === 'entry') return curEntry() && curEntry().condition;
+    if (owner === 'page') return curPage() && curPage().condition;
+  }
+  return null;
+}
+function applyField(el, isChange) {
+  const scope = el.dataset.scope;
+  let target = resolveFieldTarget(el);
+  if (!target) return;
+  let value;
+  if (el.type === 'checkbox') value = el.checked;
+  else if (el.dataset.kind === 'number' || el.dataset.kind === 'float') value = Number(el.value) || 0;
+  else if (el.dataset.kind === 'list' || el.dataset.kind === 'condtasks') value = splitList(el.value);
+  else if (el.dataset.kind === 'lines') value = String(el.value).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  else if (el.dataset.kind === 'multi') value = Array.from(el.selectedOptions).map(o => o.value);
+  else if (el.dataset.kind === 'json') {
+    try { target[el.dataset.field] = JSON.parse(el.value); el.style.borderColor = ''; }
+    catch (e) { el.style.borderColor = '#b6473c'; return; }
+    saveProject(); renderSidebar(); renderPreview();
+    return;
+  }
+  else value = el.value;
+
+  if (scope === 'condition') target[el.dataset.sub] = value;
+  else if (el.dataset.kind === 'multi') target.parents = value;
+  else if (el.dataset.field.startsWith('offsets.')) target.offsets[el.dataset.field.slice(8)] = value;
+  else target[el.dataset.field] = value;
+
+  saveProject();
+  renderSidebar();
+  renderPreview();
+  if (isChange && el.dataset.rerender === '1') renderEditor();
+}
+$('#editor').addEventListener('input', (e) => {
+  const el = e.target.closest('[data-field]');
+  if (el && el.tagName !== 'SELECT') applyField(el, false);
+});
+$('#editor').addEventListener('change', (e) => {
+  const el = e.target.closest('[data-field]');
+  if (!el) return;
+  applyField(el, true);
+});
+
+function uniqueCategoryId() {
+  let i = 1;
+  const used = new Set(project.categories.map(c => relOf(c.id)));
+  while (used.has('chapter-' + i)) i++;
+  return 'chapter-' + i;
+}
+function uniqueEntryId(cat) {
+  const catRel = relOf(cat.id) || 'basics';
+  const used = new Set(allEntries().map(x => relOf(x.entry.id)));
+  let i = 1;
+  while (used.has(catRel + '/entry_' + i)) i++;
+  return catRel + '/entry_' + i;
+}
+function addPageToCurrent(type) {
+  const entry = curEntry();
+  if (!entry) return;
+  const p = defaultPage(type);
+  if (type === 'task') { p.tasks = [normalizeTask(defaultTask())]; p.tasks[0].id = 'task_' + (entry.pages.length + 1); p.title = '任务页'; }
+  if (type === 'text') p.title = '文本页';
+  if (type === 'spotlight') p.title = '聚焦页';
+  if (type === 'image') p.title = '图片页';
+  entry.pages.push(p);
+  selection = { kind: 'page', ci: selection.ci, ei: selection.ei, pi: entry.pages.length - 1 };
+  saveProject(); renderAll();
+  showToast('已添加' + PAGE_TYPE_LABEL[type]);
+}
+
+function handleAction(actionEl) {
+  const action = actionEl.dataset.action;
+  if (!action) return false;
+  const ci = actionEl.dataset.ci != null ? Number(actionEl.dataset.ci) : selection.ci;
+  const ei = actionEl.dataset.ei != null ? Number(actionEl.dataset.ei) : selection.ei;
+  const pi = actionEl.dataset.pi != null ? Number(actionEl.dataset.pi) : selection.pi;
+  switch (action) {
+    case 'select-book': selectBook(); return true;
+    case 'select-category': selectCategory(ci); return true;
+    case 'toggle-cat': {
+      if (collapsedCats.has(ci)) collapsedCats.delete(ci); else collapsedCats.add(ci);
+      renderSidebar(); return true;
+    }
+    case 'select-entry': selectEntry(ci, ei); return true;
+    case 'select-page': selectPage(ci, ei, pi); return true;
+    case 'add-category': {
+      const id = uniqueCategoryId();
+      project.categories.push(normalizeCategory({ id, name: '新章节', iconItem: 'minecraft:book', sortNumber: project.categories.length, entries: [] }));
+      const idx = project.categories.length - 1;
+      selectCategory(idx); showToast('已添加章节'); return true;
+    }
+    case 'del-category': {
+      const cat = project.categories[ci];
+      if (!cat) return true;
+      if (!confirm('确定删除章节「' + (cat.name || cat.id) + '」及其中的 ' + cat.entries.length + ' 个条目吗？')) return true;
+      project.categories.splice(ci, 1);
+      if (project.categories.length) selectCategory(Math.min(ci, project.categories.length - 1)); else selectBook();
+      saveProject(); renderAll(); return true;
+    }
+    case 'add-entry': {
+      const cat = project.categories[ci];
+      if (!cat) return true;
+      const id = uniqueEntryId(cat);
+      const entry = normalizeEntry({ id, name: '新条目', iconItem: 'minecraft:book', x: cat.entries.length, y: 0, sortNumber: cat.entries.length,
+        pages: [{ uid: uid(), type: 'text', anchor: 'page_1', title: '新页面', text: '在这里写下书页正文。', condition: defaultCondition(), showTitleSeparator: true }] });
+      cat.entries.push(entry);
+      selectEntry(ci, cat.entries.length - 1);
+      showToast('已添加条目'); return true;
+    }
+    case 'del-entry': {
+      const cat = project.categories[ci];
+      if (!cat || !cat.entries[ei]) return true;
+      if (!confirm('确定删除条目「' + (cat.entries[ei].name || cat.entries[ei].id) + '」吗？')) return true;
+      const wasSelected = selection.ci === ci && selection.ei === ei;
+      cat.entries.splice(ei, 1);
+      if (wasSelected) selection = { kind: 'category', ci };
+      saveProject(); renderAll(); return true;
+    }
+    case 'add-page': { addPageToCurrent(actionEl.dataset.type); return true; }
+    case 'del-page': {
+      const entry = project.categories[ci] && project.categories[ci].entries[ei];
+      if (!entry || !entry.pages[pi]) return true;
+      entry.pages.splice(pi, 1);
+      if (selection.kind === 'page' && selection.ci === ci && selection.ei === ei) {
+        selection = entry.pages.length ? { kind: 'page', ci, ei, pi: Math.min(pi, entry.pages.length - 1) } : { kind: 'entry', ci, ei };
+      }
+      saveProject(); renderAll(); return true;
+    }
+    case 'move-page': {
+      const entry = curEntry();
+      if (!entry) return true;
+      const dir = Number(actionEl.dataset.dir) || 0;
+      const target = pi + dir;
+      if (target < 0 || target >= entry.pages.length) return true;
+      const tmp = entry.pages[pi]; entry.pages[pi] = entry.pages[target]; entry.pages[target] = tmp;
+      if (selection.kind === 'page' && selection.pi === pi) selection.pi = target;
+      saveProject(); renderAll(); return true;
+    }
+    case 'add-task': {
+      const page = curPage();
+      if (!page || page.type !== 'task') return true;
+      const t = normalizeTask(defaultTask());
+      t.id = 'task_' + (page.tasks.length + 1); t.title = '新任务';
+      page.tasks.push(t);
+      saveProject(); renderAll(); return true;
+    }
+    case 'del-task': {
+      const page = curPage();
+      if (!page || page.type !== 'task') return true;
+      page.tasks.splice(Number(actionEl.dataset.ti), 1);
+      saveProject(); renderAll(); return true;
+    }
+    case 'move-task': {
+      const page = curPage();
+      if (!page || page.type !== 'task') return true;
+      const ti = Number(actionEl.dataset.ti), dir = Number(actionEl.dataset.dir) || 0, target = ti + dir;
+      if (target < 0 || target >= page.tasks.length) return true;
+      const tmp = page.tasks[ti]; page.tasks[ti] = page.tasks[target]; page.tasks[target] = tmp;
+      saveProject(); renderAll(); return true;
+    }
+    case 'new-blank':
+      if (!confirm('新建空白书会替换当前项目，确定继续吗？')) return true;
+      project = blankProject(); selection = { kind: 'book' }; collapsedCats.clear(); saveProject(); renderAll(); showToast('已创建空白书'); return true;
+    case 'load-demo':
+      if (!confirm('载入示例项目会替换当前项目，确定继续吗？')) return true;
+      project = demoProject(); selection = { kind: 'book' }; collapsedCats.clear(); saveProject(); renderAll(); showToast('已载入示例项目'); return true;
+    case 'import-project-trigger': $('#projectFile').click(); return true;
+    case 'import-datapack-trigger': $('#datapackFiles').click(); return true;
+    case 'export-project': exportProjectJson(); return true;
+    case 'export-kjs': showKjsModal(); return true;
+    case 'export-zip': exportDatapackZip(); return true;
+    case 'copy-kjs':
+      if (lastKjsText && navigator.clipboard) navigator.clipboard.writeText(lastKjsText).then(() => showToast('KJS 脚本已复制')).catch(() => showToast('复制失败，请手动选择代码'));
+      return true;
+    case 'download-kjs':
+      if (lastKjsText) downloadBlob(safeRel(project.namespace + '_' + project.book.path) + '_book.js', new Blob([lastKjsText], { type: 'text/javascript;charset=utf-8' }));
+      return true;
+  }
+  return false;
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  if (action === 'toggle-cat' || action === 'add-entry' || action === 'del-category' || action === 'del-entry' || action === 'del-page' || action === 'move-page' || action === 'move-task' || action === 'del-task' || action === 'add-task' || action === 'add-page' || action === 'close-modal') {
+    e.stopPropagation();
+  }
+  if (action === 'close-modal') { $('#modalRoot').innerHTML = ''; e.preventDefault(); return; }
+  if (handleAction(el)) e.preventDefault();
+});
+
+/* =========================================================================
+   九、导入 / 导出
+   ========================================================================= */
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+function exportProjectJson() {
+  const payload = JSON.stringify(project, null, 2);
+  downloadBlob(safeRel(project.namespace + '_' + project.book.path) + '.bookstudio.json', new Blob([payload], { type: 'application/json;charset=utf-8' }));
+  showToast('项目 JSON 已下载');
+}
+
+function colorToInt(value) {
+  const s = String(value ?? '').trim();
+  if (!s) return 0;
+  if (/^-?\d+$/.test(s)) return Number(s) | 0;
+  const hex = s.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(hex) && !/^[0-9a-fA-F]{8}$/.test(hex)) return 0;
+  return parseInt(hex.length === 6 ? 'ff' + hex : hex, 16) | 0;
+}
+function condToJson(c) {
+  const type = c.type || 'none';
+  if (type === 'none') return { type: 'modonomicon:none' };
+  if (type === 'true') return { type: 'modonomicon:true' };
+  if (type === 'advancement') return { type: 'modonomicon:advancement', advancement_id: c.value || '' };
+  if (type === 'entry_unlocked') return { type: 'modonomicon:entry_unlocked', entry_id: c.value || '' };
+  if (type === 'entry_read') return { type: 'modonomicon:entry_read', entry_id: c.value || '' };
+  if (type === 'mod_loaded') return { type: 'modonomicon:mod_loaded', mod_id: c.value || '' };
+  if (type === 'task_completed') return { type: 'modonomicon_tasks:task_completed', task_id: c.value || '' };
+  if (type === 'all_tasks_completed') return { type: 'modonomicon_tasks:all_tasks_completed', tasks: splitList(c.tasks) };
+  if (type === 'any_tasks_completed') return { type: 'modonomicon_tasks:any_tasks_completed', tasks: splitList(c.tasks) };
+  if (type === 'kjs') return { type: 'modonomicon_tasks:kjs', id: c.value || '' };
+  return { type: 'modonomicon:none' };
+}
+function isConditionTrivial(c) { return !c || c.type === 'none' || c.type === 'true'; }
+function taskToJson(t) {
+  const o = { id: t.id || 'task', title: t.title || '', description: t.description || '', icon: { item: t.iconItem || 'minecraft:book' } };
+  const requires = splitList(t.requires);
+  if (requires.length) o.requires = requires;
+  const unlock = splitList(t.unlockConditions);
+  if (unlock.length) o.condition = unlock.map(id => ({ type: 'modonomicon_tasks:kjs', id }));
+  if (t.submitMode === 'item') o.submit = { item: t.submitValue || '', count: Math.max(1, Number(t.count) || 1), consume: t.consume !== false };
+  else if (t.submitMode === 'tag') o.submit = { tag: t.submitValue || '', count: Math.max(1, Number(t.count) || 1), consume: t.consume !== false };
+  else if (t.submitMode === 'items') o.submit = { items: splitList(t.submitValue), count: Math.max(1, Number(t.count) || 1), consume: t.consume !== false };
+  if (t.autoType && t.autoType !== 'none') {
+    if (t.autoType === 'advancement') o.complete_when = { type: 'modonomicon:advancement', advancement_id: t.autoValue || '' };
+    else if (t.autoType === 'task_completed') o.complete_when = { type: 'modonomicon_tasks:task_completed', task_id: t.autoValue || '' };
+    else if (t.autoType === 'all_tasks') o.complete_when = { type: 'modonomicon_tasks:all_tasks_completed', tasks: splitList(t.autoTasks) };
+    else if (t.autoType === 'any_tasks') o.complete_when = { type: 'modonomicon_tasks:any_tasks_completed', tasks: splitList(t.autoTasks) };
+    else if (t.autoType === 'kjs') o.complete_when = { type: 'modonomicon_tasks:kjs', id: t.autoValue || '' };
+  }
+  const rewardItems = splitList(t.rewardItems);
+  const xp = Math.max(0, Number(t.rewardXp) || 0);
+  const cmd = String(t.rewardCommand || '').trim();
+  if (rewardItems.length || xp > 0 || cmd) {
+    o.reward = {};
+    if (rewardItems.length) o.reward.items = rewardItems.map(id => ({ item: id }));
+    if (xp > 0) o.reward.xp = xp;
+    if (cmd) o.reward.command = cmd;
+  }
+  if (t.hideWhenLocked) o.hide_when_locked = true;
+  return o;
+}
+function pageToJson(p) {
+  if (p.type === 'raw') return clone(p.rawJson || { type: 'modonomicon:text' });
+  const typeId = { text: 'modonomicon:text', task: 'modonomicon_tasks:task', spotlight: 'modonomicon:spotlight', image: 'modonomicon:image', empty: 'modonomicon:empty' }[p.type] || 'modonomicon:text';
+  if (p.type === 'empty') return { type: typeId, anchor: p.anchor || '', condition: condToJson(p.condition) };
+  const o = { type: typeId, anchor: p.anchor || '', condition: condToJson(p.condition), title: p.title || '', use_markdown_in_title: !!p.useMarkdownTitle };
+  if (p.type !== 'image' && p.type !== 'spotlight') o.show_title_separator = p.showTitleSeparator !== false;
+  o.text = p.text || '';
+  if (p.type === 'task') {
+    if (p.editorId && p.editorId.trim()) o.id = p.editorId.trim();
+    o.tasks = (p.tasks || []).map(taskToJson);
+  } else if (p.type === 'spotlight') {
+    o.item = { item: p.item || 'minecraft:book' };
+  } else if (p.type === 'image') {
+    o.images = splitList(p.images);
+    o.border = p.border !== false;
+    o.use_legacy_rendering = !!p.useLegacyRendering;
+  }
+  return o;
+}
+function frameOverlay(texture, w, h, x, y) {
+  return { frame_height: h, frame_width: w, frame_x_offset: x, frame_y_offset: y, texture, texture_height: 256, texture_width: 256 };
+}
+function buildDatapackFiles() {
+  const ns = project.namespace.trim() || 'mypack';
+  const bookPath = safeRel(project.book.path) || 'guide';
+  const b = project.book;
+  const base = 'data/' + ns + '/modonomicon/books/' + bookPath;
+  const files = [];
+  files.push({ path: 'pack.mcmeta', content: JSON.stringify({ pack: { pack_format: 48, description: 'Generated by Modonomicon Book Studio' } }, null, 2) + '\n' });
+  const bookJson = {
+    allow_open_book_with_invalid_links: b.allowOpenBooksWithInvalidLinks,
+    auto_add_read_conditions: b.autoAddReadConditions,
+    book_content_texture: b.bookContentTexture, book_overview_texture: b.bookOverviewTexture,
+    book_text_offset_height: Number(b.offsets.h) || 0, book_text_offset_width: Number(b.offsets.w) || 0,
+    book_text_offset_x: Number(b.offsets.x) || 0, book_text_offset_y: Number(b.offsets.y) || 0,
+    bottom_frame_overlay: frameOverlay('modonomicon:textures/gui/book_frame_bottom_overlay.png', 72, 8, 0, -4),
+    category_button_icon_scale: Number(b.categoryButtonIconScale) || 1.0,
+    category_button_x_offset: 0, category_button_y_offset: 0,
+    crafting_texture: b.craftingTexture, creative_tab: b.creativeTab || 'misc',
+    default_text_color: colorToInt(b.defaultTextColor), default_title_color: colorToInt(b.defaultTitleColor),
+    description: b.description || '', display_mode: b.displayMode || 'node', font: b.font || 'modonomicon:default',
+    frame_texture: b.frameTexture, generate_book_item: !!b.generateBookItem,
+    left_frame_overlay: frameOverlay('modonomicon:textures/gui/book_frame_left_overlay.png', 7, 70, 3, 0),
+    model: b.model || 'modonomicon:modonomicon_green', name: b.name || '未命名书籍',
+    page_display_mode: b.pageDisplayMode || 'double_page', read_all_button_y_offset: 0,
+    right_frame_overlay: frameOverlay('modonomicon:textures/gui/book_frame_right_overlay.png', 8, 70, -4, 0),
+    search_button_x_offset: 0, search_button_y_offset: 0, single_page_texture: b.singlePageTexture,
+    tooltip: b.tooltip || '',
+    top_frame_overlay: frameOverlay('modonomicon:textures/gui/book_frame_top_overlay.png', 72, 7, 0, 4),
+    turn_page_sound: b.turnPageSound || 'modonomicon:turn_page'
+  };
+  if (b.customBookItem && b.customBookItem.trim()) bookJson.custom_book_item = b.customBookItem.trim();
+  files.push({ path: base + '/book.json', content: JSON.stringify(bookJson, null, 2) + '\n' });
+
+  project.categories.forEach(cat => {
+    const catRel = safeRel(relOf(cat.id)) || 'chapter';
+    const catJson = {
+      background: cat.background, background_height: Number(cat.backgroundHeight) || 512,
+      background_texture_zoom_multiplier: Number(cat.backgroundZoom) || 1.0, background_width: Number(cat.backgroundWidth) || 512,
+      description: cat.description || '', display_mode: cat.displayMode || 'node', entry_textures: cat.entryTextures,
+      icon: { item: cat.iconItem || 'minecraft:book' }, max_scroll_x: Number(cat.maxScrollX) || 512,
+      max_scroll_y: Number(cat.maxScrollY) || 256, name: cat.name || catRel, show_category_button: cat.showCategoryButton !== false,
+      sort_number: Number(cat.sortNumber) || 0
+    };
+    if (!isConditionTrivial(cat.condition)) catJson.condition = condToJson(cat.condition);
+    if (cat.entryToOpen && cat.entryToOpen.trim()) { catJson.entry_to_open = cat.entryToOpen.trim(); catJson.open_entry_to_open_only_once = !!cat.openEntryToOpenOnlyOnce; }
+    files.push({ path: base + '/categories/' + catRel + '.json', content: JSON.stringify(catJson, null, 2) + '\n' });
+
+    cat.entries.forEach(entry => {
+      const entryRel = safeRel(relOf(entry.id)) || (catRel + '/entry');
+      const entryPath = base + '/entries/' + entryRel + '.json';
+      const entryJson = {
+        background_u_index: Number(entry.backgroundU) || 0, background_v_index: Number(entry.backgroundV) || 0,
+        category: catRel, description: entry.description || '', hide_while_locked: !!entry.hideWhileLocked,
+        icon: { item: entry.iconItem || 'minecraft:book' }, name: entry.name || entryRel,
+        pages: (entry.pages || []).map(pageToJson), sort_number: Number(entry.sortNumber) || 0,
+        x: Number(entry.x) || 0, y: Number(entry.y) || 0
+      };
+      if (entry.showWhenAnyParentUnlocked) entryJson.show_when_any_parent_unlocked = true;
+      if (entry.parents && entry.parents.length) entryJson.parents = entry.parents.map(pid => ({ entry: pid, draw_arrow: true, line_enabled: true, line_reversed: false }));
+      if (!isConditionTrivial(entry.condition)) entryJson.condition = condToJson(entry.condition);
+      files.push({ path: entryPath, content: JSON.stringify(entryJson, null, 2) + '\n' });
+    });
+  });
+  return files;
+}
+
+function makeZip(files) {
+  const enc = new TextEncoder();
+  const crcTable = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
+    return t;
+  })();
+  const crc32 = (bytes) => { let c = 0xFFFFFFFF; for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const now = new Date();
+  const dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((Math.floor(now.getSeconds() / 2)) & 31);
+  const dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+  const parts = [], central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.path);
+    const data = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, name.length, true); lv.setUint16(28, 0, true);
+    local.set(name, 30);
+    parts.push(local, data);
+    const cd = new Uint8Array(46 + name.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, name.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true); cv.setUint16(34, 0, true); cv.setUint16(36, 0, true);
+    cv.setUint32(42, offset, true);
+    cd.set(name, 46);
+    central.push(cd);
+    offset += local.length + data.length;
+  }
+  const cdSize = central.reduce((n, b) => n + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+  const out = new Uint8Array(offset + cdSize + 22);
+  let p = 0;
+  for (const part of [...parts, ...central, eocd]) { out.set(part, p); p += part.length; }
+  return new Blob([out], { type: 'application/zip' });
+}
+function exportDatapackZip() {
+  try {
+    const files = buildDatapackFiles();
+    downloadBlob(safeRel(project.book.path) + '-datapack.zip', makeZip(files));
+    showToast('数据包 ZIP 已生成，共 ' + files.length + ' 个文件');
+  } catch (e) {
+    alert('导出失败：' + e.message);
+  }
+}
+
+/* =========================================================================
+   十、KubeJS 脚本生成
+   ========================================================================= */
+function emitConditionJs(varName, cond, indent) {
+  const c = cond || defaultCondition();
+  const pad = ' '.repeat(indent);
+  if (!c.type || c.type === 'none') return '';
+  if (c.type === 'true') return pad + varName + '.setConditionTrue();\n';
+  if (c.type === 'advancement') return pad + varName + '.setConditionAdvancement(' + jsStr(c.value) + ');\n';
+  if (c.type === 'entry_unlocked') return pad + varName + '.setConditionEntryUnlocked(' + jsStr(c.value) + ');\n';
+  if (c.type === 'entry_read') return pad + varName + '.setConditionEntryRead(' + jsStr(c.value) + ');\n';
+  if (c.type === 'mod_loaded') return pad + varName + '.setConditionModLoaded(' + jsStr(c.value) + ');\n';
+  if (c.type === 'task_completed') return pad + varName + '.setConditionTaskCompleted(' + jsStr(c.value) + ');\n';
+  if (c.type === 'all_tasks_completed') return pad + varName + '.setConditionAllTasksCompleted([' + splitList(c.tasks).map(jsStr).join(', ') + ']);\n';
+  if (c.type === 'any_tasks_completed') return pad + varName + '.setConditionAnyTasksCompleted([' + splitList(c.tasks).map(jsStr).join(', ') + ']);\n';
+  if (c.type === 'kjs') return pad + varName + '.setConditionKjs(' + jsStr(c.value) + ');\n';
+  return '';
+}
+function emitTaskJs(t, indent) {
+  const pad = ' '.repeat(indent);
+  let out = pad + 'page.addTask(' + jsStr(t.id) + ', task => {\n';
+  const p2 = ' '.repeat(indent + 2);
+  out += p2 + 'task.setTitle(' + jsStr(t.title) + ');\n';
+  out += p2 + 'task.setDescription(' + jsStr(t.description) + ');\n';
+  out += p2 + 'task.setIcon(' + jsStr(t.iconItem || 'minecraft:book') + ');\n';
+  const count = Math.max(1, Number(t.count) || 1);
+  if (t.submitMode === 'item') out += p2 + 'task.setSubmitItem(' + jsStr(t.submitValue) + ', ' + count + ', ' + (t.consume !== false) + ');\n';
+  else if (t.submitMode === 'tag') out += p2 + 'task.setSubmitTag(' + jsStr(t.submitValue) + ', ' + count + ', ' + (t.consume !== false) + ');\n';
+  else if (t.submitMode === 'items') out += p2 + 'task.setSubmitItems([' + splitList(t.submitValue).map(jsStr).join(', ') + '], ' + count + ', ' + (t.consume !== false) + ');\n';
+  else out += p2 + 'task.clearSubmit();\n';
+  const requires = splitList(t.requires);
+  if (requires.length) out += p2 + 'task.setRequires([' + requires.map(jsStr).join(', ') + ']);\n';
+  for (const id of splitList(t.unlockConditions)) out += p2 + 'task.addUnlockCondition(' + jsStr(id) + ');\n';
+  if (t.autoType === 'advancement') out += p2 + 'task.setCompleteWhenAdvancement(' + jsStr(t.autoValue) + ');\n';
+  else if (t.autoType === 'task_completed') out += p2 + 'task.setCompleteWhenTask(' + jsStr(t.autoValue) + ');\n';
+  else if (t.autoType === 'all_tasks') out += p2 + 'task.setCompleteWhenTasks([' + splitList(t.autoTasks).map(jsStr).join(', ') + '], true);\n';
+  else if (t.autoType === 'any_tasks') out += p2 + 'task.setCompleteWhenTasks([' + splitList(t.autoTasks).map(jsStr).join(', ') + '], false);\n';
+  else if (t.autoType === 'kjs') out += p2 + 'task.setCompleteWhenCondition(' + jsStr(t.autoValue) + ');\n';
+  else out += p2 + 'task.clearCompleteWhen();\n';
+  const rewards = splitList(t.rewardItems);
+  if (rewards.length) out += p2 + 'task.setRewardItems([' + rewards.map(jsStr).join(', ') + ']);\n';
+  if ((Number(t.rewardXp) || 0) > 0) out += p2 + 'task.setRewardXp(' + (Number(t.rewardXp) || 0) + ');\n';
+  if (t.rewardCommand && t.rewardCommand.trim()) out += p2 + 'task.setRewardCommand(' + jsStr(t.rewardCommand.trim()) + ');\n';
+  if (t.hideWhenLocked) out += p2 + 'task.setHideWhenLocked(true);\n';
+  out += pad + '});\n';
+  return out;
+}
+function emitPageJs(p, indent) {
+  const pad = ' '.repeat(indent);
+  if (p.type === 'raw') return pad + 'entry.addPageJson(' + jsStr(JSON.stringify(p.rawJson || {})) + ');\n';
+  const p2 = ' '.repeat(indent + 2);
+  const methods = { text: 'addTextPage', task: 'addTaskPage', spotlight: 'addSpotlightPage', image: 'addImagePage', empty: 'addEmptyPage' };
+  let out = pad + 'entry.' + methods[p.type] + '(page => {\n';
+  if (p.anchor && p.anchor.trim()) out += p2 + 'page.setAnchor(' + jsStr(p.anchor.trim()) + ');\n';
+  if (p.type !== 'empty') {
+    if (p.title) out += p2 + 'page.setTitle(' + jsStr(p.title) + ');\n';
+    if (p.text) out += p2 + 'page.setText(' + jsStr(p.text) + ');\n';
+    if (p.type === 'text' || p.type === 'task') {
+      if (p.useMarkdownTitle) out += p2 + 'page.setUseMarkdownTitle(true);\n';
+      out += p2 + 'page.setShowTitleSeparator(' + (p.showTitleSeparator !== false) + ');\n';
+    }
+  }
+  if (p.type === 'task') {
+    if (p.editorId && p.editorId.trim()) out += p2 + 'page.setEditorId(' + jsStr(p.editorId.trim()) + ');\n';
+    for (const t of p.tasks || []) out += emitTaskJs(t, indent + 2);
+  } else if (p.type === 'spotlight') {
+    out += p2 + 'page.setSpotlightItem(' + jsStr(p.item || 'minecraft:book') + ');\n';
+  } else if (p.type === 'image') {
+    out += p2 + 'page.setImages([' + splitList(p.images).map(jsStr).join(', ') + ']);\n';
+    if (p.border === false) out += p2 + 'page.setBorder(false);\n';
+    if (p.useLegacyRendering) out += p2 + 'page.setUseLegacyRendering(true);\n';
+  }
+  out += emitConditionJs('page', p.condition, indent + 2);
+  out += pad + '});\n';
+  return out;
+}
+function buildKjsScript() {
+  const ns = project.namespace.trim() || 'mypack';
+  const b = project.book;
+  const bookId = ns + ':' + (relOf(b.path) || 'guide');
+  const lines = [];
+  lines.push('// 由 Modonomicon 书籍工作室生成');
+  lines.push('// 放到 kubejs/server_scripts/ 中（服务端脚本），游戏内 /reload 后生效。');
+  lines.push('// 使用 defineBook 定义整本书：若同 ID 书籍已存在，会替换为脚本生成的版本。');
+  lines.push('');
+  lines.push('ModonomiconBooks.defineBook(' + jsStr(bookId) + ', book => {');
+  lines.push('  book.setName(' + jsStr(b.name) + ');');
+  lines.push('  book.setDescription(' + jsStr(b.description) + ');');
+  lines.push('  book.setTooltip(' + jsStr(b.tooltip) + ');');
+  lines.push('  book.setCreativeTab(' + jsStr(b.creativeTab || 'misc') + ');');
+  lines.push('  book.setModel(' + jsStr(b.model) + ');');
+  if (b.customBookItem && b.customBookItem.trim()) lines.push('  book.setCustomBookItem(' + jsStr(b.customBookItem.trim()) + ');');
+  lines.push('  book.setGenerateBookItem(' + (!!b.generateBookItem) + ');');
+  lines.push('  book.setBookOverviewTexture(' + jsStr(b.bookOverviewTexture) + ');');
+  lines.push('  book.setFrameTexture(' + jsStr(b.frameTexture) + ');');
+  lines.push('  book.setBookContentTexture(' + jsStr(b.bookContentTexture) + ');');
+  lines.push('  book.setCraftingTexture(' + jsStr(b.craftingTexture) + ');');
+  lines.push('  book.setTurnPageSound(' + jsStr(b.turnPageSound) + ');');
+  lines.push('  book.setSinglePageTexture(' + jsStr(b.singlePageTexture) + ');');
+  lines.push('  book.setFont(' + jsStr(b.font) + ');');
+  lines.push('  book.setCategoryButtonIconScale(' + (Number(b.categoryButtonIconScale) || 1.0) + ');');
+  lines.push('  book.setAutoAddReadConditions(' + (!!b.autoAddReadConditions) + ');');
+  lines.push('  book.setAllowOpenBooksWithInvalidLinks(' + (b.allowOpenBooksWithInvalidLinks !== false) + ');');
+  lines.push('  book.setDisplayMode(' + jsStr(b.displayMode || 'node') + ');');
+  lines.push('  book.setPageDisplayMode(' + jsStr(b.pageDisplayMode || 'double_page') + ');');
+  if (colorToInt(b.defaultTitleColor)) lines.push('  book.setDefaultTitleColor(' + colorToInt(b.defaultTitleColor) + ');');
+  if (colorToInt(b.defaultTextColor)) lines.push('  book.setDefaultTextColor(' + colorToInt(b.defaultTextColor) + ');');
+  lines.push('  book.setTextOffsets(' + [Number(b.offsets.x) || 0, Number(b.offsets.y) || 0, Number(b.offsets.w) || 0, Number(b.offsets.h) || 0].join(', ') + ');');
+  lines.push('});');
+  lines.push('');
+  project.categories.forEach(cat => {
+    const catRel = relOf(cat.id) || 'chapter';
+    const catId = ns + ':' + catRel;
+    lines.push('ModonomiconBooks.addCategory(' + jsStr(bookId) + ', ' + jsStr(catId) + ', category => {');
+    lines.push('  category.setName(' + jsStr(cat.name) + ');');
+    lines.push('  category.setDescription(' + jsStr(cat.description) + ');');
+    lines.push('  category.setIconItem(' + jsStr(cat.iconItem || 'minecraft:book') + ');');
+    lines.push('  category.setSortNumber(' + (Number(cat.sortNumber) || 0) + ');');
+    lines.push('  category.setDisplayMode(' + jsStr(cat.displayMode || 'node') + ');');
+    lines.push('  category.setBackground(' + jsStr(cat.background) + ');');
+    lines.push('  category.setBackgroundSize(' + (Number(cat.backgroundWidth) || 512) + ', ' + (Number(cat.backgroundHeight) || 512) + ');');
+    lines.push('  category.setMaxScroll(' + (Number(cat.maxScrollX) || 512) + ', ' + (Number(cat.maxScrollY) || 256) + ');');
+    lines.push('  category.setBackgroundTextureZoomMultiplier(' + (Number(cat.backgroundZoom) || 1.0) + ');');
+    lines.push('  category.setEntryTextures(' + jsStr(cat.entryTextures) + ');');
+    lines.push('  category.setShowCategoryButton(' + (cat.showCategoryButton !== false) + ');');
+    if (cat.entryToOpen && cat.entryToOpen.trim()) {
+      lines.push('  category.setEntryToOpen(' + jsStr(cat.entryToOpen.trim()) + ');');
+      lines.push('  category.setOpenEntryToOpenOnlyOnce(' + (!!cat.openEntryToOpenOnlyOnce) + ');');
+    }
+    const cond = emitConditionJs('category', cat.condition, 2);
+    if (cond) lines.push(cond.trimEnd());
+    lines.push('});');
+    lines.push('');
+    cat.entries.forEach(entry => {
+      const entryRel = relOf(entry.id) || (catRel + '/entry');
+      const entryId = ns + ':' + entryRel;
+      lines.push('ModonomiconBooks.addEntry(' + jsStr(bookId) + ', ' + jsStr(catId) + ', ' + jsStr(entryId) + ', entry => {');
+      lines.push('  entry.setName(' + jsStr(entry.name) + ');');
+      lines.push('  entry.setDescription(' + jsStr(entry.description) + ');');
+      lines.push('  entry.setIconItem(' + jsStr(entry.iconItem || 'minecraft:book') + ');');
+      lines.push('  entry.setPosition(' + (Number(entry.x) || 0) + ', ' + (Number(entry.y) || 0) + ');');
+      lines.push('  entry.setSortNumber(' + (Number(entry.sortNumber) || 0) + ');');
+      lines.push('  entry.setBackgroundIndices(' + (Number(entry.backgroundU) || 0) + ', ' + (Number(entry.backgroundV) || 0) + ');');
+      lines.push('  entry.setHideWhileLocked(' + (!!entry.hideWhileLocked) + ');');
+      lines.push('  entry.setShowWhenAnyParentUnlocked(' + (!!entry.showWhenAnyParentUnlocked) + ');');
+      if (entry.parents && entry.parents.length) lines.push('  entry.setParents([' + entry.parents.map(jsStr).join(', ') + ']);');
+      const econd = emitConditionJs('entry', entry.condition, 2);
+      if (econd) lines.push(econd.trimEnd());
+      for (const p of entry.pages || []) lines.push(emitPageJs(p, 2).trimEnd());
+      lines.push('});');
+      lines.push('');
+    });
+  });
+  lines.push('// 提示：任务页中的任务还可用 ModonomiconTasks.modifyTask(\'task_id\', task => { ... }) 做增量覆盖。');
+  return lines.join('\n');
+}
+let lastKjsText = '';
+function showKjsModal() {
+  lastKjsText = buildKjsScript();
+  const m = $('#modalRoot');
+  m.innerHTML = '<div class="modal-mask" data-action="close-modal"><div class="modal" onclick="event.stopPropagation()">'
+    + '<div class="modal-head"><strong><span>生成的 KubeJS 脚本</span></strong><button class="btn small" data-action="close-modal"><span>关闭</span></button></div>'
+    + '<div class="modal-body"><div class="hint-box" style="margin-bottom:10px"><span>使用全局对象 <code>ModonomiconBooks</code>（别名 <code>Modonomicon</code>）在服务端脚本中定义书籍、章节、条目、页面与任务。保存为 <code>kubejs/server_scripts/xxx.js</code> 后执行 <code>/reload</code>。</span></div><pre class="code-box" id="kjsCode"></pre></div>'
+    + '<div class="modal-foot"><button class="btn soft" data-action="copy-kjs"><span>复制脚本</span></button><button class="btn primary" data-action="download-kjs"><span>下载 .js 文件</span></button></div>'
+    + '</div></div>';
+  $('#kjsCode').textContent = lastKjsText;
+}
+
+/* =========================================================================
+   十一、从 JSON / 数据包导入
+   ========================================================================= */
+function relOrRaw(raw, ns) {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  if (s.includes(':')) return s.startsWith(ns + ':') ? s.slice(ns.length + 1) : s;
+  return s;
+}
+function jsonConditionFrom(c, fallbackNs) {
+  if (!c || typeof c !== 'object') return defaultCondition();
+  const t = String(c.type || 'none');
+  if (t === 'modonomicon:none') return { type: 'none', value: '', tasks: [] };
+  if (t === 'modonomicon:true') return { type: 'true', value: '', tasks: [] };
+  if (t === 'modonomicon:advancement') return { type: 'advancement', value: String(c.advancement_id ?? c.advancement ?? ''), tasks: [] };
+  if (t === 'modonomicon:entry_unlocked') return { type: 'entry_unlocked', value: relOrRaw(c.entry_id ?? c.entry ?? '', fallbackNs), tasks: [] };
+  if (t === 'modonomicon:entry_read') return { type: 'entry_read', value: relOrRaw(c.entry_id ?? c.entry ?? '', fallbackNs), tasks: [] };
+  if (t === 'modonomicon:mod_loaded') return { type: 'mod_loaded', value: String(c.mod_id ?? c.modId ?? ''), tasks: [] };
+  if (t === 'modonomicon_tasks:task_completed') return { type: 'task_completed', value: relOrRaw(c.task_id ?? c.task ?? '', fallbackNs), tasks: [] };
+  if (t === 'modonomicon_tasks:all_tasks_completed') return { type: 'all_tasks_completed', value: '', tasks: splitList(c.tasks).map(x => relOrRaw(x, fallbackNs)) };
+  if (t === 'modonomicon_tasks:any_tasks_completed') return { type: 'any_tasks_completed', value: '', tasks: splitList(c.tasks).map(x => relOrRaw(x, fallbackNs)) };
+  if (t === 'modonomicon_tasks:kjs') return { type: 'kjs', value: relOrRaw(c.id ?? c.condition_id ?? '', fallbackNs), tasks: [] };
+  return { type: 'none', value: '', tasks: [] };
+}
+function itemIdFromIcon(icon) {
+  if (!icon) return 'minecraft:book';
+  if (typeof icon === 'string') return icon;
+  if (typeof icon === 'object') return String(icon.item || icon.id || (icon.stack && icon.stack.item) || 'minecraft:book');
+  return 'minecraft:book';
+}
+function jsonTextHolder(v) {
+  if (v == null) return '';
+  if (typeof v === 'string') return v;
+  if (typeof v === 'object') return v.text || v.translate || JSON.stringify(v);
+  return String(v);
+}
+function taskFromJson(t, ns) {
+  const d = defaultTask();
+  if (!t || typeof t !== 'object') return d;
+  const base = t.submit && typeof t.submit === 'object' ? t.submit : null;
+  if (base) {
+    if (typeof base.item === 'string') { d.submitMode = 'item'; d.submitValue = base.item; }
+    else if (typeof base.tag === 'string') { d.submitMode = 'tag'; d.submitValue = base.tag; }
+    else if (Array.isArray(base.items)) { d.submitMode = 'items'; d.submitValue = base.items.map(x => typeof x === 'string' ? x : (x.item || '')).filter(Boolean).join(', '); }
+    d.count = Math.max(1, Number(base.count) || 1);
+    d.consume = base.consume !== false;
+  } else d.submitMode = 'none';
+  const cw = t.complete_when;
+  if (cw && typeof cw === 'object') {
+    if (cw.type === 'modonomicon:advancement') { d.autoType = 'advancement'; d.autoValue = String(cw.advancement_id ?? ''); }
+    else if (cw.type === 'modonomicon_tasks:task_completed') { d.autoType = 'task_completed'; d.autoValue = relOrRaw(cw.task_id ?? '', ns); }
+    else if (cw.type === 'modonomicon_tasks:all_tasks_completed') { d.autoType = 'all_tasks'; d.autoTasks = splitList(cw.tasks).map(x => relOrRaw(x, ns)); }
+    else if (cw.type === 'modonomicon_tasks:any_tasks_completed') { d.autoType = 'any_tasks'; d.autoTasks = splitList(cw.tasks).map(x => relOrRaw(x, ns)); }
+    else if (cw.type === 'modonomicon_tasks:kjs') { d.autoType = 'kjs'; d.autoValue = relOrRaw(cw.id ?? cw.condition_id ?? '', ns); }
+  }
+  const requires = [], unlock = [];
+  if (Array.isArray(t.requires)) for (const r of t.requires) requires.push(relOrRaw(r, ns));
+  const conds = Array.isArray(t.condition) ? t.condition : (t.condition && typeof t.condition === 'object' ? [t.condition] : []);
+  for (const c of conds) {
+    if (c && c.type === 'modonomicon_tasks:task_completed' && c.task_id) requires.push(relOrRaw(c.task_id, ns));
+    else if (c && c.type === 'modonomicon_tasks:kjs') unlock.push(relOrRaw(c.id ?? c.condition_id ?? '', ns));
+  }
+  const reward = t.reward && typeof t.reward === 'object' ? t.reward : {};
+  return normalizeTask({
+    id: String(t.id ?? 'task'), title: jsonTextHolder(t.title), description: jsonTextHolder(t.description), iconItem: itemIdFromIcon(t.icon),
+    submitMode: d.submitMode, submitValue: d.submitValue, count: d.count, consume: d.consume,
+    requires, unlockConditions: unlock, autoType: d.autoType, autoValue: d.autoValue, autoTasks: d.autoTasks,
+    rewardItems: Array.isArray(reward.items) ? reward.items.map(x => typeof x === 'string' ? x : (x.item || '')).filter(Boolean) : [],
+    rewardXp: Number(reward.xp) || 0, rewardCommand: String(reward.command ?? ''), hideWhenLocked: !!t.hide_when_locked
+  });
+}
+function pageFromJson(p, ns, tr) {
+  if (!p || typeof p !== 'object') return defaultPage('text');
+  const typeRaw = String(p.type || 'modonomicon:text');
+  const map = { 'modonomicon:text': 'text', 'modonomicon_tasks:task': 'task', 'modonomicon:spotlight': 'spotlight', 'modonomicon:image': 'image', 'modonomicon:empty': 'empty' };
+  const type = map[typeRaw] || 'raw';
+  if (type === 'raw') return normalizePage({ uid: uid(), type: 'raw', rawType: typeRaw, rawJson: p });
+  if (type === 'empty') return normalizePage({ uid: uid(), type: 'empty', anchor: String(p.anchor ?? ''), condition: jsonConditionFrom(p.condition, ns) });
+  const base = {
+    uid: uid(), type, anchor: String(p.anchor ?? ''), title: tr(jsonTextHolder(p.title)), text: tr(jsonTextHolder(p.text)),
+    useMarkdownTitle: !!p.use_markdown_in_title, showTitleSeparator: p.show_title_separator !== false,
+    condition: jsonConditionFrom(p.condition, ns)
+  };
+  if (type === 'task') { base.editorId = String(p.id ?? ''); base.tasks = Array.isArray(p.tasks) ? p.tasks.map(t => taskFromJson(t, ns)) : []; }
+  if (type === 'spotlight') base.item = itemIdFromIcon(p.item);
+  if (type === 'image') { base.images = splitList(p.images); base.border = p.border !== false; base.useLegacyRendering = !!p.use_legacy_rendering; }
+  return normalizePage(base);
+}
+function bookFromJson(j, ns) {
+  const b = j || {};
+  return normalizeBook({
+    path: '', name: jsonTextHolder(b.name), description: jsonTextHolder(b.description), tooltip: jsonTextHolder(b.tooltip),
+    creativeTab: b.creative_tab || 'misc', model: b.model || 'modonomicon:modonomicon_green', customBookItem: b.custom_book_item || '',
+    generateBookItem: !!b.generate_book_item, bookOverviewTexture: b.book_overview_texture, frameTexture: b.frame_texture,
+    bookContentTexture: b.book_content_texture, craftingTexture: b.crafting_texture, turnPageSound: b.turn_page_sound,
+    singlePageTexture: b.single_page_texture, font: b.font, displayMode: b.display_mode === 'index' ? 'index' : 'node',
+    pageDisplayMode: b.page_display_mode === 'single_page' ? 'single_page' : 'double_page',
+    defaultTitleColor: b.default_title_color ? '#' + (Number(b.default_title_color) & 0xFFFFFF).toString(16).padStart(6, '0') : '',
+    defaultTextColor: b.default_text_color ? '#' + (Number(b.default_text_color) & 0xFFFFFF).toString(16).padStart(6, '0') : '',
+    categoryButtonIconScale: b.category_button_icon_scale ?? 1.0, autoAddReadConditions: !!b.auto_add_read_conditions,
+    allowOpenBooksWithInvalidLinks: b.allow_open_book_with_invalid_links !== false,
+    offsets: { x: b.book_text_offset_x ?? 0, y: b.book_text_offset_y ?? 0, w: b.book_text_offset_width ?? 0, h: b.book_text_offset_height ?? 0 }
+  });
+}
+function escapeRegex(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+$('#projectFile').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || !parsed.book || !Array.isArray(parsed.categories)) throw new Error('不是有效的书籍工作室项目文件');
+    project = normalizeProject(parsed); selection = { kind: 'book' }; collapsedCats.clear(); saveProject(); renderAll();
+    showToast('已导入项目：' + (project.book.name || project.book.path));
+  } catch (err) { alert('导入项目失败：' + err.message); }
+});
+
+$('#datapackFiles').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files || []);
+  e.target.value = '';
+  if (!files.length) return;
+  try {
+    const entries = await Promise.all(files.map(async f => ({ file: f, path: (f.webkitRelativePath || f.name).replace(/\\/g, '/'), text: await f.text() })));
+    const langMap = {};
+    for (const f of entries) {
+      if (!/\.json$/.test(f.path)) continue;
+      const m = f.path.match(/assets\/([^/]+)\/lang\/([^/]+)\.json$/);
+      if (m) { try { langMap[m[2]] = Object.assign(langMap[m[2]] || {}, JSON.parse(f.text)); } catch (err) {} }
+    }
+    const mergedLang = Object.assign({}, langMap['zh_cn'], langMap['en_us']);
+    const tr = (s) => (s && typeof s === 'string' && mergedLang[s] != null) ? mergedLang[s] : s;
+    const bookEntry = entries.find(f => /data\/([^/]+)\/modonomicon\/books\/([^/]+)\/book\.json$/.test(f.path));
+    if (!bookEntry) throw new Error('没有在所选文件夹中找到 modonomicon/books/<书籍>/book.json');
+    const bm = bookEntry.path.match(/data\/([^/]+)\/modonomicon\/books\/([^/]+)\/book\.json$/);
+    const ns = bm[1], bookPath = bm[2];
+    const bookObj = bookFromJson(JSON.parse(bookEntry.text), ns);
+    bookObj.path = bookPath;
+    const categories = [];
+    const catByRel = new Map();
+    const catRe = new RegExp('data/' + escapeRegex(ns) + '/modonomicon/books/' + escapeRegex(bookPath) + '/categories/(.+)\\.json$');
+    const entRe = new RegExp('data/' + escapeRegex(ns) + '/modonomicon/books/' + escapeRegex(bookPath) + '/entries/(.+)\\.json$');
+    for (const f of entries) {
+      const cm = f.path.match(catRe);
+      if (!cm) continue;
+      const rel = cm[1];
+      const j = JSON.parse(f.text);
+      const cat = normalizeCategory({
+        id: rel, name: tr(jsonTextHolder(j.name)), description: tr(jsonTextHolder(j.description)), iconItem: itemIdFromIcon(j.icon),
+        sortNumber: j.sort_number ?? 0, displayMode: j.display_mode === 'index' ? 'index' : 'node', background: j.background,
+        backgroundWidth: j.background_width ?? 512, backgroundHeight: j.background_height ?? 512,
+        maxScrollX: j.max_scroll_x ?? 512, maxScrollY: j.max_scroll_y ?? 256, backgroundZoom: j.background_texture_zoom_multiplier ?? 1.0,
+        entryTextures: j.entry_textures, showCategoryButton: j.show_category_button !== false,
+        entryToOpen: j.entry_to_open ? relOrRaw(j.entry_to_open, ns) : '', openEntryToOpenOnlyOnce: !!j.open_entry_to_open_only_once,
+        condition: jsonConditionFrom(j.condition, ns), entries: []
+      });
+      categories.push(cat); catByRel.set(rel, cat);
+    }
+    categories.sort((a, b) => a.sortNumber - b.sortNumber);
+    for (const f of entries) {
+      const em = f.path.match(entRe);
+      if (!em) continue;
+      const rel = em[1];
+      const j = JSON.parse(f.text);
+      const catRelRaw = j.category ? relOrRaw(j.category, ns) : rel.slice(0, Math.max(0, rel.lastIndexOf('/')));
+      let cat = catByRel.get(catRelRaw);
+      if (!cat) {
+        cat = normalizeCategory({ id: catRelRaw || 'chapter', name: catRelRaw || '章节', iconItem: 'minecraft:book', sortNumber: categories.length, entries: [] });
+        categories.push(cat); catByRel.set(catRelRaw, cat);
+      }
+      const entry = normalizeEntry({
+        id: rel, name: tr(jsonTextHolder(j.name)), description: tr(jsonTextHolder(j.description)), iconItem: itemIdFromIcon(j.icon),
+        x: j.x ?? 0, y: j.y ?? 0, sortNumber: j.sort_number ?? 0, backgroundU: j.background_u_index ?? 0, backgroundV: j.background_v_index ?? 0,
+        hideWhileLocked: !!j.hide_while_locked, showWhenAnyParentUnlocked: !!j.show_when_any_parent_unlocked,
+        parents: Array.isArray(j.parents) ? j.parents.map(p => relOrRaw(typeof p === 'string' ? p : (p.entry || ''), ns)) : [],
+        condition: jsonConditionFrom(j.condition, ns), pages: Array.isArray(j.pages) ? j.pages.map(p => pageFromJson(p, ns, tr)) : []
+      });
+      cat.entries.push(entry);
+    }
+    for (const cat of categories) cat.entries.sort((a, b) => a.sortNumber - b.sortNumber || a.id.localeCompare(b.id));
+    project = normalizeProject({ namespace: ns, book: bookObj, categories });
+    selection = { kind: 'book' }; collapsedCats.clear(); saveProject(); renderAll();
+    showToast('已从数据包导入：' + ns + ':' + bookPath + '（' + categories.length + ' 章）');
+  } catch (err) { alert('导入数据包失败：' + err.message); }
+});
+
+/* =========================================================================
+   十二、渲染入口
+   ========================================================================= */
+function renderAll() {
+  ensureSelection();
+  renderSidebar();
+  renderEditor();
+  renderPreview();
+}
+renderAll();
+</script>
+</body>
+</html>

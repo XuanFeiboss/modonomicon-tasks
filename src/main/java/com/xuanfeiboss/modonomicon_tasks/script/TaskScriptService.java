@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.page.BookPage;
 import com.klikli_dev.modonomicon.bookstate.BookUnlockStateManager;
 import com.klikli_dev.modonomicon.data.BookDataManager;
 import com.xuanfeiboss.modonomicon_tasks.ModonomiconTasks;
+import com.xuanfeiboss.modonomicon_tasks.bookscript.BookScriptService;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
@@ -88,6 +89,11 @@ public final class TaskScriptService {
         scheduleApplyIfReady();
     }
 
+    /** Marks a sync as pending without changing task modifiers (e.g. after KJS book structure edits). */
+    public static synchronized void markPendingSync() {
+        pendingSync = true;
+    }
+
     private static void scheduleApplyIfReady() {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server != null && BookDataManager.get().areBooksBuilt()) {
@@ -123,8 +129,9 @@ public final class TaskScriptService {
         if (server == null || !BookDataManager.get().areBooksBuilt()) {
             return;
         }
+        boolean bookChanged = BookScriptService.applyActionsIfPending(server);
         TaskCatalog.invalidate();
-        boolean changed = applyModifiers();
+        boolean changed = applyModifiers() || bookChanged;
         TaskCatalog.invalidate();
         synchronized (TaskScriptService.class) {
             pendingSync = false;

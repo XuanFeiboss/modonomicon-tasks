@@ -1,5 +1,19 @@
 # 更新日志
 
+## 1.1.0
+
+- 新增完整 KubeJS 书籍结构兼容 API（服务端脚本全局绑定 `ModonomiconBooks`，别名 `Modonomicon`）：
+  - 查询与操作书籍 / 章节 / 条目 / 页面，支持 `addBook`、`defineBook`、`modifyBook`、`removeBook`、`addCategory`、`modifyCategory`、`removeCategory`、`addEntry`、`modifyEntry`、`removeEntry`
+  - `BookEditor`、`CategoryEditor`、`EntryEditor`、`PageEditor` 全面覆盖书籍纹理与偏移、章节背景与滚动、条目坐标与前置、条件与多种页面类型
+  - 任务页可由 KubeJS 直接定义：`page.addTask(id, task => { ... })` 完整支持提交要求、前置任务、KJS 解锁条件、自动完成条件、奖励与隐藏设置
+  - 脚本修改在 Modonomicon 书籍加载并构建完成后应用，随后重建书数据并同步客户端；`/reload` 或删除脚本时自动回滚并重放，保持原版/模组数据不被破坏
+  - 新增 `modonomicon_tasks:kjs` 之外的各类条件（进度、条目阅读/解锁、模组加载、任务完成等）可在书页、条目、章节与页面条件中直接使用
+- 新增离线单文件可视化书籍编辑器 `tools/modonomicon-book-studio.html`：
+  - 书籍 / 章节 / 条目 / 页面树状编辑、表单化配置、实时原版书页预览
+  - 支持文本页、任务页、聚焦页、图片页、空白页与自定义 JSON 页，支持完整条件与任务编辑
+  - 支持导出 Modonomicon 数据包 ZIP、保存/导入项目 JSON、从数据包文件夹导入、生成 KubeJS 定义脚本
+- 新增示例脚本 `examples/kubejs/server_scripts/modonomicon_books_example.js`，更新 README 与版本号至 `1.1.0`
+
 ## 1.0.8
 
 - 任务页 UI 进一步向原版 Modonomicon 书页风格靠拢：

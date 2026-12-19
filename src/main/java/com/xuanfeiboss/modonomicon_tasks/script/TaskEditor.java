@@ -54,6 +54,15 @@ public final class TaskEditor {
         this.hideWhenLocked = base.hideWhenLocked();
     }
 
+    /** Creates a brand-new task definition (used by KJS-defined task pages). */
+    public static TaskEditor create(ResourceLocation taskId) {
+        TaskDefinition base = new TaskDefinition(taskId, new BookTextHolder(taskId.toString()), BookTextHolder.EMPTY,
+                new ItemStack(Items.BOOK), null, null, null, TaskReward.EMPTY, false);
+        TaskEditor editor = new TaskEditor(base);
+        editor.dirty = true;
+        return editor;
+    }
+
     private static void flattenCondition(@Nullable BookCondition condition, List<BookCondition> out) {
         if (condition == null || condition instanceof BookNoneCondition) {
             return;

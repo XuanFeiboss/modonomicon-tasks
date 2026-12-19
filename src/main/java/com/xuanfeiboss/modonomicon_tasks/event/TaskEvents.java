@@ -1,5 +1,6 @@
 package com.xuanfeiboss.modonomicon_tasks.event;
 
+import com.xuanfeiboss.modonomicon_tasks.bookscript.BookScriptService;
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
 import com.xuanfeiboss.modonomicon_tasks.script.TaskScriptService;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
@@ -15,6 +16,7 @@ public final class TaskEvents {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        BookScriptService.onServerTick(event.getServer());
         TaskScriptService.onServerTick(event.getServer());
         TaskManager.onServerTick(event.getServer());
     }
@@ -27,6 +29,7 @@ public final class TaskEvents {
 
     public static void onDatapackSync(OnDatapackSyncEvent event) {
         TaskCatalog.invalidate();
+        BookScriptService.onBooksReloaded();
         var server = event.getPlayerList().getServer();
         // Run on the next tick, after Modonomicon's own datapack sync listener has built and sent raw books.
         server.execute(() -> {

@@ -5,6 +5,7 @@ import com.klikli_dev.modonomicon.book.entries.BookEntry;
 import com.klikli_dev.modonomicon.book.page.BookPage;
 import com.klikli_dev.modonomicon.data.BookDataManager;
 import com.xuanfeiboss.modonomicon_tasks.ModonomiconTasks;
+import com.xuanfeiboss.modonomicon_tasks.bookscript.BookScriptService;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
@@ -51,6 +52,7 @@ public final class TaskCatalog {
             if (level instanceof ServerLevel serverLevel && TaskEditorService.needsApply(serverLevel.getServer())) {
                 TaskEditorService.applyOverridesToBooks(serverLevel.getServer());
                 manager.buildBooks(level);
+                BookScriptService.applyActionsIfPending(serverLevel.getServer());
                 TaskScriptService.applyModifiers();
                 invalidate();
             }
@@ -61,6 +63,9 @@ public final class TaskCatalog {
                 TaskEditorService.applyOverridesIfNeeded(serverLevel.getServer());
             }
             if (manager.tryBuildBooks(level)) {
+                if (level instanceof ServerLevel serverLevel) {
+                    BookScriptService.applyActionsIfPending(serverLevel.getServer());
+                }
                 TaskScriptService.applyModifiers();
                 invalidate();
             }

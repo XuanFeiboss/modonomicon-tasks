@@ -37,7 +37,9 @@
   - `/modonomicon_tasks editor`（需权限等级 2）
 - **KubeJS 脚本支持（1.0.3+，可选）**：
   - 全局绑定 `ModonomiconTasks`（`server_scripts`），可用脚本修改任务、注册自定义解锁条件、完成任务/重置/调整进度
-  - 支持 ProbeJS：执行 `/probejs dump` 后自动生成 `ModonomiconTasks`、`TaskView`、`TaskEditor`、`ConditionContext` 的类型提示
+  - 书籍结构脚本 API（1.1.0+）：全局绑定 `ModonomiconBooks`（别名 `Modonomicon`），可在服务端脚本中读取、创建、修改、删除 Modonomicon 书籍、章节、条目、页面和任务页，或基于原版书籍定义整本替换书
+  - 支持 ProbeJS：执行 `/probejs dump` 后自动生成 `ModonomiconTasks`、`TaskView`、`TaskEditor`、`ConditionContext` 等类型提示
+  - 单文件可视化编辑器：`tools/modonomicon-book-studio.html`，离线打开即可编辑整本书、实时预览原版书页排版，并导出数据包 ZIP 或生成可直接使用的 KubeJS 书籍脚本
   - KubeJS 不是必需依赖；未安装 KubeJS 时模组功能不受影响
 - **示例内容**：模组内置一本示例任务书 `modonomicon_tasks:guide`，便于直接进入游戏体验。
 
@@ -118,6 +120,126 @@ console.info(task.getTitle() + ' / requires=' + task.getRequires() + ' / kjs=' +
 
 KJS 条件会在服务端每秒评估一次，仅在解锁状态变化时同步客户端；`modifyTask` 的修改会自动同步到已安装模组的客户端（重建书数据）。
 
+## KubeJS 书籍与页面脚本 API（1.1.0+）
+
+服务端脚本（`kubejs/server_scripts/`）中可使用全局绑定 `ModonomiconBooks`（别名 `Modonomicon`）在运行时修改 Modonomicon 已加载的书籍结构；脚本修改不会写回磁盘 JSON，而是排队到 Modonomicon 数据加载并构建完成后执行，随后重建书数据并同步客户端。`/reload` 或删除脚本时会自动回滚上一次脚本修改并重放当前脚本。完整示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`。
+
+```js
+// 定义整本新书（同 ID 已存在时替换；仅定义当前数据里没有的书时也可用 addBook）
+ModonomiconBooks.defineBook('mypack:guide', book => {
+    book.setName('旅者手记');
+    book.setDescription('一本记录探索与发现的随身手册。');
+    book.setTooltip('旅者手记 · 探索入门');
+    book.setCreativeTab('misc');
+    book.setModel('modonomicon:modonomicon_green');
+    book.setDisplayMode('node');
+    book.setPageDisplayMode('double_page');
+    book.setTextOffsets(5, 0, -5, 0);
+});
+
+ModonomiconBooks.addCategory('mypack:guide', 'mypack:basics', category => {
+    category.setName('最初的摸索');
+    category.setIconItem('minecraft:oak_log');
+    category.setSortNumber(0);
+    category.setBackground('modonomicon:textures/gui/dark_slate_seamless.png');
+    category.setBackgroundSize(512, 512);
+    category.setMaxScroll(512, 256);
+    category.setBackgroundTextureZoomMultiplier(1.0);
+    category.setEntryTextures('modonomicon:textures/gui/entry_textures.png');
+});
+
+ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_steps', entry => {
+    entry.setName('启程');
+    entry.setDescription('收集木头并制作第一张工作台。');
+    entry.setIconItem('minecraft:oak_log');
+    entry.setPosition(0, 0);
+    entry.setSortNumber(0);
+    entry.setShowWhenAnyParentUnlocked(false);
+
+    entry.addTextPage(page => {
+        page.setAnchor('welcome');
+        page.setTitle('欢迎，旅者');
+        page.setText('欢迎来到 **旅者手记**。\n\n- 翻动书页阅读正文\n- 悬停在底部图标查看任务要求');
+    });
+
+    entry.addTaskPage(page => {
+        page.setTitle('最初的准备');
+        page.setText('先收集一些基础物资，再制作工作台。');
+        page.addTask('gather_logs', task => {
+            task.setTitle('收集橡木原木');
+            task.setDescription('砍伐橡木并带回 8 个橡木原木。');
+            task.setIcon('minecraft:oak_log');
+            task.setSubmitItem('minecraft:oak_log', 8, true);
+            task.setRewardXp(5);
+        });
+    });
+});
+```
+
+### 修改原版 / 已有书籍
+
+```js
+// 修改任意已加载的 Modonomicon 书籍（保留未设置的字段与原数据）
+ModonomiconBooks.modifyBook('modonomicon_tasks:guide', book => {
+    book.setName('模组秘典：任务（脚本版）');
+    book.setDefaultTitleColor(0xFFAA00);
+});
+
+ModonomiconBooks.modifyCategory('modonomicon_tasks:guide', 'modonomicon_tasks:basics', category => {
+    category.setName('任务入门（已修改）');
+    category.setSortNumber(2);
+    category.setConditionKjs('mypack:level_ten');
+});
+
+ModonomiconBooks.modifyEntry('modonomicon_tasks:guide', 'modonomicon_tasks:basics/first_steps', entry => {
+    entry.setName('第一步（已修改）');
+    entry.setPosition(1, 0);
+    entry.clearPages(); // 或 addTextPage(...) / insertPage(index, json) 等重建页面
+    entry.addTextPage(page => {
+        page.setTitle('由 KubeJS 生成的页面');
+        page.setText('这一页完全由脚本定义。');
+    });
+});
+```
+
+### 查询与删除
+
+```js
+const books = ModonomiconBooks.getBooks();                          // BookView 列表
+const book = ModonomiconBooks.getBook('modonomicon_tasks:guide');   // BookView 或 null
+const categories = ModonomiconBooks.getCategories('modonomicon_tasks:guide');
+const entries = ModonomiconBooks.getEntries('modonomicon_tasks:guide', null); // 不传 categoryId 时返回全部条目
+const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first_steps');
+
+// ModonomiconBooks.removeEntry('mypack:guide', 'mypack:basics/first_steps');
+// ModonomiconBooks.removeCategory('mypack:guide', 'mypack:basics');
+// ModonomiconBooks.removeBook('mypack:guide');
+```
+
+### 书籍脚本 API 一览
+
+| 分类 | 方法 | 说明 |
+| --- | --- | --- |
+| 查询 | `getBooks()` / `getBook(id)` / `getCategories(bookId)` / `getCategory(bookId, categoryId)` / `getEntries(bookId, categoryId)` / `getEntry(bookId, entryId)` | 返回只读 `BookView` / `CategoryView` / `EntryView` 快照；ID 可写完整命名空间或相对路径 |
+| 书籍 | `addBook(bookId, book => {})` / `defineBook(bookId, book => {})` / `modifyBook(bookId, book => {})` / `removeBook(bookId)` | `addBook` 要求 ID 不存在；`defineBook` 新建或替换同 ID 书；`BookEditor` 支持 `setName/setDescription/setTooltip/setCreativeTab/setModel/setGenerateBookItem/setCustomBookItem/setFont/setBookOverviewTexture/setFrameTexture/setBookContentTexture/setCraftingTexture/setTurnPageSound/setSinglePageTexture/setDefaultTitleColor/setDefaultTextColor/setCategoryButtonIconScale/setAutoAddReadConditions/setDisplayMode/setPageDisplayMode/setAllowOpenBooksWithInvalidLinks/setTextOffsets` |
+| 章节 | `addCategory(bookId, categoryId, c => {})` / `modifyCategory(...)` / `removeCategory(bookId, categoryId)` | `CategoryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setSortNumber/setDisplayMode/setBackground/setBackgroundSize/setMaxScroll/setBackgroundTextureZoomMultiplier/setEntryTextures/setShowCategoryButton/setEntryToOpen/clearEntryToOpen/setOpenEntryToOpenOnlyOnce` |
+| 条目 | `addEntry(bookId, categoryId, entryId, e => {})` / `modifyEntry(bookId, entryId, e => {})` / `removeEntry(bookId, entryId)` | `EntryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setPosition/setX/setY/setSortNumber/setBackgroundIndices/setHideWhileLocked/setShowWhenAnyParentUnlocked/setParents/setParent/clearParents`；页面方法 `getPageCount/getPageTypes/addTextPage/addTaskPage/addSpotlightPage/addImagePage/addEmptyPage/addPageJson/editPage/insertPage/removePage/clearPages` |
+| 页面 | 在 `addXxxPage(page => {})` / `editPage(index, page => {})` 中配置 | 通用 `setAnchor/setTitle/setText/setUseMarkdownTitle/setShowTitleSeparator`；任务页 `setEditorId/addTask/editTask/removeTask/clearTasks`；聚焦页 `setSpotlightItem`；图片页 `setImages/setBorder/setUseLegacyRendering`；任意原生页面 JSON 可用 `addPageJson(json) / insertPage(index, json)` |
+| 任务 | 在任务页 `addTask(taskId, task => {})` / `editTask(index, task => {})` 中配置 | `TaskEditor.create(taskId)` 新建任务；支持 `setTitle/setDescription/setIcon/setSubmitItem/setSubmitTag/setSubmitItems/clearSubmit/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
+| 条件 | 任意 `BookEditor` / `CategoryEditor` / `EntryEditor` / `PageEditor` 可用 | `clearCondition` / `setConditionTrue` / `setConditionKjs` / `setConditionTaskCompleted` / `setConditionAllTasksCompleted` / `setConditionAnyTasksCompleted` / `setConditionAdvancement` / `setConditionEntryUnlocked` / `setConditionEntryRead` / `setConditionModLoaded` / `setConditionJson` |
+
+> ID 规则：书 ID 为 `<命名空间>:<bookPath>`；章节 ID、条目 ID 为 `<命名空间>:<categoryPath>` / `<命名空间>:<entryPath>`，也可省略前缀使用当前书籍命名空间；条目 JSON 的 `category` 字段与前置条目使用不带命名空间的相对路径。脚本中设置的修改会在 `BookScriptService` 重放阶段执行，Modonomicon 重载书籍数据后也会自动重新应用。
+
+## 单文件可视化书籍编辑器
+
+仓库内提供离线单文件工具 `tools/modonomicon-book-studio.html`（无需联网、无外部依赖，直接用浏览器打开）：
+
+- 树状导航编辑 **书籍 → 章节 → 条目 → 页面**，支持新增、删除、排序与切换
+- 编辑书籍纹理/模型/字体/颜色/偏移，章节背景与滚动区域，条目坐标/图标/前置条件
+- 支持文本、任务、聚焦、图片、空白与任意原生 JSON 页面，并可编辑页面条件与完整任务体系（提交要求、自动完成、前置任务、奖励等）
+- 右侧实时预览原版 Modonomicon 羊皮纸书页排版与底部任务提示行
+- 一键导出 **数据包 ZIP**（可直接解压到 `datapacks/`）、保存/导入项目 JSON、从已有数据包文件夹导入，或生成/复制/下载 **KubeJS 书籍脚本**
+
 ## 构建
 
 需要 JDK 21：
@@ -147,7 +269,8 @@ src/main/java/com/xuanfeiboss/modonomicon_tasks/
 ├── network/     # 网络载荷与注册
 ├── command/     # /modonomicon_tasks 命令
 ├── event/       # 服务端 tick、进度、数据同步事件
-├── script/      # KubeJS 脚本 API 与生命周期（纯 Java，不依赖 KubeJS）
+├── script/      # KubeJS 任务脚本 API 与生命周期（纯 Java，不依赖 KubeJS）
+├── bookscript/  # 书籍/章节/条目/页面运行时编辑与 KJS 书籍 API
 └── kubejs/      # KubeJS 插件入口（仅安装 KubeJS 时由 kubejs.plugins.txt 加载）
 
 src/main/resources/
