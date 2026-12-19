@@ -68,7 +68,7 @@
   "command.modonomicon_tasks.progress_added": "Added %s submission progress to %s for %s",
   "command.modonomicon_tasks.progress_removed": "Removed %s submission progress from %s for %s",
   "gui.modonomicon_tasks.complete": "Complete",
-  "gui.modonomicon_tasks.tooltip.complete": "You have the required items in your inventory. Click to complete.",
+  "gui.modonomicon_tasks.tooltip.complete": "Click to complete and submit the required items",
   "gui.modonomicon_tasks.status.ready": "Ready",
   "gui.modonomicon_tasks.status.missing": "Need %s more",
   "gui.modonomicon_tasks.edit": "Edit",

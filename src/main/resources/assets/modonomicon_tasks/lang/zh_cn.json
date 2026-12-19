@@ -68,7 +68,7 @@
   "command.modonomicon_tasks.progress_added": "已为 %s 增加 %s 点提交进度（玩家：%s）",
   "command.modonomicon_tasks.progress_removed": "已为 %s 减少 %s 点提交进度（玩家：%s）",
   "gui.modonomicon_tasks.complete": "完成",
-  "gui.modonomicon_tasks.tooltip.complete": "背包中已备齐所需物品，点击完成任务",
+  "gui.modonomicon_tasks.tooltip.complete": "点击完成并提交所需物品",
   "gui.modonomicon_tasks.status.ready": "已备齐",
   "gui.modonomicon_tasks.status.missing": "还差 %s",
   "gui.modonomicon_tasks.edit": "编辑",

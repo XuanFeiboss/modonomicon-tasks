@@ -1,6 +1,7 @@
 package com.xuanfeiboss.modonomicon_tasks.client;
 
 import com.klikli_dev.modonomicon.book.conditions.context.BookConditionContext;
+import com.klikli_dev.modonomicon.client.gui.book.BookContentRenderer;
 import com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.klikli_dev.modonomicon.util.GuiGraphicsExt;
@@ -24,21 +25,19 @@ import java.util.List;
 /**
  * Task page rendered inside Modonomicon's original book page.
  *
- * <p>The upper area keeps the original Modonomicon page layout: title, separator and the full
- * markdown body text. The task board list/detail panel has been removed; the bottom row only
- * keeps the Thaumcraft-style task hint (a small requirement icon with hover tooltip, and a
- * Complete button that appears once the player carries enough items).</p>
+ * <p>The upper area keeps the exact original Modonomicon text page layout (title, separator and
+ * full markdown body text). Only a native-looking bottom hint row remains: original-style pixel
+ * glyph buttons, the original padlock sprite, item rendering with a compact hover tooltip, and a
+ * checkmark glyph button that appears once the player carries enough items.</p>
  */
 public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
-    private static final int BUTTON_HEIGHT = 14;
-    private static final int BUTTON_Y = BookEntryScreen.PAGE_HEIGHT - BUTTON_HEIGHT - 2; // 139
+    private static final int ICON_SIZE = 16;
     private static final int REQUIREMENT_ICON_X = 2;
-    private static final int REQUIREMENT_ICON_Y = BUTTON_Y - 1; // 138, 16x16 icon ends at 154
-    private static final int COMPLETE_BUTTON_WIDTH = 64;
-    private static final int COMPLETE_BUTTON_X = (BookEntryScreen.PAGE_WIDTH - COMPLETE_BUTTON_WIDTH) / 2; // 30
-
-    private static final int COLOR_MUTED = 0xFF6F6455;
-    private static final int COLOR_COMPLETED = 0xFF2F6B2F;
+    private static final int REQUIREMENT_ICON_Y = BookEntryScreen.PAGE_HEIGHT - ICON_SIZE - 1; // 138
+    private static final int COMPLETE_BUTTON_X = (BookEntryScreen.PAGE_WIDTH - ICON_SIZE) / 2; // 54
+    private static final int EDIT_BUTTON_X = BookEntryScreen.PAGE_WIDTH - ICON_SIZE - 1; // 107
+    private static final int BUTTON_Y = REQUIREMENT_ICON_Y;
+    private static final int EDIT_BUTTON_Y = 1;
 
     private TaskUiMemory.Memory memory;
 
@@ -59,19 +58,17 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         this.memory = TaskUiMemory.get(this.page);
         this.textY = this.page.hasTitle() ? (this.page.showTitleSeparator() ? 17 : 7) : -4;
 
-        this.completeButton = new TaskButton(parentScreen, COMPLETE_BUTTON_X, BUTTON_Y, COMPLETE_BUTTON_WIDTH, BUTTON_HEIGHT,
+        this.completeButton = new TaskButton(parentScreen, COMPLETE_BUTTON_X, BUTTON_Y,
+                TaskButton.U_CHECK_NORMAL, TaskButton.U_CHECK_HOVER,
                 this::canCompleteSelected,
-                this::canCompleteSelected,
-                () -> Component.translatable("gui.modonomicon_tasks.complete"),
                 () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.complete")),
                 button -> this.completeSelected());
         this.addButton(this.completeButton);
 
         // In-game visual editor entry point (shown only to players with editor permission).
-        this.editButton = new TaskButton(parentScreen, BookEntryScreen.PAGE_WIDTH - 30, 0, 30, 11,
+        this.editButton = new TaskButton(parentScreen, EDIT_BUTTON_X, EDIT_BUTTON_Y,
+                TaskButton.U_EDIT_NORMAL, TaskButton.U_EDIT_HOVER,
                 TaskClientCache::canEdit,
-                TaskClientCache::canEdit,
-                () -> Component.translatable("gui.modonomicon_tasks.edit"),
                 () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.edit")),
                 button -> ModNetworkClient.requestEditorOpen());
         this.addButton(this.editButton);
@@ -98,6 +95,12 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float ticks) {
+        if (this.completeButton != null) {
+            this.completeButton.refresh();
+        }
+        if (this.editButton != null) {
+            this.editButton.refresh();
+        }
         if (this.page.hasTitle()) {
             this.renderTitle(guiGraphics, this.page.getTitle(), this.page.showTitleSeparator(), BookEntryScreen.PAGE_WIDTH / 2, 0);
         }
@@ -110,7 +113,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         List<TaskDefinition> tasks = this.visibleTasks();
         if (tasks.isEmpty()) {
             Component empty = Component.translatable("gui.modonomicon_tasks.no_tasks");
-            GuiGraphicsExt.drawString(guiGraphics, this.font, empty, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_MUTED, false);
+            GuiGraphicsExt.drawString(guiGraphics, this.font, empty, REQUIREMENT_ICON_X, BUTTON_Y + 4, this.bookTextColor(), false);
         } else {
             TaskDefinition selected = this.ensureSelection(tasks);
             if (selected != null) {
@@ -133,15 +136,14 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 && mouseY >= REQUIREMENT_ICON_Y && mouseY <= BookEntryScreen.PAGE_HEIGHT;
 
         if (completed) {
-            // Like a completed Thaumcraft stage, satisfied requirements are replaced by a small completion mark.
-            Component done = Component.translatable("gui.modonomicon_tasks.status.completed");
-            GuiGraphicsExt.drawString(guiGraphics, this.font, done, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_COMPLETED, false);
-            if (hoveringBottomRow && taskCount > 1) {
-                this.parentScreen.setTooltip(this.statusTooltip(task, taskIndex, taskCount));
+            // Native-style completed glyph (green pixel check, same palette family as Modonomicon sprites).
+            this.drawGlyph(guiGraphics, REQUIREMENT_ICON_X, REQUIREMENT_ICON_Y, TaskButton.U_CHECK_GREEN);
+            if (hoveringBottomRow) {
+                this.parentScreen.setTooltip(this.statusTooltip(task, taskIndex, taskCount, true));
             }
         } else if (!available) {
-            Component locked = Component.translatable("gui.modonomicon_tasks.status.locked");
-            GuiGraphicsExt.drawString(guiGraphics, this.font, locked, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_MUTED, false);
+            // Original Modonomicon padlock sprite + its standard tooltip behaviour.
+            BookContentRenderer.drawLock(guiGraphics, this.page.getBook(), REQUIREMENT_ICON_X, REQUIREMENT_ICON_Y);
             if (hoveringBottomRow) {
                 this.parentScreen.setTooltip(this.lockTooltip(task));
             }
@@ -152,13 +154,17 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             ItemStack icon = requirement.displayStack().copyWithCount(iconCount);
 
             // Reuse Modonomicon's item renderer for the icon + count decorations, but pass off-screen mouse coordinates
-            // so we can replace the vanilla tooltip with the complete requirement list.
+            // so we can replace the vanilla item tooltip with the complete requirement list.
             this.parentScreen.renderItemStack(guiGraphics, REQUIREMENT_ICON_X, REQUIREMENT_ICON_Y, -100, -100, icon);
 
             if (ready) {
-                // Thaumcraft draws a green check over satisfied requirement icons; mirror that cue here.
-                guiGraphics.fill(REQUIREMENT_ICON_X + 7, REQUIREMENT_ICON_Y - 1, REQUIREMENT_ICON_X + 17, REQUIREMENT_ICON_Y + 9, 0xCCF1E5C6);
-                GuiGraphicsExt.drawString(guiGraphics, this.font, "✔", REQUIREMENT_ICON_X + 8, REQUIREMENT_ICON_Y, COLOR_COMPLETED, false);
+                // Small green check pinned to the icon corner instead of a bulky white box.
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(REQUIREMENT_ICON_X + 8, REQUIREMENT_ICON_Y - 2, 0);
+                guiGraphics.pose().scale(0.5f, 0.5f, 1.0f);
+                guiGraphics.blit(TaskButton.TEXTURE, 0, 0, TaskButton.U_CHECK_GREEN, 0,
+                        TaskButton.SIZE, TaskButton.SIZE, TaskButton.TEXTURE_WIDTH, TaskButton.TEXTURE_HEIGHT);
+                guiGraphics.pose().popPose();
             }
 
             boolean hoveringRequirement = mouseX >= REQUIREMENT_ICON_X && mouseX < REQUIREMENT_ICON_X + 16
@@ -167,28 +173,65 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 this.parentScreen.setTooltip(this.requirementTooltip(task, requirement, submitted, remaining, have, taskIndex, taskCount));
             }
         } else if (task.hasAutoCompletion()) {
-            Component auto = Component.translatable("gui.modonomicon_tasks.status.auto");
-            int width = this.font.width(auto);
-            float scale = width > BookEntryScreen.PAGE_WIDTH ? BookEntryScreen.PAGE_WIDTH / (float) width : 1.0f;
-            guiGraphics.pose().pushPose();
-            if (scale != 1.0f) {
-                guiGraphics.pose().translate(0, BUTTON_Y + 3, 0);
-                guiGraphics.pose().scale(scale, scale, 1.0f);
-                GuiGraphicsExt.drawString(guiGraphics, this.font, auto, 0.0f, 0.0f, COLOR_MUTED, false);
-            } else {
-                GuiGraphicsExt.drawString(guiGraphics, this.font, auto, 0.0f, BUTTON_Y + 3, COLOR_MUTED, false);
-            }
-            guiGraphics.pose().popPose();
-            if (hoveringBottomRow && taskCount > 1) {
-                this.parentScreen.setTooltip(this.statusTooltip(task, taskIndex, taskCount));
+            // Native-style hourglass glyph for condition-completed tasks.
+            this.drawGlyph(guiGraphics, REQUIREMENT_ICON_X, REQUIREMENT_ICON_Y, TaskButton.U_HOURGLASS);
+            if (hoveringBottomRow) {
+                this.parentScreen.setTooltip(this.autoTooltip(task, taskIndex, taskCount));
             }
         }
+    }
+
+    private void drawGlyph(GuiGraphics guiGraphics, int x, int y, int u) {
+        guiGraphics.blit(TaskButton.TEXTURE, x, y, u, 0,
+                TaskButton.SIZE, TaskButton.SIZE, TaskButton.TEXTURE_WIDTH, TaskButton.TEXTURE_HEIGHT);
     }
 
     private List<Component> requirementTooltip(TaskDefinition task, TaskItemRequirement requirement, int submitted,
                                                int remaining, int have, int taskIndex, int taskCount) {
         List<Component> lines = new ArrayList<>();
-        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.WHITE));
+        this.appendDescription(lines, task);
+        lines.add(Component.literal(requirement.describe()).withStyle(ChatFormatting.WHITE));
+        lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.required", requirement.count())
+                .withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("gui.modonomicon_tasks.progress", submitted, requirement.count())
+                .withStyle(ChatFormatting.GRAY));
+        if (remaining > 0) {
+            ChatFormatting haveColor = have >= remaining ? ChatFormatting.GREEN : ChatFormatting.GRAY;
+            lines.add(Component.translatable("gui.modonomicon_tasks.have", have).withStyle(haveColor));
+            if (have >= remaining) {
+                lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.ready")
+                        .withStyle(ChatFormatting.GREEN));
+            } else {
+                lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.missing", remaining - have)
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
+        lines.add(Component.translatable(requirement.consume()
+                        ? "tooltip.modonomicon_tasks.requirement.consume"
+                        : "tooltip.modonomicon_tasks.requirement.keep")
+                .withStyle(ChatFormatting.DARK_GRAY));
+        this.appendSwitchHint(lines, taskIndex, taskCount);
+        return lines;
+    }
+
+    private List<Component> statusTooltip(TaskDefinition task, int taskIndex, int taskCount, boolean completed) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.WHITE));
+        lines.add(Component.translatable(completed
+                        ? "gui.modonomicon_tasks.status.completed"
+                        : "gui.modonomicon_tasks.status.auto")
+                .withStyle(completed ? ChatFormatting.GREEN : ChatFormatting.GRAY));
+        this.appendDescription(lines, task);
+        this.appendSwitchHint(lines, taskIndex, taskCount);
+        return lines;
+    }
+
+    private List<Component> autoTooltip(TaskDefinition task, int taskIndex, int taskCount) {
+        return this.statusTooltip(task, taskIndex, taskCount, false);
+    }
+
+    private void appendDescription(List<Component> lines, TaskDefinition task) {
         String description = task.plainDescription();
         if (!description.isBlank()) {
             for (String line : description.split("\\R")) {
@@ -197,41 +240,13 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 }
             }
         }
-        lines.add(Component.literal(requirement.describe()).withStyle(ChatFormatting.DARK_PURPLE));
-        lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.required", requirement.count())
-                .withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("gui.modonomicon_tasks.progress", submitted, requirement.count())
-                .withStyle(ChatFormatting.GRAY));
-        if (remaining > 0) {
-            ChatFormatting haveColor = have >= remaining ? ChatFormatting.GREEN : ChatFormatting.RED;
-            lines.add(Component.translatable("gui.modonomicon_tasks.have", have).withStyle(haveColor));
-            if (have >= remaining) {
-                lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.ready")
-                        .withStyle(ChatFormatting.GREEN));
-            } else {
-                lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.missing", remaining - have)
-                        .withStyle(ChatFormatting.GOLD));
-            }
-        }
-        lines.add(Component.translatable(requirement.consume()
-                        ? "tooltip.modonomicon_tasks.requirement.consume"
-                        : "tooltip.modonomicon_tasks.requirement.keep")
-                .withStyle(ChatFormatting.DARK_GRAY));
-        if (taskCount > 1) {
-            lines.add(Component.translatable("tooltip.modonomicon_tasks.switch_task", taskIndex, taskCount)
-                    .withStyle(ChatFormatting.DARK_GRAY));
-        }
-        return lines;
     }
 
-    private List<Component> statusTooltip(TaskDefinition task, int taskIndex, int taskCount) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
+    private void appendSwitchHint(List<Component> lines, int taskIndex, int taskCount) {
         if (taskCount > 1) {
             lines.add(Component.translatable("tooltip.modonomicon_tasks.switch_task", taskIndex, taskCount)
                     .withStyle(ChatFormatting.DARK_GRAY));
         }
-        return lines;
     }
 
     private void drawHoverEffect(GuiGraphics guiGraphics, int mouseX, int mouseY) {
@@ -450,7 +465,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     private List<Component> lockTooltip(TaskDefinition task) {
         List<Component> lines = new ArrayList<>();
-        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable("tooltip.modonomicon_tasks.task_locked").withStyle(ChatFormatting.GRAY));
         var condition = task.availabilityCondition();
         if (condition != null && this.mc.player != null) {
@@ -463,5 +478,10 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             }
         }
         return lines;
+    }
+
+    private int bookTextColor() {
+        int color = this.page.getBook().getDefaultTextColor();
+        return color == 0 ? 0xFF000000 : color;
     }
 }
