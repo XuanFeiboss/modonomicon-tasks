@@ -36,13 +36,14 @@ public class TaskEditScreen extends Screen {
             "editor.modonomicon_tasks.submit_mode.tag",
             "editor.modonomicon_tasks.submit_mode.items"
     };
-    private static final String[] AUTO_TYPES = {"none", "advancement", "task_completed", "all_tasks", "any_tasks"};
+    private static final String[] AUTO_TYPES = {"none", "advancement", "task_completed", "all_tasks", "any_tasks", "kjs"};
     private static final String[] AUTO_TYPE_KEYS = {
             "editor.modonomicon_tasks.completion.none",
             "editor.modonomicon_tasks.completion.advancement",
             "editor.modonomicon_tasks.completion.task_completed",
             "editor.modonomicon_tasks.completion.all_tasks",
-            "editor.modonomicon_tasks.completion.any_tasks"
+            "editor.modonomicon_tasks.completion.any_tasks",
+            "editor.modonomicon_tasks.completion.kjs"
     };
 
     private final TaskPageData pageDraft;
@@ -244,6 +245,7 @@ public class TaskEditScreen extends Screen {
             case "advancement" -> Component.translatable("editor.modonomicon_tasks.hint.auto_advancement");
             case "task_completed" -> Component.translatable("editor.modonomicon_tasks.hint.auto_task_completed");
             case "all_tasks", "any_tasks" -> Component.translatable("editor.modonomicon_tasks.hint.auto_task_list");
+            case "kjs" -> Component.translatable("editor.modonomicon_tasks.hint.auto_kjs");
             default -> Component.translatable("editor.modonomicon_tasks.hint.auto_none");
         };
     }

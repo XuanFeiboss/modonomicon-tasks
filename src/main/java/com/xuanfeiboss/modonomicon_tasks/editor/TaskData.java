@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookCondition;
 import com.klikli_dev.modonomicon.book.conditions.BookNoneCondition;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskListCondition;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskItemRequirement;
@@ -42,8 +43,10 @@ public final class TaskData {
     public boolean submitConsume = true;
 
     public List<String> requires = new ArrayList<>();
+    /** KubeJS condition ids attached as extra unlock conditions. */
+    public List<String> kjsConditions = new ArrayList<>();
 
-    /** "none", "advancement", "task_completed", "all_tasks" or "any_tasks". */
+    /** "none", "advancement", "task_completed", "all_tasks", "any_tasks" or "kjs". */
     public String autoType = "none";
     /** Advancement id or task id(s), depending on autoType. */
     public String autoValue = "";
@@ -67,6 +70,7 @@ public final class TaskData {
         copy.submitCount = this.submitCount;
         copy.submitConsume = this.submitConsume;
         copy.requires = new ArrayList<>(this.requires);
+        copy.kjsConditions = this.kjsConditions == null ? new ArrayList<>() : new ArrayList<>(this.kjsConditions);
         copy.autoType = this.autoType;
         copy.autoValue = this.autoValue;
         copy.hideWhenLocked = this.hideWhenLocked;
@@ -107,6 +111,7 @@ public final class TaskData {
         }
 
         collectRequiredTasks(def.availabilityCondition(), data.requires);
+        collectKjsConditions(def.availabilityCondition(), data.kjsConditions);
         populateAuto(def.completionCondition(), data);
 
         data.hideWhenLocked = def.hideWhenLocked();
@@ -131,6 +136,16 @@ public final class TaskData {
         }
     }
 
+    private static void collectKjsConditions(@Nullable BookCondition condition, List<String> out) {
+        if (condition instanceof KjsCondition kjs) {
+            out.add(kjs.conditionId().toString());
+        } else if (condition instanceof BookAndCondition and) {
+            for (BookCondition child : and.children()) {
+                collectKjsConditions(child, out);
+            }
+        }
+    }
+
     private static void populateAuto(@Nullable BookCondition completion, TaskData data) {
         if (completion instanceof TaskCompletedCondition completed) {
             data.autoType = "task_completed";
@@ -145,6 +160,9 @@ public final class TaskData {
         } else if (completion instanceof BookAdvancementCondition advancement) {
             data.autoType = "advancement";
             data.autoValue = extractAdvancementId(advancement);
+        } else if (completion instanceof KjsCondition kjs) {
+            data.autoType = "kjs";
+            data.autoValue = kjs.conditionId().toString();
         } else {
             data.autoType = "none";
             data.autoValue = "";
@@ -195,6 +213,12 @@ public final class TaskData {
                 continue;
             }
             availability.add(new TaskCompletedCondition(null, TaskIds.resolve(required.trim(), entryId)));
+        }
+        for (String conditionId : this.kjsConditions == null ? List.<String>of() : this.kjsConditions) {
+            if (conditionId == null || conditionId.isBlank()) {
+                continue;
+            }
+            availability.add(new KjsCondition(null, TaskIds.resolve(conditionId.trim(), entryId)));
         }
         BookCondition availabilityCondition = null;
         if (availability.size() == 1) {
@@ -262,6 +286,7 @@ public final class TaskData {
             case "all_tasks" -> new TaskListCondition(null, parseTaskIdList(raw, parentId), true);
             case "any_tasks" -> new TaskListCondition(null, parseTaskIdList(raw, parentId), false);
             case "advancement" -> new BookAdvancementCondition(null, ResourceLocation.parse(raw));
+            case "kjs" -> new KjsCondition(null, TaskIds.resolve(raw, parentId));
             default -> new BookNoneCondition();
         };
     }
@@ -376,9 +401,31 @@ public final class TaskData {
             }
         }
 
+        if (this.kjsConditions != null) {
+            for (String conditionId : this.kjsConditions) {
+                if (conditionId == null || conditionId.isBlank()) {
+                    continue;
+                }
+                try {
+                    TaskIds.resolve(conditionId.trim(), entryId);
+                } catch (Exception e) {
+                    return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", conditionId);
+                }
+            }
+        }
+
         String auto = this.autoType == null ? "none" : this.autoType;
         String value = this.autoValue == null ? "" : this.autoValue.trim();
-        if ("advancement".equals(auto)) {
+        if ("kjs".equals(auto)) {
+            if (value.isEmpty()) {
+                return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", "");
+            }
+            try {
+                TaskIds.resolve(value, entryId);
+            } catch (Exception e) {
+                return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", value);
+            }
+        } else if ("advancement".equals(auto)) {
             if (ResourceLocation.tryParse(value) == null) {
                 return Component.translatable("editor.modonomicon_tasks.error.invalid_advancement", value);
             }

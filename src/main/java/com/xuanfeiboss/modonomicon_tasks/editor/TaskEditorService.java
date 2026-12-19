@@ -16,6 +16,7 @@ import com.xuanfeiboss.modonomicon_tasks.network.SaveEditorMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.TaskEditorClientRefreshMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.TaskEditorOpenMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.TaskEditorResultMessage;
+import com.xuanfeiboss.modonomicon_tasks.script.TaskScriptService;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskManager;
 import net.minecraft.core.HolderLookup;
@@ -196,6 +197,7 @@ public final class TaskEditorService {
         if (applied && BookDataManager.get().areBooksBuilt()) {
             // Rebuild because Modonomicon may have built raw books before our overrides were applied.
             BookDataManager.get().buildBooks(server.overworld());
+            TaskScriptService.applyModifiers();
             TaskCatalog.invalidate();
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 syncBookToPlayer(player);
@@ -241,6 +243,7 @@ public final class TaskEditorService {
         APPLIED_BOOKS.clear();
         applyOverridesToBooks(server);
         BookDataManager.get().buildBooks(server.overworld());
+        TaskScriptService.applyModifiers();
         TaskCatalog.invalidate();
 
         for (ServerPlayer target : server.getPlayerList().getPlayers()) {
@@ -325,7 +328,7 @@ public final class TaskEditorService {
     // Syncing
     // ---------------------------------------------------------------------
 
-    private static void syncBookToPlayer(ServerPlayer player) {
+    public static void syncBookToPlayer(ServerPlayer player) {
         if (player.connection == null) {
             return;
         }

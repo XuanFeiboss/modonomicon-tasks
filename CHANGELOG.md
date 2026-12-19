@@ -1,5 +1,18 @@
 # 更新日志
 
+## 1.0.3
+
+- 新增 KubeJS 脚本 API（全局绑定 `ModonomiconTasks`，仅服务端 `server_scripts` 可用）：
+  - 任务查询：`getTasks()`、`getTask(id)`、`hasTask(id)`、`getTaskCount()`
+  - 任务修改：`modifyTask(id, task => { ... })`，可修改标题/描述/图标、提交要求（物品/标签/物品列表、数量、消耗）、前置任务、KubeJS 解锁条件、自动完成条件、奖励与 `hideWhenLocked`；支持脚本重载后自动恢复并重新应用
+  - 自定义解锁条件：`registerCondition(id, predicate)` / `registerCondition(id, tooltip, (player, context) => ...)`、`unregisterCondition`、`hasCondition`、`getConditions`
+  - 任务操作：`isCompleted`、`getProgress`、`isAvailable`、`complete`、`reset`、`setProgress`、`addProgress`、`removeProgress`、`evaluate`、`refresh`、`refreshAll`
+- 新增 Modonomicon 解锁条件类型 `modonomicon_tasks:kjs`，可用于书页、条目、分类与任务条件；带条件的解锁状态会定期刷新（仅在变化时同步客户端）
+- KubeJS 条件与任务修改同步支持游戏内可视化编辑器（新增「KubeJS 条件」解锁/自动完成选项）
+- 兼容 ProbeJS：`ModonomiconTasks` 绑定与 `TaskView` / `TaskEditor` / `ConditionContext` 均为公开类型，经 `/probejs dump` 自动生成类型提示
+- 修复专用服务端上读取任务标题/描述时误用客户端本地化接口的问题
+- 新增 KubeJS 示例脚本：`examples/kubejs/server_scripts/modonomicon_tasks_example.js`
+
 ## 1.0.2
 
 - 新增游戏内可视化任务页编辑器：

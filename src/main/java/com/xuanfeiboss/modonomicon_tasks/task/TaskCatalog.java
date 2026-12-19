@@ -8,6 +8,7 @@ import com.xuanfeiboss.modonomicon_tasks.ModonomiconTasks;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
+import com.xuanfeiboss.modonomicon_tasks.script.TaskScriptService;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -50,6 +51,7 @@ public final class TaskCatalog {
             if (level instanceof ServerLevel serverLevel && TaskEditorService.needsApply(serverLevel.getServer())) {
                 TaskEditorService.applyOverridesToBooks(serverLevel.getServer());
                 manager.buildBooks(level);
+                TaskScriptService.applyModifiers();
                 invalidate();
             }
             return;
@@ -59,6 +61,7 @@ public final class TaskCatalog {
                 TaskEditorService.applyOverridesIfNeeded(serverLevel.getServer());
             }
             if (manager.tryBuildBooks(level)) {
+                TaskScriptService.applyModifiers();
                 invalidate();
             }
         } catch (Exception e) {
@@ -85,6 +88,8 @@ public final class TaskCatalog {
     }
 
     private static TaskCatalog rebuild() {
+        // Script modifiers must be reflected before indexing tasks (also covers pages rebuilt by the editor).
+        TaskScriptService.applyModifiers();
         Map<ResourceLocation, TaskDefinition> map = new LinkedHashMap<>();
         Map<ResourceLocation, Book> books = BookDataManager.get().getBooks();
         if (books != null) {

@@ -1,0 +1,1 @@
+com.xuanfeiboss.modonomicon_tasks.kubejs.TaskKubeJSPlugin

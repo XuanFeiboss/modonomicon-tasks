@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookNoneCondition;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskListCondition;
 import net.minecraft.core.HolderLookup;
@@ -61,13 +62,20 @@ public final class TaskPageData {
         data.custom = page.isCustom();
         data.removed = false;
         data.anchor = page.getAnchor() == null ? "" : page.getAnchor();
-        data.title = page.getTitle().getString();
-        data.text = page.getText().getString();
+        data.title = safeHolderText(page.getTitle());
+        data.text = safeHolderText(page.getText());
         applyCondition(data, page.getCondition());
         for (TaskDefinition task : page.getTasks()) {
             data.tasks.add(TaskData.fromDefinition(safeEntryId(entryId), task));
         }
         return data;
+    }
+
+    private static String safeHolderText(BookTextHolder holder) {
+        if (holder == null) {
+            return "";
+        }
+        return holder.hasComponent() ? holder.getComponent().getString() : holder.getKey();
     }
 
     private static ResourceLocation safeEntryId(String entryId) {
@@ -89,6 +97,9 @@ public final class TaskPageData {
         } else if (condition instanceof BookAdvancementCondition advancement) {
             data.unlockType = "advancement";
             data.unlockValue = TaskData.extractAdvancementId(advancement);
+        } else if (condition instanceof KjsCondition kjs) {
+            data.unlockType = "kjs";
+            data.unlockValue = kjs.conditionId().toString();
         } else if (condition != null && !(condition instanceof BookNoneCondition)) {
             // Editor-supported subset: unknown condition types are converted to "none" when the page is saved.
             data.unlockType = "none";
@@ -133,7 +144,16 @@ public final class TaskPageData {
         ResourceLocation parentId = ResourceLocation.parse(this.entryId);
         String unlock = this.unlockType == null ? "none" : this.unlockType;
         String value = this.unlockValue == null ? "" : this.unlockValue.trim();
-        if ("advancement".equals(unlock)) {
+        if ("kjs".equals(unlock)) {
+            if (value.isEmpty()) {
+                return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", "");
+            }
+            try {
+                TaskIds.resolve(value, parentId);
+            } catch (Exception e) {
+                return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", value);
+            }
+        } else if ("advancement".equals(unlock)) {
             if (ResourceLocation.tryParse(value) == null) {
                 return Component.translatable("editor.modonomicon_tasks.error.invalid_advancement", value);
             }

@@ -30,6 +30,10 @@
   - `/modonomicon_tasks progress <player> <task> set|add|remove <value>`
   - `/modonomicon_tasks sync <player>`
   - `/modonomicon_tasks editor`（需权限等级 2）
+- **KubeJS 脚本支持（1.0.3+，可选）**：
+  - 全局绑定 `ModonomiconTasks`（`server_scripts`），可用脚本修改任务、注册自定义解锁条件、完成任务/重置/调整进度
+  - 支持 ProbeJS：执行 `/probejs dump` 后自动生成 `ModonomiconTasks`、`TaskView`、`TaskEditor`、`ConditionContext` 的类型提示
+  - KubeJS 不是必需依赖；未安装 KubeJS 时模组功能不受影响
 - **示例内容**：模组内置一本示例任务书 `modonomicon_tasks:guide`，便于直接进入游戏体验。
 
 ## 环境要求
@@ -39,6 +43,8 @@
 | Minecraft | 1.21.1 |
 | NeoForge | 21.1.x（开发环境 21.1.265） |
 | Modonomicon | 1.105.0+（开发环境 1.123.4） |
+| KubeJS（可选） | 1.21.1 NeoForge 2101.7.x+ |
+| ProbeJS（可选） | 8.x（仅用于生成 KJS 类型提示） |
 | Java | 21 |
 
 ## 安装
@@ -46,6 +52,66 @@
 1. 安装 Minecraft 1.21.1 与对应版本的 NeoForge。
 2. 将 Modonomicon 与构建好的 `modonomicon_tasks-<version>.jar` 放入游戏 `mods/` 目录。
 3. 启动游戏即可体验示例任务书与命令。
+
+## KubeJS 脚本 API（1.0.3+）
+
+将脚本放入 `kubejs/server_scripts/`（完整示例见 `examples/kubejs/server_scripts/modonomicon_tasks_example.js`），修改后执行 `/reload` 即可生效；脚本被删除或重载后任务会恢复原定义并重新应用当前脚本。
+
+```js
+// 注册自定义解锁条件（可作为任务解锁/自动完成条件，也可在书 JSON 中使用 modonomicon_tasks:kjs）
+ModonomiconTasks.registerCondition('mypack:level_ten', '需要 10 级经验', (player, ctx) => {
+    return player.experienceLevel >= 10;
+});
+
+// 修改任务：只改你调用的字段，其余字段保持原样
+ModonomiconTasks.modifyTask('modonomicon_tasks:gather_logs', task => {
+    task.setTitle('砍伐橡木');
+    task.setDescription('收集 4 个橡木原木。');
+    task.setSubmitItem('minecraft:oak_log', 4, false);
+    task.setRewardXp(50);
+});
+
+// 增加解锁条件 / 自动完成条件
+ModonomiconTasks.modifyTask('modonomicon_tasks:planks', task => {
+    task.setRequires(['modonomicon_tasks:gather_logs']); // 前置任务
+    task.addUnlockCondition('mypack:level_ten');          // 附加 KJS 条件
+});
+ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
+    task.setCompleteWhenCondition('mypack:level_ten');    // 满足 KJS 条件自动完成
+});
+
+// 查询
+const all = ModonomiconTasks.getTasks();
+const task = ModonomiconTasks.getTask('modonomicon_tasks:gather_logs');
+console.info(task.getTitle() + ' / requires=' + task.getRequires() + ' / kjs=' + task.getUnlockConditions());
+
+// 操作玩家任务（在拥有 ServerPlayer 的事件中调用）
+// ModonomiconTasks.complete(player, 'modonomicon_tasks:gather_logs', true);
+// ModonomiconTasks.setProgress(player, 'modonomicon_tasks:planks', 2);
+// ModonomiconTasks.addProgress(player, 'modonomicon_tasks:planks', 1);
+// ModonomiconTasks.removeProgress(player, 'modonomicon_tasks:planks', 1);
+// ModonomiconTasks.reset(player, 'modonomicon_tasks:planks');
+// ModonomiconTasks.evaluate(player); // 重新评估自动完成条件
+// ModonomiconTasks.refresh(player);  // 重新评估条件并强制同步任务/解锁状态
+```
+
+### API 一览
+
+| 分类 | 方法 | 说明 |
+| --- | --- | --- |
+| 查询 | `getTasks()` / `getTask(id)` / `hasTask(id)` / `getTaskCount()` | 返回只读 `TaskView` 快照；`TaskView` 提供 `getId/getTitle/getDescription/getSubmitMode/getSubmitValue/getSubmitCount/getRequires/getUnlockConditions/getCompletionType/getCompletionValue` 等 getter |
+| 修改任务 | `modifyTask(id, task => { ... })` | `TaskEditor` 提供 `setTitle/setDescription/setIcon/setIconStack/clearSubmit/setSubmitItem/setSubmitStack/setSubmitTag/setSubmitItems/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/clearAvailability/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
+| 解锁条件 | `registerCondition(id, player => bool)`；`registerCondition(id, tooltip, (player, ctx) => bool)`；`unregisterCondition(id)`；`hasCondition(id)`；`getConditions()` | `ctx` 为 `ConditionContext`，提供 `getType/getBookId/getCategoryId/getEntryId/getPageNumber/hasPage` |
+| 玩家操作 | `isCompleted` / `getProgress` / `isAvailable` / `complete` / `reset` / `setProgress` / `addProgress` / `removeProgress` | 首个参数均为 `ServerPlayer`；`complete/setProgress/addProgress/removeProgress` 支持可选末尾 `grantRewards: boolean` 参数 |
+| 刷新 | `evaluate(player)` / `refresh(player)` / `refreshAll()` | 重新评估自动完成条件、KJS 解锁条件并同步 |
+
+条件也可直接写在书 JSON 中（任务、书页、条目、分类的 `condition` 字段均可用）：
+
+```json
+{"type": "modonomicon_tasks:kjs", "id": "mypack:level_ten", "tooltip": "需要 10 级经验"}
+```
+
+KJS 条件会在服务端每秒评估一次，仅在解锁状态变化时同步客户端；`modifyTask` 的修改会自动同步到已安装模组的客户端（重建书数据）。
 
 ## 构建
 
@@ -75,7 +141,9 @@ src/main/java/com/xuanfeiboss/modonomicon_tasks/
 ├── editor/      # 编辑器数据模型、JSON 序列化、SavedData 与服务端应用逻辑
 ├── network/     # 网络载荷与注册
 ├── command/     # /modonomicon_tasks 命令
-└── event/       # 服务端 tick、进度、数据同步事件
+├── event/       # 服务端 tick、进度、数据同步事件
+├── script/      # KubeJS 脚本 API 与生命周期（纯 Java，不依赖 KubeJS）
+└── kubejs/      # KubeJS 插件入口（仅安装 KubeJS 时由 kubejs.plugins.txt 加载）
 
 src/main/resources/
 ├── assets/modonomicon_tasks/lang/   # 中英文语言文件

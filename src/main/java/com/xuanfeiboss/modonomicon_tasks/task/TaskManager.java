@@ -4,6 +4,7 @@ import com.klikli_dev.modonomicon.book.conditions.context.BookConditionContext;
 import com.klikli_dev.modonomicon.bookstate.BookUnlockStateManager;
 import com.xuanfeiboss.modonomicon_tasks.ModonomiconTasks;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
 import com.xuanfeiboss.modonomicon_tasks.network.ModNetwork;
 import com.xuanfeiboss.modonomicon_tasks.network.TaskStateSyncMessage;
 import net.minecraft.ChatFormatting;
@@ -310,8 +311,12 @@ public final class TaskManager {
         if (server.getTickCount() % 20 != 0) {
             return;
         }
+        boolean refreshScriptConditions = ScriptConditionRegistry.hasConditions();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             evaluatePlayer(player, false);
+            if (refreshScriptConditions) {
+                ScriptConditionRegistry.updateUnlockIfChanged(player);
+            }
         }
     }
 

@@ -33,13 +33,14 @@ public class TaskPageEditScreen extends Screen {
     private static final int COLOR_ERROR = 0xFFFF7A6E;
     private static final int COLOR_SUCCESS = 0xFF8FD694;
 
-    private static final String[] UNLOCK_TYPES = {"none", "task_completed", "all_tasks", "any_tasks", "advancement"};
+    private static final String[] UNLOCK_TYPES = {"none", "task_completed", "all_tasks", "any_tasks", "advancement", "kjs"};
     private static final String[] UNLOCK_KEYS = {
             "editor.modonomicon_tasks.unlock.none",
             "editor.modonomicon_tasks.unlock.task_completed",
             "editor.modonomicon_tasks.unlock.all_tasks",
             "editor.modonomicon_tasks.unlock.any_tasks",
-            "editor.modonomicon_tasks.unlock.advancement"
+            "editor.modonomicon_tasks.unlock.advancement",
+            "editor.modonomicon_tasks.unlock.kjs"
     };
 
     private final TaskEditorClientSession session = TaskEditorClientSession.get();

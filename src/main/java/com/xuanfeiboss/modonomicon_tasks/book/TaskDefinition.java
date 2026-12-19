@@ -262,9 +262,10 @@ public final class TaskDefinition {
     }
 
     public String plainDescription() {
+        // Do not call BookTextHolder.getString() here: it touches the client-only language manager.
         return this.description.hasComponent()
                 ? this.description.getComponent().getString()
-                : this.description.getString();
+                : this.description.getKey();
     }
 
     public boolean hasAutoCompletion() {

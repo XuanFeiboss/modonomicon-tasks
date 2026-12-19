@@ -46,10 +46,25 @@ repositories {
             includeGroup 'com.klikli_dev'
         }
     }
+    maven {
+        name = 'Latvian Mods (KubeJS / Rhino)'
+        url = 'https://maven.latvian.dev/releases'
+        content {
+            includeGroup 'dev.latvian.mods'
+        }
+    }
 }
 
 dependencies {
     implementation("com.klikli_dev:modonomicon-${minecraft_version}-neoforge:${modonomicon_version}") {
+        transitive = false
+    }
+
+    // Optional KubeJS integration (only loaded when KubeJS is installed).
+    compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejs_version}") {
+        transitive = false
+    }
+    compileOnly("dev.latvian.mods:rhino:${rhino_version}") {
         transitive = false
     }
 }

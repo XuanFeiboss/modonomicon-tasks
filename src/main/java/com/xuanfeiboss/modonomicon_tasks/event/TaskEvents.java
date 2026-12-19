@@ -1,6 +1,7 @@
 package com.xuanfeiboss.modonomicon_tasks.event;
 
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
+import com.xuanfeiboss.modonomicon_tasks.script.TaskScriptService;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +15,7 @@ public final class TaskEvents {
     }
 
     public static void onServerTick(ServerTickEvent.Post event) {
+        TaskScriptService.onServerTick(event.getServer());
         TaskManager.onServerTick(event.getServer());
     }
 
@@ -27,7 +29,10 @@ public final class TaskEvents {
         TaskCatalog.invalidate();
         var server = event.getPlayerList().getServer();
         // Run on the next tick, after Modonomicon's own datapack sync listener has built and sent raw books.
-        server.execute(() -> TaskEditorService.handleDatapackSync(server));
+        server.execute(() -> {
+            TaskEditorService.handleDatapackSync(server);
+            TaskScriptService.applyAndSync(server);
+        });
         event.getRelevantPlayers().forEach(player -> {
             TaskManager.clearPlayerCache(player.getUUID());
             if (player.getServer() != null) {

@@ -8,6 +8,8 @@ import com.klikli_dev.modonomicon.data.LoaderRegistry;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.client.ClientSetup;
 import com.xuanfeiboss.modonomicon_tasks.command.TaskCommands;
+import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
+import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskListCondition;
 import com.xuanfeiboss.modonomicon_tasks.event.TaskEvents;
@@ -70,9 +72,14 @@ public class ModonomiconTasks {
                     (BookConditionJsonLoader<? extends BookCondition>) (parentId, json, provider) ->
                             TaskListCondition.fromJson(parentId, json, provider, false),
                     buffer -> TaskListCondition.fromNetwork(buffer, false));
+            LoaderRegistry.registerConditionLoader(
+                    TaskIds.CONDITION_KJS,
+                    (BookConditionJsonLoader<? extends BookCondition>) KjsCondition::fromJson,
+                    KjsCondition::fromNetwork);
 
+            ScriptConditionRegistry.clear();
             TaskCatalog.invalidate();
-            LOG.info("Modonomicon Tasks initialized: page type + 3 unlock conditions registered.");
+            LOG.info("Modonomicon Tasks initialized: page type + 4 unlock conditions registered.");
         });
     }
 }

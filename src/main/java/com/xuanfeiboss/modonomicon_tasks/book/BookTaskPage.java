@@ -51,7 +51,7 @@ public class BookTaskPage extends BookPage {
         this.text = text;
         this.useMarkdownInTitle = useMarkdownInTitle;
         this.showTitleSeparator = showTitleSeparator;
-        this.tasks = List.copyOf(tasks);
+        this.tasks = new ArrayList<>(tasks);
         this.editorId = editorId == null || editorId.isBlank() ? null : editorId;
         this.custom = custom;
     }
@@ -190,6 +190,16 @@ public class BookTaskPage extends BookPage {
 
     public List<TaskDefinition> getTasks() {
         return this.tasks;
+    }
+
+    /**
+     * Replaces the task definition at the given index and re-binds it to this page.
+     * Used by script modifiers and restore logic.
+     */
+    public void replaceTask(int index, TaskDefinition definition) {
+        definition.bind(this);
+        this.tasks.set(index, definition);
+        TaskCatalog.invalidate();
     }
 
     public String editorId() {
