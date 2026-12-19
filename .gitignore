@@ -1,0 +1,21 @@
+# Gradle / NeoForge
+.gradle/
+build/
+run/
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local artifacts (the Gradle wrapper jar is kept on purpose)
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

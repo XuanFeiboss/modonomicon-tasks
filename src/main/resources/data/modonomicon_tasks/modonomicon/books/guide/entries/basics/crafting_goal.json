@@ -1,0 +1,97 @@
+{
+  "background_u_index": 0,
+  "background_v_index": 0,
+  "category": "basics",
+  "condition": {
+    "type": "modonomicon_tasks:all_tasks_completed",
+    "tasks": [
+      "modonomicon_tasks:gather_logs",
+      "modonomicon_tasks:planks",
+      "modonomicon_tasks:craft_table"
+    ]
+  },
+  "description": "book.modonomicon_tasks.crafting_goal.description",
+  "hide_while_locked": false,
+  "icon": {
+    "item": "minecraft:crafting_table"
+  },
+  "name": "book.modonomicon_tasks.crafting_goal.name",
+  "parents": [
+    {
+      "draw_arrow": true,
+      "entry": "basics/first_steps",
+      "line_enabled": true,
+      "line_reversed": false
+    }
+  ],
+  "show_when_any_parent_unlocked": false,
+  "sort_number": 1,
+  "x": 2,
+  "y": 0,
+  "pages": [
+    {
+      "type": "modonomicon_tasks:task",
+      "anchor": "final_tasks",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "title": "book.modonomicon_tasks.crafting_goal.tasks.title",
+      "use_markdown_in_title": false,
+      "tasks": [
+        {
+          "id": "bring_book",
+          "title": "task.modonomicon_tasks.bring_book.title",
+          "description": "task.modonomicon_tasks.bring_book.description",
+          "icon": {
+            "item": "minecraft:book"
+          },
+          "submit": {
+            "item": "minecraft:book",
+            "count": 1
+          },
+          "reward": {
+            "items": [
+              {
+                "item": "minecraft:emerald",
+                "count": 3
+              }
+            ],
+            "xp": 15
+          }
+        },
+        {
+          "id": "read_finale",
+          "title": "task.modonomicon_tasks.read_finale.title",
+          "description": "task.modonomicon_tasks.read_finale.description",
+          "icon": {
+            "item": "minecraft:written_book"
+          },
+          "requires": [
+            "bring_book"
+          ],
+          "complete_when": {
+            "type": "modonomicon_tasks:task_completed",
+            "task_id": "modonomicon_tasks:bring_book"
+          },
+          "reward": {
+            "xp": 5
+          }
+        }
+      ],
+      "id": "tasks_final"
+    },
+    {
+      "type": "modonomicon:text",
+      "anchor": "finished",
+      "condition": {
+        "type": "modonomicon_tasks:task_completed",
+        "task_id": "modonomicon_tasks:read_finale"
+      },
+      "show_title_separator": true,
+      "text": "book.modonomicon_tasks.crafting_goal.finished.text",
+      "title": "book.modonomicon_tasks.crafting_goal.finished.title",
+      "use_markdown_in_title": false
+    }
+  ]
+}

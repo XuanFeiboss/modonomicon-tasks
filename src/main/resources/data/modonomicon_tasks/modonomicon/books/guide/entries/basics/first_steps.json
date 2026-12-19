@@ -1,0 +1,130 @@
+{
+  "background_u_index": 0,
+  "background_v_index": 0,
+  "category": "basics",
+  "description": "book.modonomicon_tasks.first_steps.description",
+  "hide_while_locked": false,
+  "icon": {
+    "item": "minecraft:oak_log"
+  },
+  "name": "book.modonomicon_tasks.first_steps.name",
+  "pages": [
+    {
+      "type": "modonomicon:text",
+      "anchor": "welcome",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "text": "book.modonomicon_tasks.first_steps.welcome.text",
+      "title": "book.modonomicon_tasks.first_steps.welcome.title",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "modonomicon_tasks:task",
+      "anchor": "tasks",
+      "condition": {
+        "type": "modonomicon:none"
+      },
+      "show_title_separator": true,
+      "title": "book.modonomicon_tasks.first_steps.tasks.title",
+      "use_markdown_in_title": false,
+      "tasks": [
+        {
+          "id": "gather_logs",
+          "title": "task.modonomicon_tasks.gather_logs.title",
+          "description": "task.modonomicon_tasks.gather_logs.description",
+          "icon": {
+            "item": "minecraft:oak_log"
+          },
+          "submit": {
+            "item": "minecraft:oak_log",
+            "count": 8
+          },
+          "reward": {
+            "items": [
+              {
+                "item": "minecraft:apple",
+                "count": 2
+              }
+            ],
+            "xp": 5
+          }
+        },
+        {
+          "id": "planks",
+          "title": "task.modonomicon_tasks.planks.title",
+          "description": "task.modonomicon_tasks.planks.description",
+          "icon": {
+            "item": "minecraft:oak_planks"
+          },
+          "requires": [
+            "gather_logs"
+          ],
+          "submit": {
+            "tag": "minecraft:planks",
+            "count": 4
+          },
+          "reward": {
+            "items": [
+              {
+                "item": "minecraft:stick",
+                "count": 4
+              }
+            ]
+          }
+        },
+        {
+          "id": "craft_table",
+          "title": "task.modonomicon_tasks.craft_table.title",
+          "description": "task.modonomicon_tasks.craft_table.description",
+          "icon": {
+            "item": "minecraft:crafting_table"
+          },
+          "requires": [
+            "planks"
+          ],
+          "complete_when": {
+            "type": "modonomicon:advancement",
+            "advancement_id": "minecraft:story/root"
+          },
+          "reward": {
+            "xp": 10
+          }
+        }
+      ],
+      "id": "tasks_main"
+    },
+    {
+      "type": "modonomicon:text",
+      "anchor": "gather_unlocked",
+      "condition": {
+        "type": "modonomicon_tasks:task_completed",
+        "task_id": "modonomicon_tasks:gather_logs"
+      },
+      "show_title_separator": true,
+      "text": "book.modonomicon_tasks.first_steps.gather_unlocked.text",
+      "title": "book.modonomicon_tasks.first_steps.gather_unlocked.title",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "modonomicon:text",
+      "anchor": "board_cleared",
+      "condition": {
+        "type": "modonomicon_tasks:all_tasks_completed",
+        "tasks": [
+          "modonomicon_tasks:gather_logs",
+          "modonomicon_tasks:planks",
+          "modonomicon_tasks:craft_table"
+        ]
+      },
+      "show_title_separator": true,
+      "text": "book.modonomicon_tasks.first_steps.board_cleared.text",
+      "title": "book.modonomicon_tasks.first_steps.board_cleared.title",
+      "use_markdown_in_title": false
+    }
+  ],
+  "sort_number": 0,
+  "x": 0,
+  "y": 0
+}
