@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Editable, serializable form of a task board page, stored per page in the world's editor overrides.
+ * Editable, serializable form of a task page, stored per page in the world's editor overrides.
  */
 public final class TaskPageData {
     public String entryId = "";

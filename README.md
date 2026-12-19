@@ -1,16 +1,17 @@
 # Modonomicon Tasks
 
-面向 Minecraft **1.21.1 / NeoForge** 的 [Modonomicon](https://github.com/klikli-dev/modonomicon) 附属模组：在模组秘典书中加入可交互的任务板、物品提交、自定义解锁条件，以及游戏内可视化任务页编辑器。
+面向 Minecraft **1.21.1 / NeoForge** 的 [Modonomicon](https://github.com/klikli-dev/modonomicon) 附属模组：在模组秘典书的原版书页上加入底部任务提示、物品提交、自定义解锁条件，以及游戏内可视化任务页编辑器。
 
-> Task board addon for Modonomicon on Minecraft 1.21.1 NeoForge: data-driven task pages, inventory-checked item submission, task-based unlock conditions for pages/entries, and an in-game visual editor. Licensed under MIT.
+> Task page addon for Modonomicon on Minecraft 1.21.1 NeoForge: original book page text plus a bottom Thaumcraft-style task hint, inventory-checked item submission, task-based unlock conditions for pages/entries, and an in-game visual editor. Licensed under MIT.
 
 ## 功能特性
 
-- **数据驱动任务页**：使用 `modonomicon_tasks:task` 页面类型，可在任意 Modonomicon 书籍条目中声明任务页与任务列表。
+- **数据驱动任务页**：使用 `modonomicon_tasks:task` 页面类型，可在任意 Modonomicon 书籍条目中声明任务页；页面上方沿用原版 Modonomicon 的标题/分隔线与完整 Markdown 正文排版，只保留底部一行任务提示。
 - **物品提交任务**：
+  - 同一页有多个任务时，点击底部提示行可切换任务；已完成的任务会自动切换到下一个可进行任务
   - 支持单个物品、物品标签（如 `#minecraft:planks`）、物品列表（任意一种）三种匹配方式
   - 支持配置需求数量与是否消耗物品
-  - 参考神秘时代 Thaumonomicon 交互：任务页底部只显示一个小型需求物品图标
+  - 参考神秘时代 Thaumonomicon 交互：移除任务板列表与详情面板，任务页底部只保留一行小型需求物品提示
   - 悬停图标展开完整要求（匹配物品、需求数量、已提交进度、背包持有数量、是否消耗）
   - 背包备齐后图标出现绿色对勾并弹出「完成」按钮，点击后由服务端扣除物品并完成任务
 - **自动完成任务**：支持原版进度、指定任务完成、全部任务完成、任意任务完成等自动完成条件。
@@ -21,7 +22,7 @@
   - 可作为书页或条目的 `condition`，完成后解锁后一页或后一个节点
 - **游戏内可视化任务页编辑器（1.0.2+）**：
   - 管理员（权限等级 2）可在任务页右上角点击「编辑」，或执行 `/modonomicon_tasks editor`
-  - 新建 / 编辑 / 删除 / 恢复任务页，编辑页面标题、简介、页面解锁条件
+  - 新建 / 编辑 / 删除 / 恢复任务页，编辑页面标题、正文、页面解锁条件
   - 增删改任务、调整顺序，编辑任务图标（支持「取主手」）、前置任务、提交方式、数量、消耗、自动完成条件等
   - 保存到世界存档并自动同步在线玩家，自动重建 Modonomicon 书数据
 - **管理命令**：
@@ -139,7 +140,7 @@ src/main/java/com/xuanfeiboss/modonomicon_tasks/
 ├── book/        # 任务页类型 BookTaskPage、任务定义 TaskDefinition
 ├── condition/   # 扩展解锁条件（task_completed / all_tasks_completed / any_tasks_completed）
 ├── task/        # 任务目录、状态管理、背包匹配、存档与客户端缓存
-├── client/      # 任务板页面渲染、按钮与编辑器界面（client/editor）
+├── client/      # 原版书页 + 底部任务提示渲染、按钮与编辑器界面（client/editor）
 ├── editor/      # 编辑器数据模型、JSON 序列化、SavedData 与服务端应用逻辑
 ├── network/     # 网络载荷与注册
 ├── command/     # /modonomicon_tasks 命令

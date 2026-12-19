@@ -1,7 +1,6 @@
 package com.xuanfeiboss.modonomicon_tasks.client;
 
 import com.klikli_dev.modonomicon.book.conditions.context.BookConditionContext;
-import com.klikli_dev.modonomicon.client.gui.book.BookContentRenderer;
 import com.klikli_dev.modonomicon.client.gui.book.entry.BookEntryScreen;
 import com.klikli_dev.modonomicon.client.render.page.BookPageRenderer;
 import com.klikli_dev.modonomicon.util.GuiGraphicsExt;
@@ -15,58 +14,39 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Interactive task board rendered inside Modonomicon's original book page.
+ * Task page rendered inside Modonomicon's original book page.
  *
- * <p>It directly reuses Modonomicon's rendering pipeline and helpers:
- * {@link BookPageRenderer} (title/text rendering, markdown layout, widget registration),
- * {@link com.klikli_dev.modonomicon.client.gui.book.entry.ContentRenderingScreen#renderItemStack}
- * for item icons and item tooltips, {@link BookContentRenderer#drawLock} for lock badges,
- * {@link BookButton}-derived buttons and {@link GuiGraphicsExt} for text drawing.</p>
+ * <p>The upper area keeps the original Modonomicon page layout: title, separator and the full
+ * markdown body text. The task board list/detail panel has been removed; the bottom row only
+ * keeps the Thaumcraft-style task hint (a small requirement icon with hover tooltip, and a
+ * Complete button that appears once the player carries enough items).</p>
  */
 public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
-    private static final int VISIBLE_ROWS = 3;
-    private static final int ROW_HEIGHT = 18;
     private static final int BUTTON_HEIGHT = 14;
     private static final int BUTTON_Y = BookEntryScreen.PAGE_HEIGHT - BUTTON_HEIGHT - 2; // 139
     private static final int REQUIREMENT_ICON_X = 2;
     private static final int REQUIREMENT_ICON_Y = BUTTON_Y - 1; // 138, 16x16 icon ends at 154
-    private static final int COMPLETE_BUTTON_X = (BookEntryScreen.PAGE_WIDTH - 64) / 2; // 30, centered under the requirement
     private static final int COMPLETE_BUTTON_WIDTH = 64;
+    private static final int COMPLETE_BUTTON_X = (BookEntryScreen.PAGE_WIDTH - COMPLETE_BUTTON_WIDTH) / 2; // 30
 
-    private static final int COLOR_TEXT = 0xFF2E2418;
     private static final int COLOR_MUTED = 0xFF6F6455;
     private static final int COLOR_COMPLETED = 0xFF2F6B2F;
-    private static final int COLOR_PROGRESS = 0xFFB07A12;
-    private static final int COLOR_ROW_SELECTED = 0x337A6240;
-    private static final int COLOR_ROW_HOVER = 0x187A6240;
-    private static final int COLOR_ACCENT = 0xFF7A6240;
 
     private TaskUiMemory.Memory memory;
 
-    private TaskButton scrollUpButton;
-    private TaskButton scrollDownButton;
     private TaskButton completeButton;
     private TaskButton editButton;
 
+    /** Matches Modonomicon's BookTextPageRenderer text baseline: 17 (with separator), 7 (title only) or -4 (no title). */
     private int textY;
-    private int listTop;
-    private int scrollOffset;
-
-    // Bounds of the description area from the last render, used for markdown link clicks.
-    private int descBoundsX;
-    private int descBoundsY;
-    private int descBoundsWidth;
-    private int descBoundsHeight;
-    private int detailTitleY;
 
     public BookTaskPageRenderer(BookTaskPage page) {
         super(page);
@@ -77,26 +57,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         super.onBeginDisplayPage(parentScreen, left, top);
 
         this.memory = TaskUiMemory.get(this.page);
-        this.textY = this.page.hasTitle() ? (this.page.showTitleSeparator() ? 17 : 9) : 2;
-        this.listTop = this.textY + (this.page.hasText() ? 21 : 0);
-        this.scrollOffset = 0;
-
-        final int scrollX = BookEntryScreen.PAGE_WIDTH - 10;
-        this.scrollUpButton = new TaskButton(parentScreen, scrollX, this.listTop + 2, 10, 10,
-                () -> this.visibleTasks().size() > VISIBLE_ROWS,
-                () -> this.scrollOffset > 0,
-                () -> Component.translatable("gui.modonomicon_tasks.scroll_up"),
-                () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.scroll_up")),
-                button -> this.scroll(-1));
-        this.addButton(this.scrollUpButton);
-
-        this.scrollDownButton = new TaskButton(parentScreen, scrollX, this.listTop + 40, 10, 10,
-                () -> this.visibleTasks().size() > VISIBLE_ROWS,
-                () -> this.scrollOffset < this.maxScroll(),
-                () -> Component.translatable("gui.modonomicon_tasks.scroll_down"),
-                () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.scroll_down")),
-                button -> this.scroll(1));
-        this.addButton(this.scrollDownButton);
+        this.textY = this.page.hasTitle() ? (this.page.showTitleSeparator() ? 17 : 7) : -4;
 
         this.completeButton = new TaskButton(parentScreen, COMPLETE_BUTTON_X, BUTTON_Y, COMPLETE_BUTTON_WIDTH, BUTTON_HEIGHT,
                 this::canCompleteSelected,
@@ -114,6 +75,12 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.edit")),
                 button -> ModNetworkClient.requestEditorOpen());
         this.addButton(this.editButton);
+
+        // Select the default task early so the Complete button's visibility is correct on the first frame.
+        List<TaskDefinition> tasks = this.visibleTasks();
+        if (!tasks.isEmpty()) {
+            this.ensureSelection(tasks);
+        }
 
         // Ask the server for a fresh snapshot whenever the page is shown.
         ModNetworkClient.requestTaskState();
@@ -135,130 +102,53 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             this.renderTitle(guiGraphics, this.page.getTitle(), this.page.showTitleSeparator(), BookEntryScreen.PAGE_WIDTH / 2, 0);
         }
         if (this.page.hasText()) {
-            this.renderBookTextHolder(guiGraphics, this.page.getText(), 0, this.textY, BookEntryScreen.PAGE_WIDTH, 18);
+            // Full original-style page body, leaving only the bottom hint row untouched.
+            int textHeight = Math.max(8, REQUIREMENT_ICON_Y - 3 - this.textY);
+            this.renderBookTextHolder(guiGraphics, this.page.getText(), 0, this.textY, BookEntryScreen.PAGE_WIDTH, textHeight);
         }
 
         List<TaskDefinition> tasks = this.visibleTasks();
         if (tasks.isEmpty()) {
             Component empty = Component.translatable("gui.modonomicon_tasks.no_tasks");
-            int x = (BookEntryScreen.PAGE_WIDTH - this.font.width(empty)) / 2;
-            GuiGraphicsExt.drawString(guiGraphics, this.font, empty, x, this.listTop + 20, COLOR_MUTED, false);
-            this.drawHoverEffect(guiGraphics, mouseX, mouseY);
-            return;
-        }
-
-        TaskDefinition selected = this.ensureSelection(tasks);
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0, this.maxScroll());
-
-        int listWidth = tasks.size() > VISIBLE_ROWS ? BookEntryScreen.PAGE_WIDTH - 12 : BookEntryScreen.PAGE_WIDTH;
-        int visibleRows = Math.min(VISIBLE_ROWS, tasks.size());
-
-        for (int row = 0; row < visibleRows; row++) {
-            int index = this.scrollOffset + row;
-            if (index >= tasks.size()) {
-                break;
+            GuiGraphicsExt.drawString(guiGraphics, this.font, empty, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_MUTED, false);
+        } else {
+            TaskDefinition selected = this.ensureSelection(tasks);
+            if (selected != null) {
+                int index = tasks.indexOf(selected);
+                this.renderBottomRow(guiGraphics, selected, mouseX, mouseY, index + 1, tasks.size());
             }
-            TaskDefinition task = tasks.get(index);
-            int rowY = this.listTop + row * ROW_HEIGHT;
-            boolean isSelected = task.id().equals(this.memory.selectedTaskId);
-            boolean hovered = mouseX >= 0 && mouseX <= listWidth && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT - 1;
-
-            if (isSelected) {
-                guiGraphics.fill(0, rowY, listWidth, rowY + ROW_HEIGHT - 1, COLOR_ROW_SELECTED);
-                guiGraphics.fill(0, rowY, 2, rowY + ROW_HEIGHT - 1, COLOR_ACCENT);
-            } else if (hovered) {
-                guiGraphics.fill(0, rowY, listWidth, rowY + ROW_HEIGHT - 1, COLOR_ROW_HOVER);
-            }
-
-            boolean completed = this.isCompleted(task);
-            boolean available = this.isAvailable(task);
-
-            // Original Modonomicon item renderer (draws item + count decorations + item tooltip)
-            this.parentScreen.renderItemStack(guiGraphics, 2, rowY + 1, mouseX, mouseY, task.icon());
-
-            Component title = task.displayTitle();
-            int titleColor = completed ? COLOR_COMPLETED : (available ? this.titleColor() : COLOR_MUTED);
-            String clipped = this.font.plainSubstrByWidth(title.getString(), Math.max(10, listWidth - 22 - 20));
-            GuiGraphicsExt.drawString(guiGraphics, this.font, clipped, 21, rowY + 4, titleColor, false);
-
-            if (completed) {
-                GuiGraphicsExt.drawString(guiGraphics, this.font, "✔", listWidth - 13, rowY + 4, COLOR_COMPLETED, false);
-            } else if (!available) {
-                // Original Modonomicon lock badge
-                BookContentRenderer.drawLock(guiGraphics, this.page.getBook(), listWidth - 17, rowY + 1);
-            } else if (task.submit() != null) {
-                int submitted = this.submitted(task);
-                if (submitted > 0) {
-                    String progress = submitted + "/" + task.submit().count();
-                    int px = listWidth - this.font.width(progress) - 2;
-                    GuiGraphicsExt.drawString(guiGraphics, this.font, progress, px, rowY + 4, COLOR_PROGRESS, false);
-                }
-            }
-
-            if (hovered && !available) {
-                this.parentScreen.setTooltip(this.lockTooltip(task));
-            }
-        }
-
-        if (selected != null) {
-            this.renderDetail(guiGraphics, selected, mouseX, mouseY, visibleRows);
         }
 
         this.drawHoverEffect(guiGraphics, mouseX, mouseY);
     }
 
-    private void renderDetail(GuiGraphics guiGraphics, TaskDefinition task, int mouseX, int mouseY, int visibleRows) {
-        int detailTitleY = this.listTop + visibleRows * ROW_HEIGHT + 4;
-        this.detailTitleY = detailTitleY;
-
+    private void renderBottomRow(GuiGraphics guiGraphics, TaskDefinition task, int mouseX, int mouseY,
+                                 int taskIndex, int taskCount) {
         boolean completed = this.isCompleted(task);
         boolean available = this.isAvailable(task);
         TaskItemRequirement requirement = task.submit();
         int submitted = this.submitted(task);
         int remaining = requirement == null ? 0 : Math.max(0, requirement.count() - submitted);
-
-        // Detail title (scaled down if it does not fit)
-        Component title = task.displayTitle();
-        float titleWidth = this.font.width(title);
-        float titleScale = titleWidth > BookEntryScreen.PAGE_WIDTH ? BookEntryScreen.PAGE_WIDTH / titleWidth : 1.0f;
-        guiGraphics.pose().pushPose();
-        if (titleScale != 1.0f) {
-            guiGraphics.pose().translate(0, detailTitleY, 0);
-            guiGraphics.pose().scale(titleScale, titleScale, 1.0f);
-            GuiGraphicsExt.drawString(guiGraphics, this.font, title, 0.0f, 0.0f, completed ? COLOR_COMPLETED : this.titleColor(), false);
-        } else {
-            GuiGraphicsExt.drawString(guiGraphics, this.font, title, 0.0f, detailTitleY, completed ? COLOR_COMPLETED : this.titleColor(), false);
-        }
-        guiGraphics.pose().popPose();
-
-        // Task description via Modonomicon's markdown renderer; the bottom row is reserved for the Thaumcraft-style requirement icon.
-        int descY = detailTitleY + 11;
-        int descHeight = Math.max(0, REQUIREMENT_ICON_Y - 3 - descY);
-        if (descHeight >= 8 && !task.description().isEmpty()) {
-            var bounds = this.getBookTextHolderBounds(0, descY, BookEntryScreen.PAGE_WIDTH, descHeight);
-            this.descBoundsX = bounds.x;
-            this.descBoundsY = bounds.y;
-            this.descBoundsWidth = bounds.width;
-            this.descBoundsHeight = bounds.height;
-            this.renderBookTextHolder(guiGraphics, task.description(), 0, descY, BookEntryScreen.PAGE_WIDTH, descHeight);
-        } else {
-            this.descBoundsX = 0;
-            this.descBoundsY = 0;
-            this.descBoundsWidth = 0;
-            this.descBoundsHeight = 0;
-        }
+        boolean hoveringBottomRow = mouseX >= 0 && mouseX <= BookEntryScreen.PAGE_WIDTH
+                && mouseY >= REQUIREMENT_ICON_Y && mouseY <= BookEntryScreen.PAGE_HEIGHT;
 
         if (completed) {
             // Like a completed Thaumcraft stage, satisfied requirements are replaced by a small completion mark.
             Component done = Component.translatable("gui.modonomicon_tasks.status.completed");
             GuiGraphicsExt.drawString(guiGraphics, this.font, done, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_COMPLETED, false);
+            if (hoveringBottomRow && taskCount > 1) {
+                this.parentScreen.setTooltip(this.statusTooltip(task, taskIndex, taskCount));
+            }
         } else if (!available) {
             Component locked = Component.translatable("gui.modonomicon_tasks.status.locked");
             GuiGraphicsExt.drawString(guiGraphics, this.font, locked, REQUIREMENT_ICON_X, BUTTON_Y + 3, COLOR_MUTED, false);
+            if (hoveringBottomRow) {
+                this.parentScreen.setTooltip(this.lockTooltip(task));
+            }
         } else if (requirement != null) {
             int have = this.mc.player != null ? TaskInventoryHelper.countMatching(this.mc.player, requirement) : 0;
             boolean ready = remaining > 0 && have >= remaining;
-            int iconCount = completed ? 1 : Mth.clamp(Math.max(1, remaining), 1, 64);
+            int iconCount = Mth.clamp(Math.max(1, remaining), 1, 64);
             ItemStack icon = requirement.displayStack().copyWithCount(iconCount);
 
             // Reuse Modonomicon's item renderer for the icon + count decorations, but pass off-screen mouse coordinates
@@ -274,7 +164,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             boolean hoveringRequirement = mouseX >= REQUIREMENT_ICON_X && mouseX < REQUIREMENT_ICON_X + 16
                     && mouseY >= REQUIREMENT_ICON_Y && mouseY < REQUIREMENT_ICON_Y + 16;
             if (hoveringRequirement) {
-                this.parentScreen.setTooltip(this.requirementTooltip(requirement, submitted, remaining, have));
+                this.parentScreen.setTooltip(this.requirementTooltip(task, requirement, submitted, remaining, have, taskIndex, taskCount));
             }
         } else if (task.hasAutoCompletion()) {
             Component auto = Component.translatable("gui.modonomicon_tasks.status.auto");
@@ -289,16 +179,24 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 GuiGraphicsExt.drawString(guiGraphics, this.font, auto, 0.0f, BUTTON_Y + 3, COLOR_MUTED, false);
             }
             guiGraphics.pose().popPose();
-        }
-
-        // Locked task tooltip when hovering anywhere in the detail area
-        if (!available && mouseY >= detailTitleY && mouseY <= BUTTON_Y + BUTTON_HEIGHT) {
-            this.parentScreen.setTooltip(this.lockTooltip(task));
+            if (hoveringBottomRow && taskCount > 1) {
+                this.parentScreen.setTooltip(this.statusTooltip(task, taskIndex, taskCount));
+            }
         }
     }
 
-    private List<Component> requirementTooltip(TaskItemRequirement requirement, int submitted, int remaining, int have) {
+    private List<Component> requirementTooltip(TaskDefinition task, TaskItemRequirement requirement, int submitted,
+                                               int remaining, int have, int taskIndex, int taskCount) {
         List<Component> lines = new ArrayList<>();
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
+        String description = task.plainDescription();
+        if (!description.isBlank()) {
+            for (String line : description.split("\\R")) {
+                if (!line.isBlank()) {
+                    lines.add(Component.literal(line).withStyle(ChatFormatting.GRAY));
+                }
+            }
+        }
         lines.add(Component.literal(requirement.describe()).withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(Component.translatable("tooltip.modonomicon_tasks.requirement.required", requirement.count())
                 .withStyle(ChatFormatting.GRAY));
@@ -319,6 +217,20 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                         ? "tooltip.modonomicon_tasks.requirement.consume"
                         : "tooltip.modonomicon_tasks.requirement.keep")
                 .withStyle(ChatFormatting.DARK_GRAY));
+        if (taskCount > 1) {
+            lines.add(Component.translatable("tooltip.modonomicon_tasks.switch_task", taskIndex, taskCount)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
+        return lines;
+    }
+
+    private List<Component> statusTooltip(TaskDefinition task, int taskIndex, int taskCount) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
+        if (taskCount > 1) {
+            lines.add(Component.translatable("tooltip.modonomicon_tasks.switch_task", taskIndex, taskCount)
+                    .withStyle(ChatFormatting.DARK_GRAY));
+        }
         return lines;
     }
 
@@ -335,17 +247,12 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
+        if (button == 0 && mouseX >= 0 && mouseX <= BookEntryScreen.PAGE_WIDTH
+                && mouseY >= REQUIREMENT_ICON_Y && mouseY <= BookEntryScreen.PAGE_HEIGHT) {
             List<TaskDefinition> tasks = this.visibleTasks();
-            int listWidth = tasks.size() > VISIBLE_ROWS ? BookEntryScreen.PAGE_WIDTH - 12 : BookEntryScreen.PAGE_WIDTH;
-            int visibleRows = Math.min(VISIBLE_ROWS, tasks.size());
-            if (mouseX >= 0 && mouseX <= listWidth && mouseY >= this.listTop && mouseY < this.listTop + visibleRows * ROW_HEIGHT) {
-                int row = (int) ((mouseY - this.listTop) / ROW_HEIGHT);
-                int index = this.scrollOffset + row;
-                if (row >= 0 && row < visibleRows && index >= 0 && index < tasks.size()) {
-                    this.select(tasks.get(index));
-                    return true;
-                }
+            if (tasks.size() > 1) {
+                this.selectNext(tasks);
+                return true;
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
@@ -363,22 +270,12 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
                 }
             }
             if (this.page.hasText()) {
-                var bounds = this.getBookTextHolderBounds(0, this.textY, BookEntryScreen.PAGE_WIDTH, 18);
+                int textHeight = Math.max(8, REQUIREMENT_ICON_Y - 3 - this.textY);
+                var bounds = this.getBookTextHolderBounds(0, this.textY, BookEntryScreen.PAGE_WIDTH, textHeight);
                 Style textStyle = this.getClickedComponentStyleAtForTextHolder(
                         this.page.getText(), bounds.x, bounds.y, bounds.width, bounds.height, mouseX, mouseY);
                 if (textStyle != null) {
                     return textStyle;
-                }
-            }
-            if (this.descBoundsWidth > 0 && this.descBoundsHeight > 0) {
-                TaskDefinition selected = this.selectedTask();
-                if (selected != null) {
-                    Style descStyle = this.getClickedComponentStyleAtForTextHolder(
-                            selected.description(), this.descBoundsX, this.descBoundsY,
-                            this.descBoundsWidth, this.descBoundsHeight, mouseX, mouseY);
-                    if (descStyle != null) {
-                        return descStyle;
-                    }
                 }
             }
         }
@@ -386,7 +283,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
     }
 
     // ---------------------------------------------------------------------
-    // Task list, selection and actions
+    // Task selection and actions
     // ---------------------------------------------------------------------
 
     private List<TaskDefinition> visibleTasks() {
@@ -400,38 +297,16 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         return result;
     }
 
-    private int maxScroll() {
-        return Math.max(0, this.visibleTasks().size() - VISIBLE_ROWS);
-    }
-
-    private void scroll(int delta) {
-        this.scrollOffset = Mth.clamp(this.scrollOffset + delta, 0, this.maxScroll());
-    }
-
-    private void ensureVisible(int index) {
-        if (index < 0) {
-            return;
-        }
-        if (index < this.scrollOffset) {
-            this.scrollOffset = index;
-        } else if (index >= this.scrollOffset + VISIBLE_ROWS) {
-            this.scrollOffset = index - VISIBLE_ROWS + 1;
-        }
-        this.scrollOffset = Mth.clamp(this.scrollOffset, 0, this.maxScroll());
-    }
-
     @Nullable
     private TaskDefinition ensureSelection(List<TaskDefinition> tasks) {
         if (this.memory == null || tasks.isEmpty()) {
             return null;
         }
         TaskDefinition current = null;
-        int currentIndex = -1;
         if (this.memory.selectedTaskId != null) {
-            for (int i = 0; i < tasks.size(); i++) {
-                if (tasks.get(i).id().equals(this.memory.selectedTaskId)) {
-                    current = tasks.get(i);
-                    currentIndex = i;
+            for (TaskDefinition task : tasks) {
+                if (task.id().equals(this.memory.selectedTaskId)) {
+                    current = task;
                     break;
                 }
             }
@@ -439,10 +314,8 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
         if (current == null) {
             current = this.pickDefault(tasks);
-            currentIndex = tasks.indexOf(current);
             this.memory.selectedTaskId = current.id();
             this.memory.selectedWasCompleted = this.isCompleted(current);
-            this.ensureVisible(currentIndex);
             return current;
         }
 
@@ -451,15 +324,12 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             TaskDefinition next = this.pickAvailableIncomplete(tasks);
             if (next != null && next != current) {
                 current = next;
-                currentIndex = tasks.indexOf(next);
                 this.memory.selectedTaskId = next.id();
-                    this.memory.selectedWasCompleted = this.isCompleted(next);
-                this.ensureVisible(currentIndex);
+                this.memory.selectedWasCompleted = this.isCompleted(next);
                 return current;
             }
         }
         this.memory.selectedWasCompleted = completedNow;
-        this.ensureVisible(currentIndex);
         return current;
     }
 
@@ -486,14 +356,22 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         return null;
     }
 
-    private void select(TaskDefinition task) {
-        if (this.memory == null) {
+    private void selectNext(List<TaskDefinition> tasks) {
+        if (this.memory == null || tasks.isEmpty()) {
             return;
         }
-        if (!task.id().equals(this.memory.selectedTaskId)) {
-            this.memory.selectedTaskId = task.id();
+        int currentIndex = -1;
+        if (this.memory.selectedTaskId != null) {
+            for (int i = 0; i < tasks.size(); i++) {
+                if (tasks.get(i).id().equals(this.memory.selectedTaskId)) {
+                    currentIndex = i;
+                    break;
+                }
+            }
         }
-        this.memory.selectedWasCompleted = this.isCompleted(task);
+        TaskDefinition next = tasks.get((currentIndex + 1) % tasks.size());
+        this.memory.selectedTaskId = next.id();
+        this.memory.selectedWasCompleted = this.isCompleted(next);
     }
 
     @Nullable
@@ -572,6 +450,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     private List<Component> lockTooltip(TaskDefinition task) {
         List<Component> lines = new ArrayList<>();
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.GOLD));
         lines.add(Component.translatable("tooltip.modonomicon_tasks.task_locked").withStyle(ChatFormatting.GRAY));
         var condition = task.availabilityCondition();
         if (condition != null && this.mc.player != null) {
@@ -584,10 +463,5 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             }
         }
         return lines;
-    }
-
-    private int titleColor() {
-        int color = this.page.getBook().getDefaultTitleColor();
-        return color == 0 ? 0xFF000000 : color;
     }
 }

@@ -23,8 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Modonomicon book page that displays an interactive task board using Modonomicon's own
- * page renderer pipeline and GUI widgets.
+ * Modonomicon book page that keeps the original text page layout in its upper area and
+ * shows only a bottom task hint row using Modonomicon's own page renderer pipeline and GUI widgets.
  */
 public class BookTaskPage extends BookPage {
     private BookTextHolder title;

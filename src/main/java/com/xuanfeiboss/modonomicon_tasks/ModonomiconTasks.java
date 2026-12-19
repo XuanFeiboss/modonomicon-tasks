@@ -51,7 +51,7 @@ public class ModonomiconTasks {
     @SuppressWarnings("unchecked")
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(() -> {
-            // Register the custom Modonomicon page type that hosts the interactive task board.
+            // Register the custom Modonomicon page type that hosts original book text plus a bottom task hint.
             LoaderRegistry.registerPageLoader(
                     TaskIds.PAGE_TASK,
                     (BookPageJsonLoader<? extends BookPage>) BookTaskPage::fromJson,

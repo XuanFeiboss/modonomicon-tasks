@@ -79,7 +79,8 @@
           }
         }
       ],
-      "id": "tasks_final"
+      "id": "tasks_final",
+      "text": "book.modonomicon_tasks.crafting_goal.tasks.text"
     },
     {
       "type": "modonomicon:text",

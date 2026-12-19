@@ -93,7 +93,8 @@
           }
         }
       ],
-      "id": "tasks_main"
+      "id": "tasks_main",
+      "text": "book.modonomicon_tasks.first_steps.tasks.text"
     },
     {
       "type": "modonomicon:text",

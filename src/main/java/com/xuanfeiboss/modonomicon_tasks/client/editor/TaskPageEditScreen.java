@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Page-level editor for a single task board page: title, intro text, page unlock condition and its task list.
+ * Page-level editor for a single task page: title, body text, page unlock condition and its task list.
  */
 public class TaskPageEditScreen extends Screen {
     private static final int MARGIN = 10;
