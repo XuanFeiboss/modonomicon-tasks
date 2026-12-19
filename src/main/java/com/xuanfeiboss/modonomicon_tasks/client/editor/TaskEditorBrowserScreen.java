@@ -21,18 +21,20 @@ import java.util.Set;
  * Main editor browser: pick a book entry on the left, task pages on the right, then add/edit/delete and save+sync.
  */
 public class TaskEditorBrowserScreen extends Screen {
+    private static final int MARGIN = 8;
+    private static final int PANEL_TOP = 22;
     private static final int ROW_HEIGHT = 14;
+    private static final int HEADER_HEIGHT = 18;
 
-    private static final int COLOR_ROW_SELECTED = BookEditorTheme.COLOR_ROW_SELECTED;
-    private static final int COLOR_ROW_HOVER = BookEditorTheme.COLOR_ROW_HOVER;
-    private static final int COLOR_TEXT = BookEditorTheme.COLOR_TEXT;
-    private static final int COLOR_MUTED = BookEditorTheme.COLOR_MUTED;
-    private static final int COLOR_ACCENT = BookEditorTheme.COLOR_ACCENT;
-    private static final int COLOR_ERROR = BookEditorTheme.COLOR_ERROR;
-    private static final int COLOR_SUCCESS = BookEditorTheme.COLOR_SUCCESS;
-
-    private BookEditorTheme.Layout layout;
-    private int buttonsTop;
+    private static final int COLOR_PANEL = 0xE014110D;
+    private static final int COLOR_PANEL_BORDER = 0xFF7A6240;
+    private static final int COLOR_ROW_SELECTED = 0x664A3A24;
+    private static final int COLOR_ROW_HOVER = 0x223D3324;
+    private static final int COLOR_TEXT = 0xFFF1E8D6;
+    private static final int COLOR_MUTED = 0xFF9A8F7C;
+    private static final int COLOR_ACCENT = 0xFFFFD58A;
+    private static final int COLOR_ERROR = 0xFFFF7A6E;
+    private static final int COLOR_SUCCESS = 0xFF8FD694;
 
     private final TaskEditorClientSession session = TaskEditorClientSession.get();
 
@@ -65,31 +67,27 @@ public class TaskEditorBrowserScreen extends Screen {
         this.rebuildPageRows();
         this.resolveInitialPage();
 
-        this.layout = BookEditorTheme.layoutFor(this.width, this.height);
-        int rx = this.rightPanelX();
-        int rw = this.rightPanelWidth();
-        int bh = 15;
-        int gap = 3;
-        int bw = (rw - gap * 2) / 3;
-        int row2Y = this.layout.pageBottom() - bh - 2;
-        int row1Y = row2Y - bh - gap;
-        this.buttonsTop = row1Y;
-        this.newButton = new BookEditorButton(rx, row1Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.new_page"), b -> this.createNewPage());
-        this.editButton = new BookEditorButton(rx + bw + gap, row1Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.edit_page"), b -> this.editSelectedPage());
-        this.deleteButton = new BookEditorButton(rx + (bw + gap) * 2, row1Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.delete_page"), b -> this.deleteSelectedPage());
-        this.restoreButton = new BookEditorButton(rx, row2Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.restore_page"), b -> this.restoreSelectedPage());
-        this.saveButton = new BookEditorButton(rx + bw + gap, row2Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.save_sync"), b -> this.saveAndSync(), true);
-        this.closeButton = new BookEditorButton(rx + (bw + gap) * 2, row2Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.close"), b -> this.onClose());
+        int bw = (this.width - MARGIN * 2 - 12) / 4;
+        int row1Y = this.panelBottom() + 4;
+        this.newButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.new_page"), b -> this.createNewPage())
+                .bounds(MARGIN, row1Y, bw, 18).build();
+        this.editButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.edit_page"), b -> this.editSelectedPage())
+                .bounds(MARGIN + bw + 4, row1Y, bw, 18).build();
+        this.deleteButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.delete_page"), b -> this.deleteSelectedPage())
+                .bounds(MARGIN + (bw + 4) * 2, row1Y, bw, 18).build();
+        this.restoreButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.restore_page"), b -> this.restoreSelectedPage())
+                .bounds(MARGIN + (bw + 4) * 3, row1Y, bw, 18).build();
         this.addRenderableWidget(this.newButton);
         this.addRenderableWidget(this.editButton);
         this.addRenderableWidget(this.deleteButton);
         this.addRenderableWidget(this.restoreButton);
+
+        int bw2 = (this.width - MARGIN * 2 - 4) / 2;
+        int row2Y = this.panelBottom() + 34;
+        this.saveButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.save_sync"), b -> this.saveAndSync())
+                .bounds(MARGIN, row2Y, bw2, 18).build();
+        this.closeButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.close"), b -> this.onClose())
+                .bounds(MARGIN + bw2 + 4, row2Y, bw2, 18).build();
         this.addRenderableWidget(this.saveButton);
         this.addRenderableWidget(this.closeButton);
 
@@ -369,28 +367,32 @@ public class TaskEditorBrowserScreen extends Screen {
     // Layout
     // ---------------------------------------------------------------------
 
+    private int panelBottom() {
+        return this.height - 60;
+    }
+
     private int leftPanelX() {
-        return this.layout.leftPageX();
+        return MARGIN;
     }
 
     private int leftPanelWidth() {
-        return this.layout.leftPageWidth();
+        return Math.max(110, Math.min(190, (this.width - MARGIN * 3) / 2));
     }
 
     private int rightPanelX() {
-        return this.layout.rightPageX();
+        return this.leftPanelX() + this.leftPanelWidth() + 6;
     }
 
     private int rightPanelWidth() {
-        return this.layout.rightPageWidth();
+        return this.width - this.rightPanelX() - MARGIN;
     }
 
     private int listTop() {
-        return this.layout.pageTop() + 30;
+        return PANEL_TOP + HEADER_HEIGHT;
     }
 
     private int listBottom() {
-        return this.buttonsTop - 4;
+        return this.panelBottom() - 3;
     }
 
     private int visibleRows() {
@@ -422,25 +424,26 @@ public class TaskEditorBrowserScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        BookEditorTheme.renderBook(guiGraphics, this.layout);
+        // Render the blurred world background and widgets once at the base layer.
+        // Calling renderBackground here and again inside super.render() blurred our own editor content.
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
+        Component title = Component.translatable("editor.modonomicon_tasks.browser.title");
+        guiGraphics.drawString(this.font, title, MARGIN, 6, COLOR_ACCENT, false);
+        Component hint = Component.translatable("editor.modonomicon_tasks.browser.hint");
+        guiGraphics.drawString(this.font, hint, this.width - MARGIN - this.font.width(hint), 6, COLOR_MUTED, false);
+
+        int panelBottom = this.panelBottom();
+        int panelHeight = panelBottom - PANEL_TOP;
+
+        // Left panel: entries
         int lx = this.leftPanelX();
         int lw = this.leftPanelWidth();
-        int rx = this.rightPanelX();
-        int rw = this.rightPanelWidth();
-
-        BookEditorTheme.drawPageTitle(guiGraphics, this.font, this.layout, true,
-                Component.translatable("editor.modonomicon_tasks.browser.title"));
-        BookEditorTheme.drawClipped(guiGraphics, this.font,
-                Component.translatable("editor.modonomicon_tasks.browser.entries").getString(),
-                lx, this.layout.pageTop() + 19, lw, COLOR_ACCENT);
-
-        guiGraphics.enableScissor(lx, this.listTop(), lx + lw, this.listBottom());
+        this.drawPanel(guiGraphics, lx, PANEL_TOP, lw, panelHeight);
+        guiGraphics.drawString(this.font, Component.translatable("editor.modonomicon_tasks.browser.entries"), lx + 4, PANEL_TOP + 4, COLOR_ACCENT, false);
+        guiGraphics.enableScissor(lx + 1, this.listTop(), lx + lw - 1, this.listBottom());
         if (this.entries.isEmpty()) {
-            BookEditorTheme.drawClipped(guiGraphics, this.font,
-                    Component.translatable("editor.modonomicon_tasks.browser.no_entries").getString(),
-                    lx, this.listTop() + 4, lw, COLOR_MUTED);
+            guiGraphics.drawString(this.font, Component.translatable("editor.modonomicon_tasks.browser.no_entries"), lx + 4, this.listTop() + 4, COLOR_MUTED, false);
         }
         for (int row = 0; row < this.visibleRows(); row++) {
             int index = this.entryScroll + row;
@@ -449,39 +452,38 @@ public class TaskEditorBrowserScreen extends Screen {
             }
             int y = this.listTop() + row * ROW_HEIGHT;
             boolean selected = index == this.selectedEntryIndex;
-            boolean hovered = mouseX >= lx && mouseX < lx + lw && mouseY >= y && mouseY < y + ROW_HEIGHT - 1;
+            boolean hovered = mouseX >= lx && mouseX < lx + lw && mouseY >= y && mouseY < y + ROW_HEIGHT;
             if (selected) {
-                guiGraphics.fill(lx, y, lx + lw, y + ROW_HEIGHT - 1, COLOR_ROW_SELECTED);
-                guiGraphics.fill(lx, y, lx + 2, y + ROW_HEIGHT - 1, COLOR_ACCENT);
+                guiGraphics.fill(lx + 1, y, lx + lw - 1, y + ROW_HEIGHT, COLOR_ROW_SELECTED);
             } else if (hovered) {
-                guiGraphics.fill(lx, y, lx + lw, y + ROW_HEIGHT - 1, COLOR_ROW_HOVER);
+                guiGraphics.fill(lx + 1, y, lx + lw - 1, y + ROW_HEIGHT, COLOR_ROW_HOVER);
             }
             TaskEditorClientSession.EntryRef ref = this.entries.get(index);
             String bookPart = ref.book().getId().getPath();
             String label = bookPart + " / " + TaskEditorClientSession.entryName(ref);
-            BookEditorTheme.drawClipped(guiGraphics, this.font, label, lx + 5, y + 3, lw - 8,
-                    selected ? COLOR_TEXT : COLOR_MUTED);
+            label = this.font.plainSubstrByWidth(label, lw - 10);
+            guiGraphics.drawString(this.font, label, lx + 4, y + 3, selected ? COLOR_TEXT : COLOR_MUTED, false);
         }
         guiGraphics.disableScissor();
 
+        // Right panel: pages of the selected entry
+        int rx = this.rightPanelX();
+        int rw = this.rightPanelWidth();
+        this.drawPanel(guiGraphics, rx, PANEL_TOP, rw, panelHeight);
         TaskEditorClientSession.EntryRef current = this.currentEntry();
         String entryHeader;
         if (current == null) {
             entryHeader = Component.translatable("editor.modonomicon_tasks.browser.no_entry_selected").getString();
         } else {
-            entryHeader = Component.translatable("editor.modonomicon_tasks.browser.pages_of",
-                    TaskEditorClientSession.entryName(current)).getString();
+            String name = TaskEditorClientSession.entryName(current);
+            String full = Component.translatable("editor.modonomicon_tasks.browser.pages_of", name).getString();
+            entryHeader = this.font.plainSubstrByWidth(full, rw - 8);
         }
-        BookEditorTheme.drawPageTitle(guiGraphics, this.font, this.layout, false, Component.literal(entryHeader));
-        BookEditorTheme.drawClipped(guiGraphics, this.font,
-                Component.translatable("editor.modonomicon_tasks.browser.hint").getString(),
-                rx, this.layout.pageTop() + 19, rw, COLOR_MUTED);
+        guiGraphics.drawString(this.font, entryHeader, rx + 4, PANEL_TOP + 4, COLOR_ACCENT, false);
 
-        guiGraphics.enableScissor(rx, this.listTop(), rx + rw, this.listBottom());
+        guiGraphics.enableScissor(rx + 1, this.listTop(), rx + rw - 1, this.listBottom());
         if (this.pageRows.isEmpty()) {
-            BookEditorTheme.drawClipped(guiGraphics, this.font,
-                    Component.translatable("editor.modonomicon_tasks.browser.no_pages").getString(),
-                    rx, this.listTop() + 4, rw, COLOR_MUTED);
+            guiGraphics.drawString(this.font, Component.translatable("editor.modonomicon_tasks.browser.no_pages"), rx + 4, this.listTop() + 4, COLOR_MUTED, false);
         }
         for (int row = 0; row < this.visibleRows(); row++) {
             int index = this.pageScroll + row;
@@ -490,12 +492,11 @@ public class TaskEditorBrowserScreen extends Screen {
             }
             int y = this.listTop() + row * ROW_HEIGHT;
             boolean selected = index == this.selectedPageIndex;
-            boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= y && mouseY < y + ROW_HEIGHT - 1;
+            boolean hovered = mouseX >= rx && mouseX < rx + rw && mouseY >= y && mouseY < y + ROW_HEIGHT;
             if (selected) {
-                guiGraphics.fill(rx, y, rx + rw, y + ROW_HEIGHT - 1, COLOR_ROW_SELECTED);
-                guiGraphics.fill(rx, y, rx + 2, y + ROW_HEIGHT - 1, COLOR_ACCENT);
+                guiGraphics.fill(rx + 1, y, rx + rw - 1, y + ROW_HEIGHT, COLOR_ROW_SELECTED);
             } else if (hovered) {
-                guiGraphics.fill(rx, y, rx + rw, y + ROW_HEIGHT - 1, COLOR_ROW_HOVER);
+                guiGraphics.fill(rx + 1, y, rx + rw - 1, y + ROW_HEIGHT, COLOR_ROW_HOVER);
             }
             PageRow pageRow = this.pageRows.get(index);
             String label;
@@ -506,31 +507,29 @@ public class TaskEditorBrowserScreen extends Screen {
                         ? " (" + pageRow.rawPage.getAnchor() + ")" : "";
                 label = Component.translatable("editor.modonomicon_tasks.browser.non_task_page").getString() + anchor;
                 tag = "";
-                color = COLOR_MUTED;
+                color = 0xFF7F776B;
             } else {
                 label = this.pageLabel(pageRow);
                 tag = this.pageTag(pageRow);
-                color = pageRow.tombstone ? COLOR_MUTED : (pageRow.override != null ? COLOR_ACCENT : COLOR_TEXT);
+                color = pageRow.tombstone ? 0xFF8F7F6D : (pageRow.override != null ? COLOR_ACCENT : COLOR_TEXT);
             }
             int tagWidth = tag.isEmpty() ? 0 : this.font.width(tag) + 4;
-            String clipped = this.font.plainSubstrByWidth(label, Math.max(10, rw - 12 - tagWidth));
-            guiGraphics.drawString(this.font, clipped, rx + 5, y + 3, color, false);
+            label = this.font.plainSubstrByWidth(label, Math.max(10, rw - 10 - tagWidth));
+            guiGraphics.drawString(this.font, label, rx + 4, y + 3, color, false);
             if (!tag.isEmpty()) {
-                guiGraphics.drawString(this.font, tag, rx + rw - 3 - this.font.width(tag), y + 3, color, false);
+                guiGraphics.drawString(this.font, tag, rx + rw - 4 - this.font.width(tag), y + 3, color, false);
             }
         }
         guiGraphics.disableScissor();
 
-        BookEditorTheme.renderWidgets(this, guiGraphics, mouseX, mouseY, partialTick);
 
-        int statusY = this.layout.pageBottom() - 11;
+        // Status line between the two button rows
+        int statusY = panelBottom + 24;
         if (this.statusMessage != null) {
-            BookEditorTheme.drawClipped(guiGraphics, this.font, this.statusMessage.getString(),
-                    lx, statusY, lw, this.statusError ? COLOR_ERROR : COLOR_SUCCESS);
+            String text = this.font.plainSubstrByWidth(this.statusMessage.getString(), this.width - MARGIN * 2);
+            guiGraphics.drawString(this.font, text, MARGIN, statusY, this.statusError ? COLOR_ERROR : COLOR_SUCCESS, false);
         } else if (this.session.isAwaitingSave()) {
-            BookEditorTheme.drawClipped(guiGraphics, this.font,
-                    Component.translatable("editor.modonomicon_tasks.status.saving").getString(),
-                    lx, statusY, lw, COLOR_SUCCESS);
+            guiGraphics.drawString(this.font, Component.translatable("editor.modonomicon_tasks.status.saving"), MARGIN, statusY, COLOR_SUCCESS, false);
         }
     }
 
@@ -572,6 +571,19 @@ public class TaskEditorBrowserScreen extends Screen {
             return Component.translatable("editor.modonomicon_tasks.tag.modified").getString();
         }
         return "";
+    }
+
+    private void drawPanel(GuiGraphics guiGraphics, int x, int y, int width, int height) {
+        guiGraphics.fill(x, y, x + width, y + height, COLOR_PANEL);
+        guiGraphics.fill(x, y, x + width, y + 1, COLOR_PANEL_BORDER);
+        guiGraphics.fill(x, y + height - 1, x + width, y + height, COLOR_PANEL_BORDER);
+        guiGraphics.fill(x, y, x + 1, y + height, COLOR_PANEL_BORDER);
+        guiGraphics.fill(x + width - 1, y, x + width, y + height, COLOR_PANEL_BORDER);
+        guiGraphics.fill(x + 1, paneltHeaderBottom(), x + width - 1, paneltHeaderBottom() + 1, 0x557A6240);
+    }
+
+    private int paneltHeaderBottom() {
+        return PANEL_TOP + HEADER_HEIGHT - 1;
     }
 
     // ---------------------------------------------------------------------

@@ -18,20 +18,17 @@ import java.util.List;
  * Task editor with two form pages: basic info and submission / auto-completion conditions.
  */
 public class TaskEditScreen extends Screen {
-    private static final int ROW_HEIGHT = 24;
+    private static final int MARGIN = 10;
+    private static final int LABEL_WIDTH = 78;
+    private static final int FIELD_TOP = 26;
+    private static final int ROW_HEIGHT = 19;
     private static final int BOX_HEIGHT = 16;
 
-    private static final int COLOR_TEXT = BookEditorTheme.COLOR_TEXT;
-    private static final int COLOR_MUTED = BookEditorTheme.COLOR_MUTED;
-    private static final int COLOR_ACCENT = BookEditorTheme.COLOR_ACCENT;
-    private static final int COLOR_ERROR = BookEditorTheme.COLOR_ERROR;
-    private static final int COLOR_SUCCESS = BookEditorTheme.COLOR_SUCCESS;
-
-    private BookEditorTheme.Layout layout;
-    private int fieldsTop;
-    private int labelX;
-    private int fieldX;
-    private int fieldWidth;
+    private static final int COLOR_TEXT = 0xFFF1E8D6;
+    private static final int COLOR_MUTED = 0xFF9A8F7C;
+    private static final int COLOR_ACCENT = 0xFFFFD58A;
+    private static final int COLOR_ERROR = 0xFFFF7A6E;
+    private static final int COLOR_SUCCESS = 0xFF8FD694;
 
     private static final String[] SUBMIT_MODES = {"item", "tag", "items"};
     private static final String[] SUBMIT_MODE_KEYS = {
@@ -84,102 +81,87 @@ public class TaskEditScreen extends Screen {
     @Override
     protected void init() {
         super.init();
-        this.layout = BookEditorTheme.layoutFor(this.width, this.height);
-        this.fieldsTop = this.layout.pageTop() + 36;
-        this.labelX = this.layout.leftPageX();
-        int labelW = Math.max(52, Math.min(72, this.layout.leftPageWidth() / 3));
-        this.fieldX = this.labelX + labelW;
-        this.fieldWidth = this.layout.leftPageWidth() - labelW;
+        int fieldX = MARGIN + LABEL_WIDTH;
+        int fieldW = this.width - fieldX - MARGIN;
         ResourceLocation entryLocation = ResourceLocation.tryParse(this.pageDraft.entryId);
 
         if (this.page == 0) {
-            this.idBox = this.addBox(this.fieldX, this.rowY(0), this.fieldWidth, 256, this.draft.id,
+            this.idBox = this.addBox(fieldX, FIELD_TOP, fieldW, 256, this.draft.id,
                     Component.translatable("editor.modonomicon_tasks.hint.task_id"));
-            this.titleBox = this.addBox(this.fieldX, this.rowY(1), this.fieldWidth, 256, this.draft.title,
+            this.titleBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT, fieldW, 256, this.draft.title,
                     Component.translatable("editor.modonomicon_tasks.hint.task_title"));
-            this.descBox = this.addBox(this.fieldX, this.rowY(2), this.fieldWidth, 2048, this.draft.description,
+            this.descBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 2, fieldW, 2048, this.draft.description,
                     Component.translatable("editor.modonomicon_tasks.hint.task_description"));
-            int handW = Math.min(52, this.fieldWidth / 3);
-            this.iconBox = this.addBox(this.fieldX, this.rowY(3), this.fieldWidth - handW - 4, 256, this.draft.iconItem,
+            this.iconBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 3, fieldW - 72, 256, this.draft.iconItem,
                     Component.translatable("editor.modonomicon_tasks.hint.item_id"));
-            Button mainHandButton = new BookEditorButton(this.fieldX + this.fieldWidth - handW, this.rowY(3), handW, BOX_HEIGHT,
-                    Component.translatable("editor.modonomicon_tasks.button.take_main_hand"), b -> this.takeMainHandItem());
+            Button mainHandButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.take_main_hand"), b -> this.takeMainHandItem())
+                    .bounds(fieldX + fieldW - 68, FIELD_TOP + ROW_HEIGHT * 3, 68, BOX_HEIGHT).build();
             this.addRenderableWidget(mainHandButton);
             String requiresText = this.draft.requires == null ? "" : String.join(", ", this.draft.requires);
-            this.requiresBox = this.addBox(this.fieldX, this.rowY(4), this.fieldWidth, 1024, requiresText,
+            this.requiresBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 4, fieldW, 1024, requiresText,
                     Component.translatable("editor.modonomicon_tasks.hint.requires"));
-            this.hideLockedButton = new BookEditorButton(this.fieldX, this.rowY(5), Math.min(160, this.fieldWidth), BOX_HEIGHT,
-                    this.hideLockedLabel(), b -> {
-                        this.syncFromWidgets();
-                        this.draft.hideWhenLocked = !this.draft.hideWhenLocked;
-                        b.setMessage(this.hideLockedLabel());
-                    });
+            this.hideLockedButton = Button.builder(this.hideLockedLabel(), b -> {
+                this.syncFromWidgets();
+                this.draft.hideWhenLocked = !this.draft.hideWhenLocked;
+                b.setMessage(this.hideLockedLabel());
+            }).bounds(fieldX, FIELD_TOP + ROW_HEIGHT * 5, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.hideLockedButton);
         } else {
-            this.hasSubmitButton = new BookEditorButton(this.fieldX, this.rowY(0), Math.min(160, this.fieldWidth), BOX_HEIGHT,
-                    this.hasSubmitLabel(), b -> {
-                        this.syncFromWidgets();
-                        this.draft.hasSubmit = !this.draft.hasSubmit;
-                        b.setMessage(this.hasSubmitLabel());
-                        this.updateSubmitFieldState();
-                    });
+            this.hasSubmitButton = Button.builder(this.hasSubmitLabel(), b -> {
+                this.syncFromWidgets();
+                this.draft.hasSubmit = !this.draft.hasSubmit;
+                b.setMessage(this.hasSubmitLabel());
+                this.updateSubmitFieldState();
+            }).bounds(fieldX, FIELD_TOP, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.hasSubmitButton);
 
-            this.submitModeButton = new BookEditorButton(this.fieldX, this.rowY(1), Math.min(160, this.fieldWidth), BOX_HEIGHT,
-                    this.submitModeLabel(), b -> {
-                        this.syncFromWidgets();
-                        this.draft.submitMode = this.nextValue(SUBMIT_MODES, this.draft.submitMode, "item");
-                        b.setMessage(this.submitModeLabel());
-                        this.updateSubmitFieldState();
-                    });
+            this.submitModeButton = Button.builder(this.submitModeLabel(), b -> {
+                this.syncFromWidgets();
+                this.draft.submitMode = this.nextValue(SUBMIT_MODES, this.draft.submitMode, "item");
+                b.setMessage(this.submitModeLabel());
+                this.updateSubmitFieldState();
+            }).bounds(fieldX, FIELD_TOP + ROW_HEIGHT, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.submitModeButton);
 
-            this.submitValueBox = this.addBox(this.fieldX, this.rowY(2), this.fieldWidth, 1024, this.draft.submitValue,
+            this.submitValueBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 2, fieldW, 1024, this.draft.submitValue,
                     this.submitValueHint());
-            this.submitCountBox = this.addBox(this.fieldX, this.rowY(3), Math.min(90, this.fieldWidth), 8,
-                    String.valueOf(Math.max(1, this.draft.submitCount)),
+            this.submitCountBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 3, 90, 8, String.valueOf(Math.max(1, this.draft.submitCount)),
                     Component.translatable("editor.modonomicon_tasks.hint.submit_count"));
-            this.submitConsumeButton = new BookEditorButton(this.fieldX, this.rowY(4), Math.min(160, this.fieldWidth), BOX_HEIGHT,
-                    this.submitConsumeLabel(), b -> {
-                        this.syncFromWidgets();
-                        this.draft.submitConsume = !this.draft.submitConsume;
-                        b.setMessage(this.submitConsumeLabel());
-                    });
+            this.submitConsumeButton = Button.builder(this.submitConsumeLabel(), b -> {
+                this.syncFromWidgets();
+                this.draft.submitConsume = !this.draft.submitConsume;
+                b.setMessage(this.submitConsumeLabel());
+            }).bounds(fieldX, FIELD_TOP + ROW_HEIGHT * 4, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.submitConsumeButton);
 
-            this.autoTypeButton = new BookEditorButton(this.fieldX, this.rowY(5), Math.min(160, this.fieldWidth), BOX_HEIGHT,
-                    this.autoTypeLabel(), b -> {
-                        this.syncFromWidgets();
-                        this.draft.autoType = this.nextValue(AUTO_TYPES, this.draft.autoType, "none");
-                        b.setMessage(this.autoTypeLabel());
-                        if (this.autoValueBox != null) {
-                            this.autoValueBox.setHint(this.autoValueHint());
-                        }
-                    });
+            this.autoTypeButton = Button.builder(this.autoTypeLabel(), b -> {
+                this.syncFromWidgets();
+                this.draft.autoType = this.nextValue(AUTO_TYPES, this.draft.autoType, "none");
+                b.setMessage(this.autoTypeLabel());
+                if (this.autoValueBox != null) {
+                    this.autoValueBox.setHint(this.autoValueHint());
+                }
+            }).bounds(fieldX, FIELD_TOP + ROW_HEIGHT * 5, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.autoTypeButton);
 
-            this.autoValueBox = this.addBox(this.fieldX, this.rowY(6), this.fieldWidth, 1024, this.draft.autoValue,
+            this.autoValueBox = this.addBox(fieldX, FIELD_TOP + ROW_HEIGHT * 6, fieldW, 1024, this.draft.autoValue,
                     this.autoValueHint());
             this.updateSubmitFieldState();
         }
 
-        int rx = this.layout.rightPageX();
-        int rw = this.layout.rightPageWidth();
-        int bh = 15;
-        int gap = 3;
-        int row2Y = this.layout.pageBottom() - bh - 2;
-        int row1Y = row2Y - bh - gap;
-        int bw = (rw - gap) / 2;
-        Button prevButton = new BookEditorButton(rx, row1Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.prev_page"), b -> this.setPage(this.page - 1));
+        int panelBottom = this.height - 60;
+        int rowY = panelBottom + 20;
+        int bw = (this.width - MARGIN * 2 - 12) / 4;
+        Button prevButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.prev_page"), b -> this.setPage(this.page - 1))
+                .bounds(MARGIN, rowY, bw, 18).build();
         prevButton.active = this.page > 0;
-        Button nextButton = new BookEditorButton(rx + bw + gap, row1Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.next_page"), b -> this.setPage(this.page + 1));
+        Button nextButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.next_page"), b -> this.setPage(this.page + 1))
+                .bounds(MARGIN + bw + 4, rowY, bw, 18).build();
         nextButton.active = this.page < 1;
-        Button saveButton = new BookEditorButton(rx, row2Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.save_task"), b -> this.saveTask(), true);
-        Button cancelButton = new BookEditorButton(rx + bw + gap, row2Y, bw, bh,
-                Component.translatable("editor.modonomicon_tasks.button.cancel"), b -> this.cancel());
+        Button saveButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.save_task"), b -> this.saveTask())
+                .bounds(MARGIN + (bw + 4) * 2, rowY, bw, 18).build();
+        Button cancelButton = Button.builder(Component.translatable("editor.modonomicon_tasks.button.cancel"), b -> this.cancel())
+                .bounds(MARGIN + (bw + 4) * 3, rowY, bw, 18).build();
         this.addRenderableWidget(prevButton);
         this.addRenderableWidget(nextButton);
         this.addRenderableWidget(saveButton);
@@ -191,14 +173,11 @@ public class TaskEditScreen extends Screen {
         }
     }
 
-    private int rowY(int row) {
-        return this.fieldsTop + row * ROW_HEIGHT;
-    }
-
     private EditBox addBox(int x, int y, int width, int maxLength, String value, Component hint) {
-        BookEditorEditBox box = new BookEditorEditBox(this.font, x, y, width, BOX_HEIGHT, hint);
+        EditBox box = new EditBox(this.font, x, y, width, BOX_HEIGHT, hint);
         box.setMaxLength(maxLength);
         box.setValue(value == null ? "" : value);
+        box.setHint(hint);
         this.addRenderableWidget(box);
         return box;
     }
@@ -391,28 +370,21 @@ public class TaskEditScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-        BookEditorTheme.renderBook(guiGraphics, this.layout);
+        // Render the blurred world background and widgets once at the base layer.
+        // Calling renderBackground here and again inside super.render() blurred our own editor content.
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-        int lx = this.layout.leftPageX();
-        int lw = this.layout.leftPageWidth();
-        int rx = this.layout.rightPageX();
-        int rw = this.layout.rightPageWidth();
-
-        BookEditorTheme.drawPageTitle(guiGraphics, this.font, this.layout, true,
-                Component.translatable("editor.modonomicon_tasks.task_editor.title"));
-
+        Component title = Component.translatable("editor.modonomicon_tasks.task_editor.title");
+        guiGraphics.drawString(this.font, title, MARGIN, 6, COLOR_ACCENT, false);
         String pageInfo = (this.page == 0
                 ? Component.translatable("editor.modonomicon_tasks.task_editor.page_basic")
                 : Component.translatable("editor.modonomicon_tasks.task_editor.page_submit")).getString()
-                + " " + (this.page + 1) + "/2";
-        int pageInfoWidth = this.font.width(pageInfo);
+                + "  " + (this.page + 1) + "/2";
+        guiGraphics.drawString(this.font, pageInfo, this.width - MARGIN - this.font.width(pageInfo), 6, COLOR_ACCENT, false);
         String subtitle = this.taskIndex >= 0
                 ? Component.translatable("editor.modonomicon_tasks.task_editor.editing").getString()
                 : Component.translatable("editor.modonomicon_tasks.task_editor.creating").getString();
-        BookEditorTheme.drawClipped(guiGraphics, this.font, subtitle, lx, this.layout.pageTop() + 19,
-                Math.max(20, lw - pageInfoWidth - 4), COLOR_MUTED);
-        guiGraphics.drawString(this.font, pageInfo, lx + lw - pageInfoWidth, this.layout.pageTop() + 19, COLOR_ACCENT, false);
+        guiGraphics.drawString(this.font, subtitle, MARGIN, 15, COLOR_MUTED, false);
 
         if (this.page == 0) {
             this.drawLabel(guiGraphics, "editor.modonomicon_tasks.field.task_id", 0);
@@ -431,69 +403,21 @@ public class TaskEditScreen extends Screen {
             this.drawLabel(guiGraphics, "editor.modonomicon_tasks.field.auto_value", 6);
         }
 
-        BookEditorTheme.drawPageTitle(guiGraphics, this.font, this.layout, false,
-                Component.translatable("editor.modonomicon_tasks.task_editor.summary"));
+        int rewardY = FIELD_TOP + ROW_HEIGHT * (this.page == 0 ? 6 : 7) + 2;
+        String rewardText = this.rewardSummary();
+        guiGraphics.drawString(this.font, this.font.plainSubstrByWidth(rewardText, this.width - MARGIN * 2),
+                MARGIN, rewardY, COLOR_MUTED, false);
 
-        int y = this.layout.pageTop() + 24;
-        y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.task_id",
-                this.draft.id == null || this.draft.id.isBlank() ? "-" : this.draft.id, rx, y, rw);
-        y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.task_title",
-                this.draft.title == null || this.draft.title.isBlank() ? "-" : this.draft.title, rx, y, rw);
-        y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.icon_item",
-                this.draft.iconItem == null || this.draft.iconItem.isBlank() ? "-" : this.draft.iconItem, rx, y, rw);
-        if (this.page == 0) {
-            String requires = this.draft.requires == null || this.draft.requires.isEmpty()
-                    ? "-" : String.join(", ", this.draft.requires);
-            y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.requires", requires, rx, y, rw);
-            String hide = this.hideLockedLabel().getString();
-            y = this.drawSummaryText(guiGraphics, hide, rx, y, rw, COLOR_TEXT);
-        } else {
-            y = this.drawSummaryText(guiGraphics, this.hasSubmitLabel().getString(), rx, y, rw, COLOR_TEXT);
-            y = this.drawSummaryText(guiGraphics, this.submitModeLabel().getString(), rx, y, rw, COLOR_TEXT);
-            y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.submit_value",
-                    this.draft.submitValue == null || this.draft.submitValue.isBlank() ? "-" : this.draft.submitValue, rx, y, rw);
-            y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.submit_count",
-                    String.valueOf(Math.max(1, this.draft.submitCount)), rx, y, rw);
-            y = this.drawSummaryText(guiGraphics, this.submitConsumeLabel().getString(), rx, y, rw, COLOR_TEXT);
-            y = this.drawSummaryText(guiGraphics, this.autoTypeLabel().getString(), rx, y, rw, COLOR_TEXT);
-            y = this.drawSummaryLine(guiGraphics, "editor.modonomicon_tasks.field.auto_value",
-                    this.draft.autoValue == null || this.draft.autoValue.isBlank() ? "-" : this.draft.autoValue, rx, y, rw);
-        }
 
-        int summaryBottom = this.layout.pageBottom() - 38;
-        if (y < summaryBottom - 10) {
-            this.drawSummaryText(guiGraphics, this.rewardSummary(), rx, Math.max(y + 4, this.layout.pageTop() + 24), rw, COLOR_MUTED);
-        }
-
-        BookEditorTheme.renderWidgets(this, guiGraphics, mouseX, mouseY, partialTick);
-
-        int statusY = this.layout.pageBottom() - 11;
+        int statusY = this.height - 60 + 6;
         if (this.statusMessage != null) {
-            BookEditorTheme.drawClipped(guiGraphics, this.font, this.statusMessage.getString(),
-                    lx, statusY, lw, this.statusError ? COLOR_ERROR : COLOR_SUCCESS);
+            String text = this.font.plainSubstrByWidth(this.statusMessage.getString(), this.width - MARGIN * 2);
+            guiGraphics.drawString(this.font, text, MARGIN, statusY, this.statusError ? COLOR_ERROR : COLOR_SUCCESS, false);
         }
-    }
-
-    private int drawSummaryLine(GuiGraphics guiGraphics, String labelKey, String value, int x, int y, int width) {
-        String text = Component.translatable(labelKey).getString() + ": " + value;
-        return this.drawSummaryText(guiGraphics, text, x, y, width, COLOR_TEXT);
-    }
-
-    private int drawSummaryText(GuiGraphics guiGraphics, String text, int x, int y, int width, int color) {
-        if (text == null || text.isEmpty()) {
-            return y;
-        }
-        for (var line : this.font.split(Component.literal(text), Math.max(20, width))) {
-            guiGraphics.drawString(this.font, line, x, y, color, false);
-            y += 9;
-        }
-        return y + 2;
     }
 
     private void drawLabel(GuiGraphics guiGraphics, String key, int row) {
-        int labelW = this.fieldX - this.labelX;
-        BookEditorTheme.drawClipped(guiGraphics, this.font, Component.translatable(key).getString(),
-                this.labelX, this.rowY(row) + 4, labelW, COLOR_TEXT);
+        guiGraphics.drawString(this.font, Component.translatable(key), MARGIN, FIELD_TOP + row * ROW_HEIGHT + 4, COLOR_TEXT, false);
     }
 
     private String rewardSummary() {

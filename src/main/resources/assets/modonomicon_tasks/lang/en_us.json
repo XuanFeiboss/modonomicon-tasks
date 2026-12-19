@@ -113,7 +113,6 @@
   "editor.modonomicon_tasks.task_editor.page_submit": "Submit & Completion",
   "editor.modonomicon_tasks.task_editor.editing": "Editing an existing task",
   "editor.modonomicon_tasks.task_editor.creating": "Creating a new task",
-  "editor.modonomicon_tasks.task_editor.summary": "Task Summary",
   "editor.modonomicon_tasks.field.page_title": "Page Title",
   "editor.modonomicon_tasks.field.page_text": "Page Text",
   "editor.modonomicon_tasks.field.page_unlock": "Unlock Condition",
