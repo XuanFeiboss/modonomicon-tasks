@@ -256,9 +256,11 @@ KubeJS 自定义条件在 JSON 中这样引用：
 
 ## 6. KubeJS 任务脚本 API
 
-脚本放入 `kubejs/server_scripts/`，保存后执行 `/reload` 生效。删除脚本或再次 `/reload` 时会恢复原任务定义并重放当前脚本。
+脚本放入 `kubejs/server_scripts/`，保存后执行 `/reload` 生效。删除脚本或再次 `/reload` 时会恢复原任务定义并重放当前脚本。服务端全局绑定为 `ModonomiconTasks`。
 
-### 6.1 修改已有任务
+> ID 规则：`ModonomiconTasks` 顶层方法中的任务/条件 ID 若省略命名空间，默认使用 `modonomicon_tasks`（例如 `'gather_logs'` 等价于 `'modonomicon_tasks:gather_logs'`）；`TaskEditor` 与书页编辑器内部解析相对 ID 时，使用当前任务/条目所在命名空间。玩家参数必须是 `ServerPlayer`，传入 `null` 时查询返回 `false` / `0`，操作类方法直接无效果。
+
+### 6.1 修改已有任务示例
 
 ```js
 ModonomiconTasks.modifyTask('modonomicon_tasks:gather_logs', task => {
@@ -279,89 +281,183 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 });
 ```
 
-### 6.2 注册自定义条件
+### 6.2 `ModonomiconTasks` 全局方法一览
 
-```js
-ModonomiconTasks.registerCondition('mypack:level_ten', '需要 10 级经验', (player, ctx) => {
-    return player.experienceLevel >= 10;
-});
+#### 查询任务
 
-// 简化写法（无自定义 tooltip）
-ModonomiconTasks.registerCondition('mypack:in_nether', (player, ctx) => {
-    return player.level.dimension().location().toString() === 'minecraft:the_nether';
-});
-```
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getTasks()` | `List<TaskView>` | 返回当前已加载全部任务的只读快照 |
+| `getTask(taskId)` | `TaskView` 或 `null` | 按 ID 查询单个任务，不存在返回 `null` |
+| `hasTask(taskId)` | `boolean` | 判断指定任务 ID 是否已加载 |
+| `getTaskCount()` | `int` | 返回当前已加载任务总数 |
 
-`ctx` 为 `ConditionContext`，提供：
+#### 修改任务与注册自定义条件
 
-- `getType()`
-- `getBookId()`
-- `getCategoryId()`
-- `getEntryId()`
-- `getPageNumber()`
-- `hasPage()`
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `modifyTask(taskId, task => { ... })` | `boolean` | 为指定任务登记修改器，回调收到可链式调用的 `TaskEditor`；修改会在书籍构建完成后应用，并在 `/reload` 后重放。`task` 回调为 `null` 时返回 `false` |
+| `registerCondition(id, player => bool)` | `boolean` | 注册无自定义 tooltip 的 KubeJS 解锁条件，回调只收到 `ServerPlayer`；注册成功返回 `true` |
+| `registerCondition(id, tooltip, (player, ctx) => bool)` | `boolean` | 注册带 tooltip 的 KubeJS 解锁条件，回调收到玩家与 `ConditionContext`；`tooltip` 可传语言键或显示文本 |
+| `unregisterCondition(id)` | `boolean` | 注销已注册的 KubeJS 条件，成功移除返回 `true` |
+| `hasCondition(id)` | `boolean` | 判断指定 KubeJS 条件是否已注册 |
+| `getConditions()` | `List<String>` | 返回当前所有已注册 KubeJS 条件的 ID 列表 |
 
-条件每秒在服务端评估一次，只在解锁状态变化时同步客户端。可在任何服务端脚本事件中按需调用 `ModonomiconTasks.refresh(player)` 立即刷新。
+#### 玩家任务操作
 
-### 6.3 查询与玩家操作
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `isCompleted(player, taskId)` | `boolean` | 查询玩家是否已完成指定任务 |
+| `getProgress(player, taskId)` | `int` | 查询玩家该任务已提交/累计的进度值 |
+| `isAvailable(player, taskId)` | `boolean` | 判断任务是否存在且对玩家已解锁（前置任务与解锁条件均满足） |
+| `complete(player, taskId)` | `boolean` | 直接完成指定任务并发放奖励（等价于 `grantRewards = true`）；任务不存在或已完成返回 `false` |
+| `complete(player, taskId, grantRewards)` | `boolean` | 直接完成任务，`grantRewards` 控制是否发放物品/经验/命令奖励 |
+| `reset(player, taskId)` | `boolean` | 重置玩家的任务完成状态与提交进度并立即同步；任务不存在返回 `false` |
+| `setProgress(player, taskId, value)` | `boolean` | 将提交进度设为 `value`（夹在 `0` 到需求数量之间），从未完成跨到满足时自动完成并发放奖励；任务不存在或无提交要求返回 `false` |
+| `setProgress(player, taskId, value, grantRewards)` | `boolean` | 同上，并指定是否发放奖励；若原本已完成且进度降到需求以下会退回未完成状态 |
+| `addProgress(player, taskId, delta)` | `boolean` | 在当前进度上增加 `delta`（可为负数），等价于 `setProgress(current + delta, true)` |
+| `addProgress(player, taskId, delta, grantRewards)` | `boolean` | 同上，并指定是否发放奖励；任务不存在或无提交要求返回 `false` |
+| `removeProgress(player, taskId, delta)` | `boolean` | 从当前进度扣除 `delta`（`delta` 取非负值，结果不低于 `0`，不会触发完成奖励） |
+| `removeProgress(player, taskId, delta, grantRewards)` | `boolean` | 同上；任务不存在或无提交要求返回 `false` |
+| `evaluate(player)` | `void` | 只重新评估该玩家的自动完成任务条件（进度、进度条件等） |
+| `refresh(player)` | `void` | 重新评估自动完成条件、书页/条目解锁条件，并强制向该玩家同步任务快照 |
+| `refreshAll()` | `void` | 对所有在线玩家执行一遍 `refresh(player)`，常用于脚本条件注册/修改后立即刷新 |
 
-```js
-const all = ModonomiconTasks.getTasks();
-const task = ModonomiconTasks.getTask('modonomicon_tasks:gather_logs');
-if (task) {
-    console.info(task.getTitle() + ' / requires=' + task.getRequires());
-}
+### 6.3 `TaskEditor` 方法
 
-// 以下方法需要 ServerPlayer，例如在 PlayerEvents.loggedIn 中调用
-// ModonomiconTasks.isCompleted(player, 'modonomicon_tasks:gather_logs');
-// ModonomiconTasks.getProgress(player, 'modonomicon_tasks:planks');
-// ModonomiconTasks.isAvailable(player, 'modonomicon_tasks:planks');
-// ModonomiconTasks.complete(player, 'modonomicon_tasks:gather_logs', true);
-// ModonomiconTasks.setProgress(player, 'modonomicon_tasks:planks', 2, true);
-// ModonomiconTasks.addProgress(player, 'modonomicon_tasks:planks', 1, true);
-// ModonomiconTasks.removeProgress(player, 'modonomicon_tasks:planks', 1, true);
-// ModonomiconTasks.reset(player, 'modonomicon_tasks:planks');
-// ModonomiconTasks.evaluate(player); // 重新评估自动完成条件
-// ModonomiconTasks.refresh(player);  // 重新评估并强制同步
-```
+`TaskEditor` 是 `modifyTask`、`TaskEditor.create`、`addTask`、`editTask` 回调中收到的编辑对象。未修改的字段保持原值；修改器最后会自动调用 `build()` 生成新定义。
 
-`complete / setProgress / addProgress / removeProgress` 的末尾 `grantRewards` 省略时默认为 `true`。
+#### 读取当前值
 
-### 6.4 `TaskEditor` 常用方法
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getId()` | `String` | 当前任务的完整 ID |
+| `getTitle()` | `String` | 当前任务标题文本 |
+| `getDescription()` | `String` | 当前任务说明文本 |
+| `hasSubmit()` | `boolean` | 当前是否配置了物品提交要求 |
+| `getSubmitCount()` | `int` | 当前提交需求数量，无提交要求时为 `0` |
+| `isSubmitConsume()` | `boolean` | 当前提交是否会在完成时消耗物品 |
+| `getRequires()` | `List<String>` | 当前可用条件中由任务完成构成的前置任务 ID 列表 |
+| `getUnlockConditions()` | `List<String>` | 当前可用条件中附加的 KubeJS 条件 ID 列表 |
+| `getRewardXp()` | `int` | 当前经验奖励值 |
+| `getRewardCommand()` | `String` | 当前奖励命令文本 |
+| `isHideWhenLocked()` | `boolean` | 当前是否在未解锁时隐藏任务 |
+| `isDirty()` | `boolean` | 本次编辑器是否发生过修改 |
 
-| 分类 | 方法 |
+#### 标题、说明与图标
+
+| 方法 | 作用 |
 | --- | --- |
-| 标题与图标 | `setTitle(text)`、`setTitleComponent(component)`、`setDescription(text)`、`setDescriptionComponent(component)`、`setIcon(itemId)`、`setIconStack(stack)` |
-| 提交要求 | `setSubmitItem(itemId, count[, consume])`、`setSubmitStack(stack, count[, consume])`、`setSubmitTag(tagId, count[, consume])`、`setSubmitItems(itemIds, count, consume)`、`clearSubmit()` |
-| 前置与解锁 | `setRequires(ids)`、`addRequires(ids)`、`clearRequires()`、`addUnlockCondition(conditionId)`、`clearUnlockConditions()`、`clearAvailability()` |
-| 自动完成 | `setCompleteWhenAdvancement(advancementId)`、`setCompleteWhenTask(taskId)`、`setCompleteWhenTasks(taskIds, requireAll)`、`setCompleteWhenCondition(conditionId)`、`clearCompleteWhen()` |
-| 奖励与显示 | `setRewardItems(itemIds)`、`setRewardXp(xp)`、`setRewardCommand(command)`、`setHideWhenLocked(boolean)` |
+| `setTitle(text)` | 设置纯文本标题，`null` 按空字符串处理 |
+| `setTitleComponent(component)` | 使用 Minecraft `Component` 设置标题（支持富文本/翻译组件），传 `null` 时忽略 |
+| `setDescription(text)` | 设置纯文本说明（支持 Markdown），`null` 按空字符串处理 |
+| `setDescriptionComponent(component)` | 使用 `Component` 设置说明，传 `null` 时忽略 |
+| `setIcon(itemId)` | 用物品 ID 设置任务提示图标，物品不存在会抛出异常 |
+| `setIconStack(stack)` | 用 `ItemStack` 设置任务提示图标（会复制为数量 1），空栈会抛出异常 |
 
-### 6.5 `TaskView` 只读属性
+#### 物品提交要求
 
-`getTasks()` / `getTask(id)` 返回 `TaskView`：
+| 方法 | 作用 |
+| --- | --- |
+| `clearSubmit()` | 移除当前提交要求（该任务变为无提交任务，通常应配合自动完成条件） |
+| `setSubmitItem(itemId, count)` | 要求提交指定物品 `count` 个，默认完成时消耗物品 |
+| `setSubmitItem(itemId, count, consume)` | 同上，并指定是否消耗物品 |
+| `setSubmitStack(stack, count)` | 要求提交与物品栈（含组件）相同的物品 `count` 个，默认消耗物品 |
+| `setSubmitStack(stack, count, consume)` | 同上，并指定是否消耗物品 |
+| `setSubmitTag(tagId, count)` | 要求提交属于指定物品标签（如 `minecraft:planks`）的物品 `count` 个，默认消耗物品 |
+| `setSubmitTag(tagId, count, consume)` | 同上，并指定是否消耗物品 |
+| `setSubmitItems(itemIds, count, consume)` | 要求提交列表内任意一种物品共 `count` 个；没有默认消耗重载，必须传第三个参数 |
 
-- `getId()` / `getTitle()` / `getDescription()` / `getIconItem()`
-- `hasSubmit()` / `getSubmitMode()` / `getSubmitValue()` / `getSubmitCount()` / `isSubmitConsume()`
-- `getRequires()` / `getUnlockConditions()`
-- `getCompletionType()` / `getCompletionValue()`
-- `getRewardItems()` / `getRewardXp()` / `getRewardCommand()`
-- `isHideWhenLocked()`
+> `count` 小于 `1` 时会被夹到 `1`。
+
+#### 解锁条件与前置任务
+
+| 方法 | 作用 |
+| --- | --- |
+| `setRequires(taskIds)` | 替换所有「前置任务完成」条件；保留已添加的 KubeJS 解锁条件。传 `null` 或空列表等价于清空前置任务 |
+| `addRequires(taskIds)` | 追加前置任务 ID，自动去重；传 `null` 无效果 |
+| `clearRequires()` | 移除全部前置任务完成条件，保留 KubeJS 解锁条件 |
+| `addUnlockCondition(conditionId)` | 追加一个 KubeJS 自定义条件作为解锁条件，自动去重；条件 ID 对应 `registerCondition` 注册的 ID |
+| `clearUnlockConditions()` | 移除全部 KubeJS 解锁条件，保留前置任务 |
+| `clearAvailability()` | 清空全部解锁条件（前置任务 + KubeJS 条件），任务不再有额外解锁限制 |
+
+#### 自动完成条件
+
+| 方法 | 作用 |
+| --- | --- |
+| `clearCompleteWhen()` | 清除自动完成条件 |
+| `setCompleteWhenAdvancement(advancementId)` | 玩家获得指定原版/模组进度时自动完成任务 |
+| `setCompleteWhenTask(taskId)` | 指定任务完成后自动完成本任务 |
+| `setCompleteWhenTasks(taskIds, requireAll)` | 多任务联动：`requireAll = true` 时全部完成才自动完成，`false` 时任一完成即可；列表为空会抛出异常 |
+| `setCompleteWhenCondition(conditionId)` | 满足指定 KubeJS 自定义条件时自动完成任务 |
+
+#### 奖励与显示
+
+| 方法 | 作用 |
+| --- | --- |
+| `setRewardItems(itemIds)` | 替换奖励物品列表，列表中每个物品 ID 生成 1 个该物品；`null` 会清空奖励物品 |
+| `setRewardXp(xp)` | 设置经验奖励，负数会被夹到 `0` |
+| `setRewardCommand(command)` | 设置首次完成时执行的服务器命令，支持 `{player}` 占位符；`null` 按空字符串处理 |
+| `setHideWhenLocked(hideWhenLocked)` | 设置未解锁时是否在书页底部隐藏该任务 |
+
+#### 内部构建方法
+
+| 方法 | 作用 |
+| --- | --- |
+| `TaskEditor.create(taskId)`（静态） | 创建一个全新的空白任务编辑器，供 `PageEditor.addTask` 等内部使用；脚本通常不需要直接调用 |
+| `build()` | 将当前编辑结果构造为 `TaskDefinition`；由 API 自动调用，脚本一般无需手动调用 |
+
+### 6.4 `TaskView` 方法
+
+`TaskView` 是任务的只读快照，由 `ModonomiconTasks.getTasks()` / `getTask()` 返回。
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getId()` | `String` | 任务完整 ID |
+| `getTitle()` | `String` | 任务标题 |
+| `getDescription()` | `String` | 任务说明 |
+| `getIconItem()` | `String` | 任务图标物品 ID（未设置时为空字符串） |
+| `hasSubmit()` | `boolean` | 是否存在提交要求 |
+| `getSubmitMode()` | `String` | 提交匹配方式：`item`、`tag`、`items`，无提交时为 `none` |
+| `getSubmitValue()` | `String` | 提交目标：物品 ID、标签 ID 或物品列表文本，无提交时为空字符串 |
+| `getSubmitCount()` | `int` | 提交需求数量，无提交时为 `0` |
+| `isSubmitConsume()` | `boolean` | 提交时是否消耗物品 |
+| `getRequires()` | `List<String>` | 前置任务 ID 列表 |
+| `getUnlockConditions()` | `List<String>` | 附加的 KubeJS 解锁条件 ID 列表 |
+| `getCompletionType()` | `String` | 自动完成类型：`none`、`advancement`、`task_completed`、`all_tasks`、`any_tasks` 或 `kjs` |
+| `getCompletionValue()` | `String` | 自动完成对应的目标值（进度/任务 ID/条件 ID 等） |
+| `isHideWhenLocked()` | `boolean` | 未解锁时是否隐藏 |
+| `getRewardItems()` | `List<String>` | 奖励物品 ID 列表 |
+| `getRewardXp()` | `int` | 经验奖励 |
+| `getRewardCommand()` | `String` | 奖励命令 |
+
+### 6.5 `ConditionContext` 方法
+
+`ConditionContext` 是注册带上下文条件时回调第二个参数收到的只读上下文。
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getType()` | `String` | 条件所在层级：`book`、`category`、`entry` 或 `page` |
+| `getBookId()` | `String` | 所属书籍 ID |
+| `getCategoryId()` | `String` | 所属章节 ID（不适用时为空字符串） |
+| `getEntryId()` | `String` | 所属条目 ID（不适用时为空字符串） |
+| `getPageNumber()` | `int` | 页面索引；条件不在页面上评估时为 `-1` |
+| `hasPage()` | `boolean` | 是否存在页面上下文，等价于 `getPageNumber() >= 0` |
 
 ---
 
 ## 7. KubeJS 书籍结构 API
 
-服务端脚本全局绑定 `ModonomiconBooks`（别名 `Modonomicon`），用于在运行时读取、创建、修改、删除 Modonomicon 书籍、章节、条目、页面和任务页。完整示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`。
+服务端脚本全局绑定 `ModonomiconBooks`，同时提供别名 `Modonomicon`，两者是同一套 API。完整示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`。
 
-### 7.1 脚本生效机制
+### 7.1 生效机制
 
-- 脚本修改不写回磁盘 JSON，而是在 Modonomicon 加载并构建书籍后执行，随后重建书数据并同步客户端。
-- `/reload` 或删除脚本时，上一次脚本修改会自动回滚，再重放当前脚本。
-- `modifyXxx` 只修改你显式调用的字段，其余原数据保留。
-- `defineBook` 新建或整本替换同 ID 书籍；`addBook` 仅在 ID 不存在时可用。
+- `addBook / defineBook / modifyBook / removeBook / addCategory / ...` 不会立刻改数据，而是登记为待执行操作；Modonomicon 加载并构建书籍后统一执行，再重建书数据并同步客户端。
+- `/reload` 或删除脚本时，上一次脚本修改会自动回滚，然后重放当前脚本。
+- `modifyXxx` 只修改你显式调用的字段，未设置的原始数据、翻译键与组件保持不变。
+- `addXxx` 要求目标不存在；`defineBook` 则允许多次运行并整本替换同 ID 书籍。
 
-### 7.2 创建整本书
+### 7.2 创建整本书示例
 
 ```js
 ModonomiconBooks.defineBook('mypack:guide', book => {
@@ -414,34 +510,242 @@ ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_
 });
 ```
 
-### 7.3 修改已有书籍
+### 7.3 `ModonomiconBooks` / `Modonomicon` 全局方法
 
-```js
-ModonomiconBooks.modifyBook('modonomicon_tasks:guide', book => {
-    book.setName('模组秘典：任务（脚本版）');
-    book.setDefaultTitleColor(0xFFAA00);
-});
+#### 查询
 
-ModonomiconBooks.modifyCategory('modonomicon_tasks:guide', 'modonomicon_tasks:basics', category => {
-    category.setName('任务入门（已修改）');
-    category.setSortNumber(2);
-    category.setConditionKjs('mypack:level_ten');
-});
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getBooks()` | `List<BookView>` | 返回当前已加载书籍的只读快照，按书籍 ID 排序 |
+| `getBook(bookId)` | `BookView` 或 `null` | 按完整 ID 查询书籍，不存在返回 `null` |
+| `getCategories(bookId)` | `List<CategoryView>` | 返回书籍内全部章节，按 `sortNumber` 再按 ID 排序 |
+| `getCategory(bookId, categoryId)` | `CategoryView` 或 `null` | 查询指定章节，章节 ID 可省略命名空间使用书籍命名空间 |
+| `getEntries(bookId, categoryId)` | `List<EntryView>` | 返回条目列表；`categoryId` 为 `null` 或空白时返回全书所有条目，否则只返回该章节内条目；按 `sortNumber` 再按 ID 排序 |
+| `getEntry(bookId, entryId)` | `EntryView` 或 `null` | 按条目 ID 查询条目，条目 ID 可省略命名空间使用书籍命名空间 |
 
-ModonomiconBooks.modifyEntry('modonomicon_tasks:guide', 'modonomicon_tasks:basics/first_steps', entry => {
-    entry.setName('第一步（已修改）');
-    entry.setPosition(1, 0);
-    entry.clearPages();
-    entry.addTextPage(page => {
-        page.setTitle('由 KubeJS 生成的页面');
-        page.setText('这一页完全由脚本定义。');
-    });
-});
-```
+#### 书籍操作
 
-> 条件设置方法（`setConditionKjs` 等）定义在基类 `BaseEditor` 上，返回 `BaseEditor`。请单独调用，不要在这些方法后面继续链式调用 `addTextPage` 等子类方法。
+| 方法 | 作用 |
+| --- | --- |
+| `addBook(bookId, book => { ... })` | 使用默认书籍模板创建一本新书并交给 `BookEditor` 配置；同 ID 已存在时执行阶段抛出异常。`book` 回调可为 `null` |
+| `defineBook(bookId, book => { ... })` | 使用默认模板新建书籍；同 ID 已存在时会先移除旧书再替换为全新书籍，适合完整定义或覆盖书籍 |
+| `modifyBook(bookId, book => { ... })` | 修改已存在书籍，未调用 setter 的字段保持原值；书籍不存在时抛出异常 |
+| `removeBook(bookId)` | 从 Modonomicon 数据中移除整本书；不存在时抛出异常 |
 
-### 7.4 查询与删除
+#### 章节操作
+
+| 方法 | 作用 |
+| --- | --- |
+| `addCategory(bookId, categoryId, category => { ... })` | 在指定书籍下创建章节，默认名称取路径、图标书、默认背景/滚动参数；重复 ID 抛出异常 |
+| `modifyCategory(bookId, categoryId, category => { ... })` | 修改已有章节，未设置的字段保持原值；章节不存在时抛出异常 |
+| `removeCategory(bookId, categoryId)` | 删除章节，同时删除该章节下的全部条目；章节不存在时抛出异常 |
+
+#### 条目操作
+
+| 方法 | 作用 |
+| --- | --- |
+| `addEntry(bookId, categoryId, entryId, entry => { ... })` | 在指定章节下创建空条目（默认图标书、坐标 0,0、无页面）；章节不存在或条目已存在时抛出异常 |
+| `modifyEntry(bookId, entryId, entry => { ... })` | 修改已有内容条目及其页面；非内容条目（如分类入口）不支持页面编辑时会抛出异常 |
+| `removeEntry(bookId, entryId)` | 从所属章节与书籍索引中移除条目；条目不存在或无章节时抛出异常 |
+
+### 7.4 只读视图
+
+#### `BookView`
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getId()` | `String` | 书籍完整 ID |
+| `getName()` | `String` | 书籍名称/名称键 |
+| `getTooltip()` | `String` | 书籍提示文本/提示键 |
+| `getCategoryIds()` | `List<String>` | 该书全部章节 ID 列表 |
+
+#### `CategoryView`
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getId()` | `String` | 章节完整 ID |
+| `getName()` | `String` | 章节名称 |
+| `getSortNumber()` | `int` | 章节排序号 |
+| `getEntryIds()` | `List<String>` | 章节内全部条目 ID 列表 |
+
+#### `EntryView`
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `getId()` | `String` | 条目完整 ID |
+| `getCategoryId()` | `String` | 条目所属章节 ID |
+| `getName()` | `String` | 条目名称 |
+| `getDescription()` | `String` | 条目描述 |
+| `getX()` | `int` | 条目在章节地图上的 X 坐标 |
+| `getY()` | `int` | 条目在章节地图上的 Y 坐标 |
+| `getSortNumber()` | `int` | 条目排序号 |
+| `getPageTypes()` | `List<String>` | 该条目所有页面的类型 ID 列表，按页面顺序排列 |
+
+### 7.5 `BookEditor` 方法
+
+`BookEditor` 用于 `addBook` / `defineBook` / `modifyBook` 回调；所有 setter 返回自身以支持链式调用。
+
+| 方法 | 作用 |
+| --- | --- |
+| `getId()` | 返回当前编辑书籍的完整 ID（只读） |
+| `setName(name)` | 设置书籍名称（显示名/语言键），`null` 按空字符串处理 |
+| `setDescription(description)` | 设置书籍描述文本，`null` 按空字符串处理 |
+| `setTooltip(tooltip)` | 设置书籍物品/列表中的提示文本，`null` 按空字符串处理 |
+| `setCreativeTab(creativeTab)` | 设置书籍物品所属创造模式标签页 ID，例如 `misc`；`null` 按空字符串处理 |
+| `setModel(model)` | 设置书籍物品模型资源位置，如 `modonomicon:modonomicon_green` |
+| `setGenerateBookItem(generate)` | 是否自动生成对应的书籍物品 |
+| `setCustomBookItem(itemId)` | 设置自定义书籍物品 ID；传 `null` 或空白字符串清除自定义物品 |
+| `setFont(fontId)` | 设置书籍使用的字体资源位置，如 `modonomicon:default` |
+| `setBookOverviewTexture(texture)` | 设置书籍总览界面背景纹理资源位置 |
+| `setFrameTexture(texture)` | 设置书页外框纹理资源位置 |
+| `setBookContentTexture(texture)` | 设置书页内容区域纹理资源位置 |
+| `setCraftingTexture(texture)` | 设置书中合成/配方展示区域纹理资源位置 |
+| `setTurnPageSound(soundId)` | 设置翻页音效资源位置，如 `modonomicon:turn_page` |
+| `setDefaultTitleColor(argb)` | 设置书页默认标题颜色（整数 ARGB/RGB，如 `0xFFAA00`） |
+| `setDefaultTextColor(argb)` | 设置书页默认正文颜色（整数） |
+| `setCategoryButtonIconScale(scale)` | 设置章节按钮图标缩放倍率（浮点数） |
+| `setAutoAddReadConditions(value)` | 是否自动为内容添加「已阅读」类解锁条件 |
+| `setDisplayMode(mode)` | 设置书籍/章节总览显示模式，只接受 `node` 或 `index`，其他值抛出异常 |
+| `setPageDisplayMode(mode)` | 设置书页显示模式，只接受 `double_page` 或 `single_page`，其他值抛出异常 |
+| `setSinglePageTexture(texture)` | 设置单页模式下的页面纹理资源位置 |
+| `setAllowOpenBooksWithInvalidLinks(value)` | 是否允许打开包含失效链接的书页/条目 |
+| `setTextOffsets(x, y, width, height)` | 一次性设置书页文字区域的 X/Y 偏移与宽高偏移 |
+| `setTextOffsetX(x)` | 单独设置书页文字区域 X 偏移 |
+| `setTextOffsetY(y)` | 单独设置书页文字区域 Y 偏移 |
+| `setTextOffsetWidth(width)` | 单独设置书页文字区域宽度偏移 |
+| `setTextOffsetHeight(height)` | 单独设置书页文字区域高度偏移 |
+
+### 7.6 `CategoryEditor` 方法
+
+`CategoryEditor` 用于 `addCategory` / `modifyCategory` 回调，继承 `BaseEditor` 的全部条件方法（见 7.9）。
+
+| 方法 | 作用 |
+| --- | --- |
+| `getId()` | 返回当前章节完整 ID（只读） |
+| `getName()` | 返回当前章节名称（只读） |
+| `setName(name)` | 设置章节名称，`null` 按空字符串处理 |
+| `setDescription(description)` | 设置章节描述文本，`null` 按空字符串处理 |
+| `setIconItem(itemId)` | 用物品 ID 设置章节按钮图标 |
+| `setIconTexture(texture, width, height)` | 用纹理资源位置与宽高设置章节按钮图标 |
+| `setSortNumber(sortNumber)` | 设置章节在书中的排序号（越小越靠前） |
+| `setDisplayMode(mode)` | 设置章节显示模式，只接受 `node` 或 `index` |
+| `setBackground(texture)` | 设置章节地图背景纹理资源位置 |
+| `setBackgroundSize(width, height)` | 设置章节背景纹理的宽高尺寸 |
+| `setMaxScroll(x, y)` | 设置章节地图的最大水平/垂直滚动范围 |
+| `setBackgroundTextureZoomMultiplier(multiplier)` | 设置章节背景纹理缩放倍率 |
+| `setEntryTextures(texture)` | 设置章节内条目节点纹理资源位置 |
+| `setShowCategoryButton(show)` | 是否显示该章节的入口按钮 |
+| `setEntryToOpen(entryId)` | 打开章节时自动定位/打开指定条目，ID 可省略命名空间按章节上下文解析 |
+| `clearEntryToOpen()` | 取消章节自动打开的条目 |
+| `setOpenEntryToOpenOnlyOnce(value)` | 自动打开指定条目是否只在首次打开章节时生效 |
+| `getCondition()` | 返回当前章节的解锁条件对象（只读） |
+
+### 7.7 `EntryEditor` 方法
+
+`EntryEditor` 用于 `addEntry` / `modifyEntry` 回调，继承 `BaseEditor` 的全部条件方法（见 7.9）。
+
+#### 基本字段
+
+| 方法 | 作用 |
+| --- | --- |
+| `getId()` | 返回当前条目完整 ID（只读） |
+| `getName()` | 返回当前条目名称（只读） |
+| `setName(name)` | 设置条目名称，`null` 按空字符串处理 |
+| `setDescription(description)` | 设置条目描述，`null` 按空字符串处理 |
+| `setIconItem(itemId)` | 用物品 ID 设置条目节点图标 |
+| `setIconTexture(texture, width, height)` | 用纹理资源位置与宽高设置条目节点图标 |
+| `setPosition(x, y)` | 同时设置条目在章节地图上的 X、Y 坐标 |
+| `setX(x)` | 单独设置条目 X 坐标 |
+| `setY(y)` | 单独设置条目 Y 坐标 |
+| `setSortNumber(sortNumber)` | 设置条目排序号 |
+| `setBackgroundIndices(u, v)` | 设置条目节点在节点纹理中的背景图块索引（u, v） |
+| `setHideWhileLocked(value)` | 设置条目未解锁时是否在地图上隐藏 |
+| `setShowWhenAnyParentUnlocked(value)` | 设置是否在任意一个前置父条目解锁后就显示该条目 |
+| `setParents(parentEntryIds)` | 替换全部前置父条目，并默认开启箭头与连接线；传 `null` 或空列表清空父条目 |
+| `setParent(parentEntryId)` | 设置单个前置父条目（等价于只包含一个 ID 的 `setParents`） |
+| `clearParents()` | 清空所有前置父条目 |
+
+#### 页面管理
+
+| 方法 | 作用 |
+| --- | --- |
+| `getPageCount()` | 返回当前条目页面数量 |
+| `getPageTypes()` | 返回当前条目每页的类型 ID 列表 |
+| `addTextPage(page => { ... })` | 在条目末尾添加原版文本页，并用 `PageEditor` 配置 |
+| `addTaskPage(page => { ... })` | 在条目末尾添加任务页，可配置标题、正文与任务列表 |
+| `addSpotlightPage(page => { ... })` | 在条目末尾添加聚焦物品页，默认展示书；可用 `setSpotlightItem` 修改物品 |
+| `addImagePage(page => { ... })` | 在条目末尾添加图片页，可用 `setImages` / `setBorder` / `setUseLegacyRendering` 配置 |
+| `addEmptyPage(page => { ... })` | 在条目末尾添加空白页 |
+| `addPageJson(pageJson)` | 用页面 JSON 字符串创建任意 Modonomicon 已注册页面类型（如配方页、多方块页）；建议用 `JSON.stringify({...})` 生成字符串 |
+| `editPage(index, page => { ... })` | 编辑指定索引（从 `0` 开始）的已有页面，索引越界抛出异常 |
+| `insertPage(index, pageJson)` | 用页面 JSON 在指定索引处插入页面；索引会被夹在 `0` 到当前页数之间 |
+| `removePage(index)` | 删除指定索引的页面，索引越界抛出异常 |
+| `clearPages()` | 清空该条目的全部页面 |
+| `getCondition()` | 返回当前条目的解锁条件对象（只读） |
+
+### 7.8 `PageEditor` 方法
+
+`PageEditor` 用于所有 `addXxxPage` 与 `editPage` 回调，继承 `BaseEditor` 的全部条件方法（见 7.9）。部分方法仅适用于特定页面类型，调用不适用的方法会抛出异常。
+
+#### 通用页面方法
+
+| 方法 | 作用 |
+| --- | --- |
+| `getType()` | 返回当前页面的类型 ID，例如 `modonomicon:text` 或 `modonomicon_tasks:task` |
+| `getAnchor()` | 返回当前页面锚点 |
+| `setAnchor(anchor)` | 设置页面锚点，`null` 按空字符串处理 |
+| `setTitle(title)` | 设置页面标题（需页面类型支持标题字段），`null` 按空字符串处理 |
+| `setText(text)` | 设置页面正文（需页面类型支持正文字段），支持 Modonomicon Markdown，`null` 按空字符串处理 |
+| `setUseMarkdownTitle(value)` | 设置页面标题是否按 Markdown 渲染（需页面支持该字段） |
+| `setShowTitleSeparator(value)` | 设置页面是否显示标题分隔线（需页面支持该字段） |
+| `getCondition()` | 返回当前页面的解锁条件对象（只读） |
+
+#### 任务页专用
+
+| 方法 | 作用 |
+| --- | --- |
+| `getTaskCount()` | 返回当前任务页的任务数量；非任务页返回 `0` |
+| `setEditorId(editorId)` | 设置任务页在游戏内编辑器使用的稳定页面 ID；`null` 或空白会清除 |
+| `addTask(taskId, task => { ... })` | 在任务页末尾添加新任务，回调收到空白 `TaskEditor`；必须设置标题/说明/图标/提交或自动完成等字段，任务 ID 按当前条目命名空间解析 |
+| `editTask(index, task => { ... })` | 编辑指定索引（从 `0` 开始）的任务，未修改字段保留原值；索引越界抛出异常 |
+| `removeTask(index)` | 删除指定索引的任务，索引越界抛出异常 |
+| `clearTasks()` | 清空任务页上的全部任务 |
+
+#### 聚焦页专用
+
+| 方法 | 作用 |
+| --- | --- |
+| `setSpotlightItem(itemId)` | 设置聚焦页展示的物品，仅适用于 `modonomicon:spotlight` 页面 |
+
+#### 图片页专用
+
+| 方法 | 作用 |
+| --- | --- |
+| `setImages(imageIds)` | 替换图片页显示的图片资源位置列表；`null` 或空列表会清空图片 |
+| `setBorder(border)` | 设置图片页是否显示边框 |
+| `setUseLegacyRendering(value)` | 设置图片页是否使用旧版渲染方式 |
+
+### 7.9 公共条件方法（`BaseEditor`）
+
+以下方法同时存在于 `CategoryEditor`、`EntryEditor`、`PageEditor`（通过继承 `BaseEditor`）。`BookEditor` 不继承这些方法。所有 setter 返回 `BaseEditor`，因此设置条件后请不要继续链式调用子类专属方法，建议单独写一行。
+
+| 方法 | 作用 |
+| --- | --- |
+| `getCondition()` | 返回当前对象已有的解锁条件对象（只读） |
+| `getContextId()` | 返回解析相对 ID 使用的上下文 ID（章节/条目/页面所属条目） |
+| `clearCondition()` | 清除解锁条件，等价于原版 `modonomicon:none`（始终满足） |
+| `setConditionTrue()` | 将条件设为始终为真（原版 `modonomicon:true`） |
+| `setConditionKjs(conditionId)` | 要求满足通过 `ModonomiconTasks.registerCondition` 注册的 KubeJS 条件 |
+| `setConditionTaskCompleted(taskId)` | 要求指定任务已完成 |
+| `setConditionAllTasksCompleted(taskIds)` | 要求列表中的全部任务均已完成 |
+| `setConditionAnyTasksCompleted(taskIds)` | 要求列表中的任意一个任务已完成 |
+| `setConditionAdvancement(advancementId)` | 要求玩家已获得指定进度 |
+| `setConditionEntryUnlocked(entryId)` | 要求指定条目已解锁 |
+| `setConditionEntryRead(entryId)` | 要求指定条目已阅读 |
+| `setConditionModLoaded(modId)` | 要求指定模组已加载 |
+| `setConditionJson(conditionJson)` | 高级入口：解析任意 Modonomicon 条件 JSON 字符串（如 `JSON.stringify({...})`）作为条件 |
+
+### 7.10 查询与删除示例
 
 ```js
 const books = ModonomiconBooks.getBooks();
@@ -456,58 +760,15 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 // ModonomiconBooks.removeBook('mypack:guide');
 ```
 
-### 7.5 ID 规则
+### 7.11 ID 规则
 
-- 书 ID：`<命名空间>:<bookPath>`，如 `mypack:guide`。
-- 章节 ID：`<命名空间>:<categoryPath>` 或当前命名空间下的相对路径 `basics`。
-- 条目 ID：完整形式为 `<命名空间>:<entryPath>`，如 `mypack:basics/first_steps`；也支持相对路径。
-- 条目 JSON 中的 `category` 字段与前置条目使用不带命名空间的相对路径。
-- 页面中的条件、任务 ID 若省略命名空间，会按当前条目的上下文解析。
+- 书 ID：`<命名空间>:<bookPath>`，如 `mypack:guide`；书 ID 必须带命名空间。
+- 章节 ID：完整形式 `<命名空间>:<categoryPath>`；传给 `addCategory` / `modifyCategory` / `removeCategory` 时可省略命名空间，使用所属书籍命名空间。
+- 条目 ID：完整形式 `<命名空间>:<entryPath>`，如 `mypack:basics/first_steps`；查询/修改条目时可省略命名空间使用所属书籍命名空间。
+- 条目 JSON 的 `category` 字段与前置条目使用不带命名空间的相对路径。
+- 条件、任务、条目引用 ID 在编辑器内解析时，省略命名空间会使用当前上下文（章节/条目/页面所属条目）的命名空间。
 
-### 7.6 API 分类速查
-
-| 分类 | 方法 |
-| --- | --- |
-| 查询 | `getBooks()` / `getBook(id)` / `getCategories(bookId)` / `getCategory(bookId, categoryId)` / `getEntries(bookId[, categoryId])` / `getEntry(bookId, entryId)` |
-| 书籍 | `addBook(id, editor)` / `defineBook(id, editor)` / `modifyBook(id, editor)` / `removeBook(id)` |
-| 章节 | `addCategory(bookId, categoryId, editor)` / `modifyCategory(bookId, categoryId, editor)` / `removeCategory(bookId, categoryId)` |
-| 条目 | `addEntry(bookId, categoryId, entryId, editor)` / `modifyEntry(bookId, entryId, editor)` / `removeEntry(bookId, entryId)` |
-| 页面 | 在 `addXxxPage` / `editPage(index, editor)` 中配置 |
-
-`BookEditor` 方法：
-
-- 基本信息：`setName` / `setDescription` / `setTooltip` / `setCreativeTab` / `setSortNumber`
-- 模型与物品：`setModel` / `setGenerateBookItem` / `setCustomBookItem`
-- 视觉：`setFont` / `setBookOverviewTexture` / `setFrameTexture` / `setBookContentTexture` / `setCraftingTexture` / `setSinglePageTexture` / `setTurnPageSound` / `setDefaultTitleColor` / `setDefaultTextColor` / `setCategoryButtonIconScale` / `setTextOffsets`
-- 行为：`setAutoAddReadConditions` / `setDisplayMode` / `setPageDisplayMode` / `setAllowOpenBooksWithInvalidLinks`
-
-`CategoryEditor` 方法：
-
-- `setName` / `setDescription` / `setIconItem` / `setIconTexture` / `setSortNumber` / `setDisplayMode`
-- `setBackground` / `setBackgroundSize` / `setMaxScroll` / `setBackgroundTextureZoomMultiplier` / `setEntryTextures`
-- `setShowCategoryButton` / `setEntryToOpen` / `clearEntryToOpen` / `setOpenEntryToOpenOnlyOnce`
-
-`EntryEditor` 方法：
-
-- `setName` / `setDescription` / `setIconItem` / `setIconTexture` / `setPosition` / `setX` / `setY` / `setSortNumber`
-- `setBackgroundIndices` / `setHideWhileLocked` / `setShowWhenAnyParentUnlocked` / `setParents` / `setParent` / `clearParents`
-- 页面：`getPageCount` / `getPageTypes` / `addTextPage` / `addTaskPage` / `addSpotlightPage` / `addImagePage` / `addEmptyPage` / `addPageJson` / `editPage(index, editor)` / `insertPage(index, json)` / `removePage(index)` / `clearPages`
-
-`PageEditor` 方法：
-
-- 通用：`setAnchor` / `setTitle` / `setText` / `setUseMarkdownTitle` / `setShowTitleSeparator`
-- 任务页：`getTaskCount` / `setEditorId` / `addTask(taskId, editor)` / `editTask(index, editor)` / `removeTask(index)` / `clearTasks`
-- 聚焦页：`setSpotlightItem`
-- 图片页：`setImages` / `setBorder` / `setUseLegacyRendering`
-
-条件方法（`BookEditor` / `CategoryEditor` / `EntryEditor` / `PageEditor` 通用）：
-
-- `clearCondition` / `setConditionTrue` / `setConditionJson(json)`
-- `setConditionKjs(id)` / `setConditionTaskCompleted(taskId)`
-- `setConditionAllTasksCompleted(taskIds)` / `setConditionAnyTasksCompleted(taskIds)`
-- `setConditionAdvancement(advancementId)` / `setConditionEntryUnlocked(entryId)` / `setConditionEntryRead(entryId)` / `setConditionModLoaded(modId)`
-
----
+> 构造方法、`TaskView.of(...)`、`ConditionContext.from(...)`、`TaskEditor.build()` 等属于内部桥接方法，脚本中直接使用上述全局 API 与编辑器对象即可。
 
 ## 8. 离线单文件书籍编辑器
 
