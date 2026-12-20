@@ -456,6 +456,8 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 - `/reload` 或删除脚本时，上一次脚本修改会自动回滚，然后重放当前脚本。
 - `modifyXxx` 只修改你显式调用的字段，未设置的原始数据、翻译键与组件保持不变。
 - `addXxx` 要求目标不存在；`defineBook` 则允许多次运行并整本替换同 ID 书籍。
+- 脚本顶层调用 `defineBook` 后立刻用 `getBook()` 查询可能返回 `null`，因为动作尚未应用；请在 `/reload` 后的后续 tick 或事件中查询。
+- 运行时脚本定义的书不会重新注册创造模式物品栏条目；`setGenerateBookItem(true)` 生成的是带 `book_id` 组件的通用书籍物品，可用 `/give @s modonomicon:modonomicon[modonomicon:book_id="<书ID>"]` 获取。
 
 ### 7.2 创建整本书示例
 

@@ -128,6 +128,11 @@ public final class BookScriptService {
             if (changed) {
                 manager.buildBooks(server.overworld());
                 TaskCatalog.invalidate();
+                // Runtime script-defined books are not present in the client's initial datapack load.
+                // Re-send the rebuilt book data to online players (no-op for integrated-server memory connections).
+                for (var player : server.getPlayerList().getPlayers()) {
+                    manager.onDatapackSync(player);
+                }
             }
             pending = false;
             return changed;

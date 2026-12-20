@@ -1,5 +1,10 @@
 # 更新日志
 
+## 1.1.2
+
+- KJS 书籍脚本应用完成后，自动向在线客户端重新同步重建后的 Modonomicon 书籍数据，修复通过 `defineBook` / `addCategory` / `addEntry` 动态定义的书籍在已连接客户端或 `/reload` 后不显示/无法打开的问题
+- 更新版本号至 `1.1.2`
+
 ## 1.1.1
 
 - 修复任务描述为空（JSON 中 `description: null` 或空 `BookTextHolder`）时，渲染任务页底部提示 tooltip 触发 `NullPointerException: Cannot invoke "String.isBlank()" because "description" is null` 的客户端崩溃
