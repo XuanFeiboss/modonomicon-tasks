@@ -4,6 +4,8 @@
 
 > Task page addon for Modonomicon on Minecraft 1.21.1 NeoForge: original book page text plus a bottom Thaumcraft-style task hint, inventory-checked item submission, task-based unlock conditions for pages/entries, and an in-game visual editor. Licensed under MIT.
 
+> 详细安装、数据包、游戏内编辑器、KubeJS 与离线编辑器用法见 [使用手册](docs/USAGE_zh-CN.md)。
+
 ## 功能特性
 
 - **数据驱动任务页**：使用 `modonomicon_tasks:task` 页面类型，可在任意 Modonomicon 书籍条目中声明任务页；页面上方沿用原版 Modonomicon 的标题/分隔线与完整 Markdown 正文排版，只保留底部一行任务提示。
