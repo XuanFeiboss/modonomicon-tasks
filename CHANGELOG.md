@@ -1,5 +1,11 @@
 # 更新日志
 
+## 1.1.1
+
+- 修复任务描述为空（JSON 中 `description: null` 或空 `BookTextHolder`）时，渲染任务页底部提示 tooltip 触发 `NullPointerException: Cannot invoke "String.isBlank()" because "description" is null` 的客户端崩溃
+- `TaskDefinition` 与 `BookTaskPage` 在构造时统一归一化空文本持有者，`plainDescription()`、搜索过滤与渲染提示均为空值安全
+- 更新版本号至 `1.1.1`
+
 ## 1.1.0
 
 - 新增完整 KubeJS 书籍结构兼容 API（服务端脚本全局绑定 `ModonomiconBooks`，别名 `Modonomicon`）：

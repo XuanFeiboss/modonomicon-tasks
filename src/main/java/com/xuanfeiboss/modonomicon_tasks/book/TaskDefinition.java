@@ -54,8 +54,8 @@ public final class TaskDefinition {
                           TaskReward reward,
                           boolean hideWhenLocked) {
         this.id = id;
-        this.title = title;
-        this.description = description;
+        this.title = isNullHolder(title) ? new BookTextHolder(id.toString()) : title;
+        this.description = isNullHolder(description) ? new BookTextHolder("") : description;
         this.icon = icon.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.BOOK) : icon.copyWithCount(1);
         this.submit = submit;
         this.availabilityCondition = availabilityCondition;
@@ -261,11 +261,27 @@ public final class TaskDefinition {
         return Component.translatable(this.title.getKey());
     }
 
+    private static boolean isNullHolder(@Nullable BookTextHolder holder) {
+        if (holder == null) {
+            return true;
+        }
+        if (holder.hasComponent()) {
+            return holder.getComponent() == null;
+        }
+        return holder.getKey() == null;
+    }
+
     public String plainDescription() {
         // Do not call BookTextHolder.getString() here: it touches the client-only language manager.
-        return this.description.hasComponent()
-                ? this.description.getComponent().getString()
-                : this.description.getKey();
+        if (this.description == null) {
+            return "";
+        }
+        if (this.description.hasComponent()) {
+            Component component = this.description.getComponent();
+            return component == null ? "" : component.getString();
+        }
+        String key = this.description.getKey();
+        return key == null ? "" : key;
     }
 
     public boolean hasAutoCompletion() {

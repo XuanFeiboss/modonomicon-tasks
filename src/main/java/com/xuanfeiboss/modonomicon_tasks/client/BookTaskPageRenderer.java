@@ -233,7 +233,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     private void appendDescription(List<Component> lines, TaskDefinition task) {
         String description = task.plainDescription();
-        if (!description.isBlank()) {
+        if (description != null && !description.isBlank()) {
             for (String line : description.split("\\R")) {
                 if (!line.isBlank()) {
                     lines.add(Component.literal(line).withStyle(ChatFormatting.GRAY));

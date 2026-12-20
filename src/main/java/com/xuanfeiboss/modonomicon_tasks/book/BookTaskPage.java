@@ -47,13 +47,23 @@ public class BookTaskPage extends BookPage {
     public BookTaskPage(BookTextHolder title, BookTextHolder text, boolean useMarkdownInTitle, boolean showTitleSeparator,
                         List<TaskDefinition> tasks, String anchor, BookCondition condition, String editorId, boolean custom) {
         super(anchor, condition);
-        this.title = title;
-        this.text = text;
+        this.title = isNullHolder(title) ? new BookTextHolder("") : title;
+        this.text = isNullHolder(text) ? new BookTextHolder("") : text;
         this.useMarkdownInTitle = useMarkdownInTitle;
         this.showTitleSeparator = showTitleSeparator;
         this.tasks = new ArrayList<>(tasks);
         this.editorId = editorId == null || editorId.isBlank() ? null : editorId;
         this.custom = custom;
+    }
+
+    private static boolean isNullHolder(BookTextHolder holder) {
+        if (holder == null) {
+            return true;
+        }
+        if (holder.hasComponent()) {
+            return holder.getComponent() == null;
+        }
+        return holder.getKey() == null;
     }
 
     public static BookTaskPage fromJson(ResourceLocation entryId, JsonObject json, HolderLookup.Provider provider) {
