@@ -61,7 +61,7 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
         this.completeButton = new TaskButton(parentScreen, COMPLETE_BUTTON_X, BUTTON_Y,
                 TaskButton.U_CHECK_NORMAL, TaskButton.U_CHECK_HOVER,
                 this::canCompleteSelected,
-                () -> List.of(Component.translatable("gui.modonomicon_tasks.tooltip.complete")),
+                this::completeButtonTooltip,
                 button -> this.completeSelected());
         this.addButton(this.completeButton);
 
@@ -172,6 +172,11 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
             if (hoveringRequirement) {
                 this.parentScreen.setTooltip(this.requirementTooltip(task, requirement, submitted, remaining, have, taskIndex, taskCount));
             }
+        } else if (task.isManualCompletion()) {
+            // No requirements: the centered check button itself acts as the bottom task hint.
+            if (hoveringBottomRow) {
+                this.parentScreen.setTooltip(this.manualTooltip(task, taskIndex, taskCount));
+            }
         } else if (task.hasAutoCompletion()) {
             // Native-style hourglass glyph for condition-completed tasks.
             this.drawGlyph(guiGraphics, REQUIREMENT_ICON_X, REQUIREMENT_ICON_Y, TaskButton.U_HOURGLASS);
@@ -229,6 +234,23 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     private List<Component> autoTooltip(TaskDefinition task, int taskIndex, int taskCount) {
         return this.statusTooltip(task, taskIndex, taskCount, false);
+    }
+
+    private List<Component> manualTooltip(TaskDefinition task, int taskIndex, int taskCount) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(task.displayTitle().copy().withStyle(ChatFormatting.WHITE));
+        lines.add(Component.translatable("gui.modonomicon_tasks.status.manual").withStyle(ChatFormatting.GREEN));
+        this.appendDescription(lines, task);
+        this.appendSwitchHint(lines, taskIndex, taskCount);
+        return lines;
+    }
+
+    private List<Component> completeButtonTooltip() {
+        TaskDefinition task = this.selectedTask();
+        if (task != null && task.isManualCompletion()) {
+            return List.of(Component.translatable("gui.modonomicon_tasks.tooltip.complete_manual"));
+        }
+        return List.of(Component.translatable("gui.modonomicon_tasks.tooltip.complete"));
     }
 
     private void appendDescription(List<Component> lines, TaskDefinition task) {
@@ -411,15 +433,22 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
     }
 
     /**
-     * The Complete button only appears when the selected task needs items, is unlocked and not yet done,
-     * and the player's inventory currently holds enough matching items to finish the remaining requirement.
+     * The Complete button appears for an unlocked, incomplete task when either:
+     * - it has no item submission and no automatic completion condition (click to complete directly), or
+     * - the player's inventory currently holds enough matching items to finish the remaining requirement.
      */
     private boolean canCompleteSelected() {
         TaskDefinition task = this.selectedTask();
-        if (task == null || task.submit() == null || this.mc.player == null) {
+        if (task == null || this.mc.player == null) {
             return false;
         }
         if (!this.isAvailable(task) || this.isCompleted(task)) {
+            return false;
+        }
+        if (task.isManualCompletion()) {
+            return true;
+        }
+        if (task.submit() == null) {
             return false;
         }
         int remaining = this.remaining(task);
@@ -431,7 +460,11 @@ public class BookTaskPageRenderer extends BookPageRenderer<BookTaskPage> {
 
     private void completeSelected() {
         TaskDefinition task = this.selectedTask();
-        if (task == null || task.submit() == null || !this.canCompleteSelected()) {
+        if (task == null || !this.canCompleteSelected()) {
+            return;
+        }
+        if (task.isManualCompletion()) {
+            ModNetworkClient.completeTask(task.id());
             return;
         }
         int remaining = this.remaining(task);

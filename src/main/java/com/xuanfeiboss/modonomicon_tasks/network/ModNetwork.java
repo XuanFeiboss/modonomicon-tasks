@@ -18,6 +18,13 @@ public final class ModNetwork {
         registrar.playToServer(SubmitTaskMessage.TYPE, SubmitTaskMessage.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> handleSubmit(payload, context)));
 
+        registrar.playToServer(CompleteTaskMessage.TYPE, CompleteTaskMessage.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer player) {
+                        TaskManager.completeManual(player, payload.taskId());
+                    }
+                }));
+
         registrar.playToServer(RequestTaskStateMessage.TYPE, RequestTaskStateMessage.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> handleRequest(payload, context)));
 

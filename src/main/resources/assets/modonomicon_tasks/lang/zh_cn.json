@@ -158,7 +158,7 @@
   "editor.modonomicon_tasks.unlock.any_tasks": "完成任意任务",
   "editor.modonomicon_tasks.unlock.advancement": "原版进度",
   "editor.modonomicon_tasks.unlock.kjs": "KubeJS 条件",
-  "editor.modonomicon_tasks.completion.none": "不自动完成",
+  "editor.modonomicon_tasks.completion.none": "手动完成（无提交时点击勾）",
   "editor.modonomicon_tasks.completion.advancement": "原版进度达成",
   "editor.modonomicon_tasks.completion.task_completed": "指定任务完成",
   "editor.modonomicon_tasks.completion.all_tasks": "全部任务完成",
@@ -195,5 +195,8 @@
   "editor.modonomicon_tasks.error.main_hand_empty": "主手没有可用的物品",
   "book.modonomicon_tasks.first_steps.tasks.text": "在下方完成当前任务。\n\n页面底部会显示当前任务的需求物品图标，悬停查看完整要求；背包备齐后会出现**完成**按钮。本页有多个任务时，点击底部图标可切换下一个任务。",
   "book.modonomicon_tasks.crafting_goal.tasks.text": "这是后续任务页，同样使用原版书页布局与底部任务提示。\n\n完成下方的物品提交任务后，最后的示例页面会解锁。",
-  "tooltip.modonomicon_tasks.switch_task": "点击底部切换任务（%s/%s）"
+  "tooltip.modonomicon_tasks.switch_task": "点击底部切换任务（%s/%s）",
+  "gui.modonomicon_tasks.status.manual": "无额外要求，点击下方勾即可完成",
+  "gui.modonomicon_tasks.tooltip.complete_manual": "点击直接完成此任务",
+  "message.modonomicon_tasks.not_manual_task": "任务“%s”有提交或自动完成要求，不能直接点击完成"
 }

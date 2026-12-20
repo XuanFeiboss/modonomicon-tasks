@@ -904,8 +904,8 @@ function renderTaskCard(t, ti) {
     + textField('任务描述', t.description, attr + ' data-field="description"', { textarea: true, rows: 2 })
     + '</div>';
   html += '<div class="subpanel" style="margin-top:11px"><div class="subpanel-title"><span>提交要求（底部提示行）</span></div><div class="grid3">'
-    + selectField('要求类型', t.submitMode, [['none', '无（纯自动/条件任务）'], ['item', '指定物品'], ['tag', '物品标签'], ['items', '多个可接受物品']], attr + ' data-field="submitMode" data-rerender="1"')
-    + (t.submitMode === 'none' ? '<div class="field"><span class="label"><span>说明</span></span><div class="hint-box"><span>不需要提交物品，任务依据完成条件自动完成。</span></div></div>' :
+    + selectField('要求类型', t.submitMode, [['none', '无（无要求点勾 / 自动条件）'], ['item', '指定物品'], ['tag', '物品标签'], ['items', '多个可接受物品']], attr + ' data-field="submitMode" data-rerender="1"')
+    + (t.submitMode === 'none' ? '<div class="field"><span class="label"><span>说明</span></span><div class="hint-box"><span>不需要提交物品：若同时没有自动完成条件，解锁后底部直接弹出对勾按钮，点击即可完成；若设置了自动完成条件，则按条件自动完成。</span></div></div>' :
         textField(t.submitMode === 'tag' ? '标签 ID' : (t.submitMode === 'items' ? '物品列表（逗号分隔）' : '物品 ID'), t.submitValue, attr + ' data-field="submitValue"', { hint: t.submitMode === 'tag' ? '例如 minecraft:planks' : (t.submitMode === 'items' ? '例如 minecraft:oak_log, minecraft:spruce_log' : '例如 minecraft:oak_log') }))
     + (t.submitMode !== 'none' ? textField('需求数量', t.count, attr + ' data-field="count" data-kind="number"', { type: 'number', extra: 'min="1"' }) : '')
     + '</div><div class="grid3">'
@@ -915,7 +915,7 @@ function renderTaskCard(t, ti) {
   html += '<div class="subpanel"><div class="subpanel-title"><span>前置与自动完成条件</span></div><div class="grid2">'
     + textField('前置任务（逗号分隔）', t.requires.join(', '), attr + ' data-field="requires" data-kind="list"', { hint: '完成这些任务后本任务才会解锁' })
     + textField('KJS 解锁条件（逗号分隔）', t.unlockConditions.join(', '), attr + ' data-field="unlockConditions" data-kind="list"', { hint: '通过 ModonomiconTasks.registerCondition 注册的条件 ID' })
-    + selectField('自动完成方式', t.autoType, [['none', '不自动完成'], ['advancement', '获得进度'], ['task_completed', '指定任务完成'], ['all_tasks', '全部任务完成'], ['any_tasks', '任一任务完成'], ['kjs', 'KubeJS 条件']], attr + ' data-field="autoType" data-rerender="1"', { span2: true })
+    + selectField('自动完成方式', t.autoType, [['none', '不自动完成（无提交时点击勾完成）'], ['advancement', '获得进度'], ['task_completed', '指定任务完成'], ['all_tasks', '全部任务完成'], ['any_tasks', '任一任务完成'], ['kjs', 'KubeJS 条件']], attr + ' data-field="autoType" data-rerender="1"', { span2: true })
     + (t.autoType === 'all_tasks' || t.autoType === 'any_tasks'
         ? textField('任务 ID 列表（逗号分隔）', t.autoTasks.join(', '), attr + ' data-field="autoTasks" data-kind="list"', { span2: true })
         : (t.autoType !== 'none' ? textField(({ advancement: '进度 ID', task_completed: '任务 ID', kjs: 'KubeJS 条件 ID' }[t.autoType] || '条件参数'), t.autoValue, attr + ' data-field="autoValue"', { span2: true }) : ''))

@@ -158,7 +158,7 @@
   "editor.modonomicon_tasks.unlock.any_tasks": "Any Task",
   "editor.modonomicon_tasks.unlock.advancement": "Advancement",
   "editor.modonomicon_tasks.unlock.kjs": "KubeJS Condition",
-  "editor.modonomicon_tasks.completion.none": "Manual Only",
+  "editor.modonomicon_tasks.completion.none": "Manual (click check when no submit)",
   "editor.modonomicon_tasks.completion.advancement": "Advancement Reached",
   "editor.modonomicon_tasks.completion.task_completed": "Specific Task Done",
   "editor.modonomicon_tasks.completion.all_tasks": "All Tasks Done",
@@ -195,5 +195,8 @@
   "editor.modonomicon_tasks.error.main_hand_empty": "No item in your main hand",
   "book.modonomicon_tasks.first_steps.tasks.text": "Complete the current task below.\n\nThe bottom of the page shows the required item icon for the current task; hover it for full requirements, and a **Complete** button appears once your inventory has enough items. If this page has multiple tasks, click the bottom icon to switch to the next task.",
   "book.modonomicon_tasks.crafting_goal.tasks.text": "This follow-up task page uses the same original book page layout and bottom task hint.\n\nComplete the item submission task below to unlock the final demo page.",
-  "tooltip.modonomicon_tasks.switch_task": "Click the bottom row to switch task (%s/%s)"
+  "tooltip.modonomicon_tasks.switch_task": "Click the bottom row to switch task (%s/%s)",
+  "gui.modonomicon_tasks.status.manual": "No requirements — click the check to complete",
+  "gui.modonomicon_tasks.tooltip.complete_manual": "Click to complete this task directly",
+  "message.modonomicon_tasks.not_manual_task": "Task \"%s\" has submission or automatic completion requirements and cannot be completed manually"
 }

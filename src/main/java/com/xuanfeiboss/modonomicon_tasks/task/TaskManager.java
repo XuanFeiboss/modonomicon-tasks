@@ -141,6 +141,33 @@ public final class TaskManager {
         }
     }
 
+    /**
+     * Completes a task that has no item submission and no automatic completion condition
+     * (clicked directly on the bottom check button).
+     */
+    public static void completeManual(ServerPlayer player, ResourceLocation taskId) {
+        TaskDefinition definition = TaskCatalog.getFor(player.level()).get(taskId);
+        if (definition == null) {
+            error(player, "message.modonomicon_tasks.unknown_task", taskId.toString());
+            return;
+        }
+        TaskSavedData data = TaskSavedData.get(player.getServer());
+        TaskSavedData.PlayerTaskState state = data.getPlayerState(player.getUUID());
+        if (state.isCompleted(taskId)) {
+            error(player, "message.modonomicon_tasks.already_completed", definition.displayTitle());
+            return;
+        }
+        if (!definition.isManualCompletion()) {
+            error(player, "message.modonomicon_tasks.not_manual_task", definition.displayTitle());
+            return;
+        }
+        if (!isAvailable(definition, player)) {
+            error(player, "message.modonomicon_tasks.task_locked", definition.displayTitle());
+            return;
+        }
+        finishCompletion(player, data, state, definition, true);
+    }
+
     private static void finishCompletion(ServerPlayer player, TaskSavedData data, TaskSavedData.PlayerTaskState state,
                                          TaskDefinition definition, boolean grantRewards) {
         if (!state.markCompleted(definition.id())) {

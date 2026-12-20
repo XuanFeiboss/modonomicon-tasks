@@ -1,5 +1,6 @@
 package com.xuanfeiboss.modonomicon_tasks.client;
 
+import com.xuanfeiboss.modonomicon_tasks.network.CompleteTaskMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.RequestEditorOpenMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.RequestTaskStateMessage;
 import com.xuanfeiboss.modonomicon_tasks.network.SaveEditorMessage;
@@ -21,6 +22,12 @@ public final class ModNetworkClient {
     public static void submitTask(ResourceLocation taskId, int quantity) {
         if (Minecraft.getInstance().getConnection() != null) {
             PacketDistributor.sendToServer(new SubmitTaskMessage(taskId, quantity));
+        }
+    }
+
+    public static void completeTask(ResourceLocation taskId) {
+        if (Minecraft.getInstance().getConnection() != null) {
+            PacketDistributor.sendToServer(new CompleteTaskMessage(taskId));
         }
     }
 

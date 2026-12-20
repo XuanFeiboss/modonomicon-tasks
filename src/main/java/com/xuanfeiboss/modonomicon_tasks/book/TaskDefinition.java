@@ -287,4 +287,12 @@ public final class TaskDefinition {
     public boolean hasAutoCompletion() {
         return this.completionCondition != null;
     }
+
+    /**
+     * A task with neither an item submission nor an automatic completion condition has no
+     * completion requirements and is finished by clicking the check button directly.
+     */
+    public boolean isManualCompletion() {
+        return this.submit == null && this.completionCondition == null;
+    }
 }

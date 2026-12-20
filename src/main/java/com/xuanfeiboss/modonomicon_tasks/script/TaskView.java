@@ -77,6 +77,11 @@ public final class TaskView {
         return this.data.autoValue;
     }
 
+    /** True when the task has no item submission and no auto-completion condition (click the check to finish). */
+    public boolean isManualCompletion() {
+        return !this.data.hasSubmit && "none".equals(this.data.autoType);
+    }
+
     public boolean isHideWhenLocked() {
         return this.data.hideWhenLocked;
     }
