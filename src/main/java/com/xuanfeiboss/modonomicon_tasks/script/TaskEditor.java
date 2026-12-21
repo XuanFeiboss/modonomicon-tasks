@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookCondition;
 import com.klikli_dev.modonomicon.book.conditions.BookNoneCondition;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.condition.ClickCompletionCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
@@ -339,6 +340,17 @@ public final class TaskEditor {
 
     public TaskEditor clearCompleteWhen() {
         this.completionCondition = null;
+        this.dirty = true;
+        return this;
+    }
+
+    /**
+     * Uses the special click-to-complete completion condition: the task has no item submission
+     * and shows a check button at the bottom; clicking it completes the task directly.
+     */
+    public TaskEditor setCompleteWhenClick() {
+        this.completionCondition = new ClickCompletionCondition(null);
+        this.submit = null;
         this.dirty = true;
         return this;
     }

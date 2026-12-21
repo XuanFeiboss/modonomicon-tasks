@@ -8,6 +8,7 @@ public final class TaskIds {
     public static final ResourceLocation CONDITION_ALL_TASKS_COMPLETED = id("all_tasks_completed");
     public static final ResourceLocation CONDITION_ANY_TASKS_COMPLETED = id("any_tasks_completed");
     public static final ResourceLocation CONDITION_KJS = id("kjs");
+    public static final ResourceLocation CONDITION_CLICK = id("click");
     public static final ResourceLocation GUIDE_BOOK = id("guide");
 
     private TaskIds() {

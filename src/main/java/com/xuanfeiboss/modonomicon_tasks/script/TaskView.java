@@ -68,7 +68,7 @@ public final class TaskView {
         return List.copyOf(this.data.kjsConditions);
     }
 
-    /** "none", "advancement", "task_completed", "all_tasks", "any_tasks" or "kjs". */
+    /** "none", "click", "advancement", "task_completed", "all_tasks", "any_tasks" or "kjs". */
     public String getCompletionType() {
         return this.data.autoType;
     }
@@ -77,9 +77,9 @@ public final class TaskView {
         return this.data.autoValue;
     }
 
-    /** True when the task has no item submission and no auto-completion condition (click the check to finish). */
+    /** True when the task has no item submission and uses the special click-to-complete condition. */
     public boolean isManualCompletion() {
-        return !this.data.hasSubmit && "none".equals(this.data.autoType);
+        return !this.data.hasSubmit && "click".equals(this.data.autoType);
     }
 
     public boolean isHideWhenLocked() {

@@ -1,6 +1,6 @@
 # Modonomicon Tasks 使用手册
 
-适用版本：`1.1.3`  
+适用版本：`1.1.4`  
 适用环境：Minecraft `1.21.1` / NeoForge `21.1.x` / Modonomicon `1.105.0+`
 
 ---
@@ -35,7 +35,7 @@
 | --- | --- |
 | 任务图标 | 默认取提交物品图标，也可在任务中单独指定 `icon`；未解锁时显示原版锁头 |
 | 需求物品图标 | 显示当前提交目标与数量角标；背包满足要求时右上角出现绿色像素对勾；已完成显示绿色对勾，自动完成任务显示沙漏 |
-| 完成按钮 | 提交类任务在背包满足提交要求后弹出；无要求任务（无提交且无自动完成条件）解锁后直接弹出，点击对勾即可直接完成任务并发放奖励 |
+| 完成按钮 | 提交类任务在背包满足提交要求后弹出；设置特殊完成条件 `modonomicon_tasks:click` 且无提交要求的任务解锁后直接弹出，点击对勾即可直接完成任务并发放奖励 |
 | 编辑按钮 | 权限等级 2 的玩家可见，点击进入游戏内任务页编辑器 |
 
 ### 2.2 悬停与状态
@@ -43,8 +43,9 @@
 - 悬停底部提示行：展开任务标题、任务说明、提交要求、当前进度、背包持有数量、是否消耗、前置任务与自动完成条件。
 - 未满足前置任务或解锁条件：任务锁定，无法提交。
 - 提交类任务：背包凑齐物品后可点击「完成」；`consume: false` 只检查不扣物品。
-- 无要求任务：既没有 `submit` 也没有自动完成条件时，解锁后底部直接弹出居中的对勾按钮，点击即可直接完成（不消耗物品，可正常配置奖励）；悬停底部提示行可查看标题、说明与「无额外要求」提示。
-- 自动完成任务：不提交物品但配置了自动完成条件，满足进度 / 前置任务 / KubeJS 条件后自动完成，图标显示沙漏。
+- 点击完成任务：不设置 `submit`，并把 `complete_when` 设为 `{"type":"modonomicon_tasks:click"}`（KJS：`task.setCompleteWhenClick()`）时，解锁后底部直接弹出居中的对勾按钮，点击即可直接完成（不消耗物品，可正常配置奖励）；悬停底部提示行可查看标题、说明与「无额外要求」提示。
+- 自动完成任务：不提交物品但配置了进度 / 前置任务 / KubeJS 等自动完成条件，满足条件后自动完成，图标显示沙漏。
+- 既没有 `submit`、也没有 `complete_when` 的任务不会显示对勾按钮；需要点击完成时必须显式设置 `modonomicon_tasks:click` 条件。
 - 已完成：图标显示绿色像素对勾；悬停可查看完成状态。
 - 同一任务页有多个任务时：点击底部提示行可在任务间切换；完成当前任务后自动跳到下一个可进行的任务。
 - `hide_when_locked: true` 时，任务在未解锁前不出现在底部提示行。
@@ -140,10 +141,10 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 | `title` | 否 | 任务标题，缺省为任务 ID |
 | `description` | 否 | 任务说明，支持 Markdown；省略、空字符串或 `null` 均视为无说明（1.1.1 起不会崩溃） |
 | `icon` | 否 | 任务图标物品栈，如 `{"item":"minecraft:oak_log"}`；缺省取提交物品的展示图标 |
-| `submit` | 否 | 物品提交要求；不写时可配合 `complete_when` 自动完成；两者都不写时视为无要求任务，解锁后点击底部对勾直接完成 |
+| `submit` | 否 | 物品提交要求；不写时可配合 `complete_when`；要点击对勾直接完成，需把 `complete_when` 设为特殊条件 `{"type":"modonomicon_tasks:click"}`；既不写 `submit` 又不写 `complete_when` 时不会显示对勾按钮 |
 | `requires` | 否 | 前置任务 ID 数组，只有全部前置完成后任务才解锁 |
 | `condition` | 否 | 额外解锁条件，可写单个条件对象或条件数组；与 `requires` 同时存在时需全部满足 |
-| `complete_when` | 否 | 自动完成条件，单个条件对象或条件数组（数组为全部满足） |
+| `complete_when` | 否 | 完成条件，单个条件对象或条件数组（数组为全部满足）；设为 `{"type":"modonomicon_tasks:click"}` 且无 `submit` 时表示点击对勾直接完成（不能与 `submit` 同用） |
 | `reward` | 否 | 首次完成时发放的奖励 |
 | `hide_when_locked` | 否 | 未解锁时是否隐藏任务，默认 `false` |
 
@@ -210,6 +211,27 @@ KubeJS 自定义条件在 JSON 中这样引用：
 ```
 
 `tooltip` 可省略，省略时使用脚本注册条件时提供的提示文本。任务 ID 省略命名空间时会按所在条目解析。
+
+### 3.8 点击对勾完成条件 `modonomicon_tasks:click`
+
+无提交物品要求的任务可以显式配置特殊完成条件，使其在解锁后直接显示底部对勾按钮，点击即完成：
+
+```json
+{
+  "id": "first_step",
+  "title": "第一步",
+  "description": "完成一下",
+  "complete_when": { "type": "modonomicon_tasks:click" }
+}
+```
+
+该完成条件不能与 `submit` 同时使用，也不要用在数组里与其他条件组合。完成该任务后，后续页面或条目使用内置解锁条件即可解锁：
+
+```json
+{
+  "condition": { "type": "modonomicon_tasks:task_completed", "task_id": "kubejs:first_step" }
+}
+```
 
 ---
 
@@ -360,7 +382,7 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 
 | 方法 | 作用 |
 | --- | --- |
-| `clearSubmit()` | 移除当前提交要求；若同时没有自动完成条件，该任务变为无要求任务，解锁后可点击底部对勾直接完成 |
+| `clearSubmit()` | 移除当前提交要求；若要变为点击完成任务，还需调用 `setCompleteWhenClick()`（否则不会显示对勾按钮） |
 | `setSubmitItem(itemId, count)` | 要求提交指定物品 `count` 个，默认完成时消耗物品 |
 | `setSubmitItem(itemId, count, consume)` | 同上，并指定是否消耗物品 |
 | `setSubmitStack(stack, count)` | 要求提交与物品栈（含组件）相同的物品 `count` 个，默认消耗物品 |
@@ -382,15 +404,32 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 | `clearUnlockConditions()` | 移除全部 KubeJS 解锁条件，保留前置任务 |
 | `clearAvailability()` | 清空全部解锁条件（前置任务 + KubeJS 条件），任务不再有额外解锁限制 |
 
-#### 自动完成条件
+#### 自动完成条件与特殊点击完成条件
 
 | 方法 | 作用 |
 | --- | --- |
-| `clearCompleteWhen()` | 清除自动完成条件 |
+| `clearCompleteWhen()` | 清除完成条件（包含自动完成条件与 `click` 点击完成条件） |
+| `setCompleteWhenClick()` | 设置特殊完成条件 `modonomicon_tasks:click`：自动清除提交要求，解锁后底部直接显示对勾按钮，点击任务对勾即可直接完成并发放奖励 |
 | `setCompleteWhenAdvancement(advancementId)` | 玩家获得指定原版/模组进度时自动完成任务 |
 | `setCompleteWhenTask(taskId)` | 指定任务完成后自动完成本任务 |
 | `setCompleteWhenTasks(taskIds, requireAll)` | 多任务联动：`requireAll = true` 时全部完成才自动完成，`false` 时任一完成即可；列表为空会抛出异常 |
 | `setCompleteWhenCondition(conditionId)` | 满足指定 KubeJS 自定义条件时自动完成任务 |
+
+示例：无提交要求、点击对勾直接完成，并在完成后解锁下一页：
+
+```js
+entry.addTask('first_step', task => {
+    task.setTitle('第一步');
+    task.setDescription('完成一下');
+    task.setCompleteWhenClick();
+});
+
+entry.addTextPage(page => {
+    page.setTitle('解锁页');
+    page.setText('你已经完成了第一步。');
+    page.setConditionTaskCompleted('kubejs:first_step');
+});
+```
 
 #### 奖励与显示
 
@@ -425,9 +464,9 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 | `isSubmitConsume()` | `boolean` | 提交时是否消耗物品 |
 | `getRequires()` | `List<String>` | 前置任务 ID 列表 |
 | `getUnlockConditions()` | `List<String>` | 附加的 KubeJS 解锁条件 ID 列表 |
-| `getCompletionType()` | `String` | 自动完成类型：`none`、`advancement`、`task_completed`、`all_tasks`、`any_tasks` 或 `kjs` |
-| `getCompletionValue()` | `String` | 自动完成对应的目标值（进度/任务 ID/条件 ID 等） |
-| `isManualCompletion()` | `boolean` | 是否为无要求任务（无提交要求且无自动完成条件，点击底部对勾直接完成） |
+| `getCompletionType()` | `String` | 完成条件类型：`none`、`click`、`advancement`、`task_completed`、`all_tasks`、`any_tasks` 或 `kjs` |
+| `getCompletionValue()` | `String` | 完成条件对应的目标值（进度/任务 ID/条件 ID 等；`click` 为空字符串） |
+| `isManualCompletion()` | `boolean` | 是否为点击完成任务（无提交要求且完成条件为特殊条件 `click`） |
 | `isHideWhenLocked()` | `boolean` | 未解锁时是否隐藏 |
 | `getRewardItems()` | `List<String>` | 奖励物品 ID 列表 |
 | `getRewardXp()` | `int` | 经验奖励 |
@@ -710,7 +749,7 @@ ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_
 | --- | --- |
 | `getTaskCount()` | 返回当前任务页的任务数量；非任务页返回 `0` |
 | `setEditorId(editorId)` | 设置任务页在游戏内编辑器使用的稳定页面 ID；`null` 或空白会清除 |
-| `addTask(taskId, task => { ... })` | 在任务页末尾添加新任务，回调收到空白 `TaskEditor`；通常设置标题/说明/图标/提交或自动完成等字段；若不设置提交要求也不设置自动完成条件，即为可点击底部对勾直接完成的无要求任务；任务 ID 按当前条目命名空间解析 |
+| `addTask(taskId, task => { ... })` | 在任务页末尾添加新任务，回调收到空白 `TaskEditor`；通常设置标题/说明/图标/提交或完成条件等字段；要点击底部对勾直接完成，需不设置提交要求并调用 `task.setCompleteWhenClick()`；任务 ID 按当前条目命名空间解析 |
 | `editTask(index, task => { ... })` | 编辑指定索引（从 `0` 开始）的任务，未修改字段保留原值；索引越界抛出异常 |
 | `removeTask(index)` | 删除指定索引的任务，索引越界抛出异常 |
 | `clearTasks()` | 清空任务页上的全部任务 |
@@ -814,7 +853,7 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 确认页面 `type` 为 `modonomicon_tasks:task`、`tasks` 数组内每项都有唯一的 `id`，并检查条目文件是否位于对应书籍的 `entries/` 目录。
 
 **完成按钮不出现？**  
-检查前置任务 `requires` 与解锁条件 `condition` 是否满足；提交物品数量是否足够；`tag` 是否属于对应物品标签。若任务同时没有 `submit` 与 `complete_when`，它属于无要求任务，解锁后应直接显示居中的对勾完成按钮。
+检查前置任务 `requires` 与解锁条件 `condition` 是否满足；提交物品数量是否足够；`tag` 是否属于对应物品标签。若要点击对勾直接完成，确认任务没有 `submit`、已设置 `complete_when` 为 `modonomicon_tasks:click`（KJS：`task.setCompleteWhenClick()`）且任务已解锁；只留空 `submit` 和 `complete_when` 不会显示对勾按钮。
 
 **修改数据包或 KubeJS 后没变化？**  
 执行 `/reload` 后重新打开书籍；KubeJS 脚本修改会在书籍重新构建后生效，必要时执行 `/modonomicon_tasks sync <player>`。

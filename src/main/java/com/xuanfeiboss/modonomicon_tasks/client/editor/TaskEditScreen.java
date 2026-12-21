@@ -36,9 +36,10 @@ public class TaskEditScreen extends Screen {
             "editor.modonomicon_tasks.submit_mode.tag",
             "editor.modonomicon_tasks.submit_mode.items"
     };
-    private static final String[] AUTO_TYPES = {"none", "advancement", "task_completed", "all_tasks", "any_tasks", "kjs"};
+    private static final String[] AUTO_TYPES = {"none", "click", "advancement", "task_completed", "all_tasks", "any_tasks", "kjs"};
     private static final String[] AUTO_TYPE_KEYS = {
             "editor.modonomicon_tasks.completion.none",
+            "editor.modonomicon_tasks.completion.click",
             "editor.modonomicon_tasks.completion.advancement",
             "editor.modonomicon_tasks.completion.task_completed",
             "editor.modonomicon_tasks.completion.all_tasks",
@@ -110,6 +111,12 @@ public class TaskEditScreen extends Screen {
             this.hasSubmitButton = Button.builder(this.hasSubmitLabel(), b -> {
                 this.syncFromWidgets();
                 this.draft.hasSubmit = !this.draft.hasSubmit;
+                if (this.draft.hasSubmit && "click".equals(this.draft.autoType)) {
+                    this.draft.autoType = "none";
+                    if (this.autoTypeButton != null) {
+                        this.autoTypeButton.setMessage(this.autoTypeLabel());
+                    }
+                }
                 b.setMessage(this.hasSubmitLabel());
                 this.updateSubmitFieldState();
             }).bounds(fieldX, FIELD_TOP, 150, BOX_HEIGHT).build();
@@ -137,10 +144,17 @@ public class TaskEditScreen extends Screen {
             this.autoTypeButton = Button.builder(this.autoTypeLabel(), b -> {
                 this.syncFromWidgets();
                 this.draft.autoType = this.nextValue(AUTO_TYPES, this.draft.autoType, "none");
+                if ("click".equals(this.draft.autoType)) {
+                    this.draft.hasSubmit = false;
+                    if (this.hasSubmitButton != null) {
+                        this.hasSubmitButton.setMessage(this.hasSubmitLabel());
+                    }
+                }
                 b.setMessage(this.autoTypeLabel());
                 if (this.autoValueBox != null) {
                     this.autoValueBox.setHint(this.autoValueHint());
                 }
+                this.updateSubmitFieldState();
             }).bounds(fieldX, FIELD_TOP + ROW_HEIGHT * 5, 150, BOX_HEIGHT).build();
             this.addRenderableWidget(this.autoTypeButton);
 
@@ -246,6 +260,7 @@ public class TaskEditScreen extends Screen {
             case "task_completed" -> Component.translatable("editor.modonomicon_tasks.hint.auto_task_completed");
             case "all_tasks", "any_tasks" -> Component.translatable("editor.modonomicon_tasks.hint.auto_task_list");
             case "kjs" -> Component.translatable("editor.modonomicon_tasks.hint.auto_kjs");
+            case "click" -> Component.translatable("editor.modonomicon_tasks.hint.auto_click");
             default -> Component.translatable("editor.modonomicon_tasks.hint.auto_none");
         };
     }
@@ -264,6 +279,11 @@ public class TaskEditScreen extends Screen {
         }
         if (this.submitModeButton != null) {
             this.submitModeButton.active = enabled;
+        }
+        if (this.autoValueBox != null) {
+            boolean clickMode = "click".equals(this.draft.autoType);
+            this.autoValueBox.active = !clickMode;
+            this.autoValueBox.setHint(this.autoValueHint());
         }
     }
 

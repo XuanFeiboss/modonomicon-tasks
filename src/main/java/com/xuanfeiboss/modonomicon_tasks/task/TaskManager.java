@@ -300,7 +300,7 @@ public final class TaskManager {
             if (state.isCompleted(definition.id())) {
                 continue;
             }
-            if (definition.completionCondition() == null) {
+            if (!definition.hasAutoCompletion()) {
                 continue;
             }
             if (!isAvailable(definition, player)) {

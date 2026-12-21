@@ -18,7 +18,7 @@
   - 悬停图标展开完整要求（匹配物品、需求数量、已提交进度、背包持有数量、是否消耗）
   - 背包备齐后图标角标出现绿色像素对勾，并弹出居中的像素对勾「完成」按钮，点击后由服务端扣除物品并完成任务
   - 已完成显示绿色像素对勾，条件自动完成显示沙漏图标；悬停底部提示行可查看任务状态
-  - **无要求任务点击完成**：既没有提交物品要求、也没有自动完成条件的任务，解锁后底部直接弹出居中的对勾完成按钮，点击即可直接完成并发放奖励
+  - **点击对勾完成**：无提交物品要求的任务可设置特殊完成条件 `modonomicon_tasks:click`（KJS：`task.setCompleteWhenClick()`），解锁后底部直接弹出居中的对勾完成按钮，点击即可直接完成并发放奖励
 - **自动完成任务**：支持原版进度、指定任务完成、全部任务完成、任意任务完成等自动完成条件。
 - **拓展解锁条件**：
   - `modonomicon_tasks:task_completed`
@@ -110,7 +110,7 @@ console.info(task.getTitle() + ' / requires=' + task.getRequires() + ' / kjs=' +
 | 分类 | 方法 | 说明 |
 | --- | --- | --- |
 | 查询 | `getTasks()` / `getTask(id)` / `hasTask(id)` / `getTaskCount()` | 返回只读 `TaskView` 快照；`TaskView` 提供 `getId/getTitle/getDescription/getSubmitMode/getSubmitValue/getSubmitCount/getRequires/getUnlockConditions/getCompletionType/getCompletionValue/isManualCompletion` 等 getter |
-| 修改任务 | `modifyTask(id, task => { ... })` | `TaskEditor` 提供 `setTitle/setDescription/setIcon/setIconStack/clearSubmit/setSubmitItem/setSubmitStack/setSubmitTag/setSubmitItems/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/clearAvailability/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
+| 修改任务 | `modifyTask(id, task => { ... })` | `TaskEditor` 提供 `setTitle/setDescription/setIcon/setIconStack/clearSubmit/setSubmitItem/setSubmitStack/setSubmitTag/setSubmitItems/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/clearAvailability/setCompleteWhenClick/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
 | 解锁条件 | `registerCondition(id, player => bool)`；`registerCondition(id, tooltip, (player, ctx) => bool)`；`unregisterCondition(id)`；`hasCondition(id)`；`getConditions()` | `ctx` 为 `ConditionContext`，提供 `getType/getBookId/getCategoryId/getEntryId/getPageNumber/hasPage` |
 | 玩家操作 | `isCompleted` / `getProgress` / `isAvailable` / `complete` / `reset` / `setProgress` / `addProgress` / `removeProgress` | 首个参数均为 `ServerPlayer`；`complete/setProgress/addProgress/removeProgress` 支持可选末尾 `grantRewards: boolean` 参数 |
 | 刷新 | `evaluate(player)` / `refresh(player)` / `refreshAll()` | 重新评估自动完成条件、KJS 解锁条件并同步 |

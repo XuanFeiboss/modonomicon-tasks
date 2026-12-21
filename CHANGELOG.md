@@ -1,5 +1,15 @@
 # 更新日志
 
+## 1.1.4
+
+- 将「无要求任务点击对勾完成」从隐式判断改为显式的特殊完成条件 `modonomicon_tasks:click`：
+  - 不再自动把所有「无提交且无自动完成条件」的任务当作点击完成任务；这类空配置任务不再显示对勾按钮
+  - 仅当任务没有提交物品要求，且 `complete_when` 设置为 `{"type":"modonomicon_tasks:click"}` 时，才视为点击完成任务并在解锁后显示底部居中对勾按钮
+  - 新增 KubeJS API `task.setCompleteWhenClick()`（会自动清除提交要求），`TaskView.isManualCompletion()` 同步改为根据该特殊条件判断，`getCompletionType()` 返回 `click`
+  - 游戏内编辑器与离线书籍编辑器新增「点击对勾完成」完成条件选项，并与提交物品要求互斥
+  - 页面解锁继续使用内置 `modonomicon_tasks:task_completed`（`setConditionTaskCompleted`）检查任务是否完成，无需自定义 KJS 条件
+- 更新中英文本地化、使用手册与示例文档，版本号至 `1.1.4`
+
 ## 1.1.3
 
 - 新增无要求任务「点击对勾直接完成」机制：

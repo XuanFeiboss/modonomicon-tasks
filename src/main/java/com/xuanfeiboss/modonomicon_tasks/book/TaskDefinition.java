@@ -8,6 +8,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookAndCondition;
 import com.klikli_dev.modonomicon.book.conditions.BookCondition;
 import com.klikli_dev.modonomicon.util.BookGsonHelper;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
+import com.xuanfeiboss.modonomicon_tasks.condition.ClickCompletionCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskItemRequirement;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskReward;
@@ -284,15 +285,16 @@ public final class TaskDefinition {
         return key == null ? "" : key;
     }
 
+    /** True when the task has an automatic completion condition (excludes the click-to-complete marker). */
     public boolean hasAutoCompletion() {
-        return this.completionCondition != null;
+        return this.completionCondition != null && !(this.completionCondition instanceof ClickCompletionCondition);
     }
 
     /**
-     * A task with neither an item submission nor an automatic completion condition has no
-     * completion requirements and is finished by clicking the check button directly.
+     * A task with no item submission and the special {@code modonomicon_tasks:click} completion
+     * condition is finished by clicking the bottom check button directly.
      */
     public boolean isManualCompletion() {
-        return this.submit == null && this.completionCondition == null;
+        return this.submit == null && this.completionCondition instanceof ClickCompletionCondition;
     }
 }

@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookCondition;
 import com.klikli_dev.modonomicon.book.conditions.BookNoneCondition;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.condition.ClickCompletionCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskListCondition;
@@ -147,7 +148,10 @@ public final class TaskData {
     }
 
     private static void populateAuto(@Nullable BookCondition completion, TaskData data) {
-        if (completion instanceof TaskCompletedCondition completed) {
+        if (completion instanceof ClickCompletionCondition) {
+            data.autoType = "click";
+            data.autoValue = "";
+        } else if (completion instanceof TaskCompletedCondition completed) {
             data.autoType = "task_completed";
             data.autoValue = completed.taskId().toString();
         } else if (completion instanceof TaskListCondition list) {
@@ -271,6 +275,9 @@ public final class TaskData {
     }
 
     private BookCondition buildCompletionCondition(ResourceLocation entryId) {
+        if ("click".equals(this.autoType)) {
+            return new ClickCompletionCondition(null);
+        }
         return buildCondition(entryId, this.autoType, this.autoValue);
     }
 
@@ -416,7 +423,11 @@ public final class TaskData {
 
         String auto = this.autoType == null ? "none" : this.autoType;
         String value = this.autoValue == null ? "" : this.autoValue.trim();
-        if ("kjs".equals(auto)) {
+        if ("click".equals(auto)) {
+            if (this.hasSubmit) {
+                return Component.translatable("editor.modonomicon_tasks.error.click_with_submit");
+            }
+        } else if ("kjs".equals(auto)) {
             if (value.isEmpty()) {
                 return Component.translatable("editor.modonomicon_tasks.error.invalid_task_ref", "");
             }
