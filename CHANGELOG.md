@@ -1,5 +1,12 @@
 # 更新日志
 
+## 未发布（文档与示例）
+
+- 新增覆盖全部 KubeJS 公开 API 的两份完整服务端示例脚本：
+  - `examples/kubejs/server_scripts/01_modonomicon_tasks_full_api.js`：`ModonomiconTasks`、`TaskEditor`、`TaskView`、`ConditionContext` 与玩家任务操作
+  - `examples/kubejs/server_scripts/02_modonomicon_books_full_api.js`：`ModonomiconBooks`、`BookView/CategoryView/EntryView`、四类书籍编辑器、`BaseEditor` 条件方法与全部页面类型
+- 新增逐方法覆盖清单 `docs/KJS_FULL_API_COVERAGE.md` 与示例包说明 `examples/kubejs/README_FULL_API.md`
+
 ## 1.1.4
 
 - 将「无要求任务点击对勾完成」从隐式判断改为显式的特殊完成条件 `modonomicon_tasks:click`：
