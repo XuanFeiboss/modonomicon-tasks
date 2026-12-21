@@ -11,7 +11,7 @@ ModonomiconTasks.registerCondition('mypack:level_ten', '需要 10 级经验', (p
 ModonomiconBooks.modifyBook('modonomicon_tasks:guide', book => {
     book.setName('模组秘典：任务（脚本版）');
     book.setDescription('由 KubeJS 在运行时修改的示例书。');
-    book.setDefaultTitleColor(0xFFD37A);
+    book.setDefaultTitleColor(0x6B4A1E);
 });
 
 ModonomiconBooks.modifyCategory('modonomicon_tasks:guide', 'modonomicon_tasks:basics', category => {

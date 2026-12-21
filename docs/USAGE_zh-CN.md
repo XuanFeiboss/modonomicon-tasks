@@ -644,8 +644,8 @@ ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_
 | `setBookContentTexture(texture)` | 设置书页内容区域纹理资源位置 |
 | `setCraftingTexture(texture)` | 设置书中合成/配方展示区域纹理资源位置 |
 | `setTurnPageSound(soundId)` | 设置翻页音效资源位置，如 `modonomicon:turn_page` |
-| `setDefaultTitleColor(argb)` | 设置书页默认标题颜色（整数 ARGB/RGB，如 `0xFFAA00`） |
-| `setDefaultTextColor(argb)` | 设置书页默认正文颜色（整数） |
+| `setDefaultTitleColor(argb)` | 设置书页默认标题颜色（RGB 整数，如深棕 `0x6B4A1E`；传 `0` 使用 Modonomicon 默认颜色） |
+| `setDefaultTextColor(argb)` | 设置书页默认正文颜色（RGB 整数，如 `0x2B2118`；传 `0` 使用默认黑色。羊皮纸书页不要设成 `0xFFFFFF`，否则正文全白看不清） |
 | `setCategoryButtonIconScale(scale)` | 设置章节按钮图标缩放倍率（浮点数） |
 | `setAutoAddReadConditions(value)` | 是否自动为内容添加「已阅读」类解锁条件 |
 | `setDisplayMode(mode)` | 设置书籍/章节总览显示模式，只接受 `node` 或 `index`，其他值抛出异常 |

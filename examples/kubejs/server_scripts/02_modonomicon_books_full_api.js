@@ -104,8 +104,9 @@ ModonomiconBooks.defineBook('kjsdemo:all_api', book => {
     book.setBookContentTexture('modonomicon:textures/gui/book_content.png');
     book.setCraftingTexture('modonomicon:textures/gui/crafting_textures.png');
     book.setTurnPageSound('modonomicon:turn_page');
-    book.setDefaultTitleColor(0xFFD37A);
-    book.setDefaultTextColor(0xFFFFFF);
+    // 书页颜色：羊皮纸背景上使用深色文字；传 0 可恢复 Modonomicon 默认颜色
+    book.setDefaultTitleColor(0x6B4A1E);
+    book.setDefaultTextColor(0x2B2118);
     book.setCategoryButtonIconScale(1.0);
     book.setAutoAddReadConditions(false);
 

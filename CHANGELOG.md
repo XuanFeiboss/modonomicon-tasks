@@ -6,6 +6,7 @@
   - `examples/kubejs/server_scripts/01_modonomicon_tasks_full_api.js`：`ModonomiconTasks`、`TaskEditor`、`TaskView`、`ConditionContext` 与玩家任务操作
   - `examples/kubejs/server_scripts/02_modonomicon_books_full_api.js`：`ModonomiconBooks`、`BookView/CategoryView/EntryView`、四类书籍编辑器、`BaseEditor` 条件方法与全部页面类型
 - 新增逐方法覆盖清单 `docs/KJS_FULL_API_COVERAGE.md` 与示例包说明 `examples/kubejs/README_FULL_API.md`
+- 修正完整示例书与书籍示例的默认文字颜色：正文改为深色 `0x2B2118`、标题改为深棕 `0x6B4A1E`（原示例把正文设为 `0xFFFFFF` 导致羊皮纸书页全白）
 
 ## 1.1.4
 
