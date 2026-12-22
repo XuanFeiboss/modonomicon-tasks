@@ -3,12 +3,12 @@
 ## 未发布（文档与示例）
 
 - 将 KubeJS 全 API 示例重构为「每个文件一个方法」：
-  - 新增 `examples/kubejs/by_method/<类型>/<方法名>.js`，共 221 个单方法示例文件，按 13 个 API 类型分目录；同名重载集中在同一个文件内全部展示
+  - 新增 `examples/kubejs/by_method/<方法名>/<API类型>.js`，共 181 个方法名、221 个单方法示例文件；同名方法聚合到同一个方法目录，目录内按 13 个 API 类型分文件，同名重载集中在同一个文件内全部展示
   - 覆盖 `ModonomiconTasks`、`TaskEditor`、`TaskView`、`ConditionContext`、`ModonomiconBooks`、`BookEditor`、`CategoryEditor`、`EntryEditor`、`PageEditor`、`BaseEditor`、`BookView`、`CategoryView`、`EntryView`
   - 每个文件带最小前置上下文，可单独复制到 `kubejs/server_scripts/` 后 `/reload` 使用；临时书与条件统一使用 `kjsdemo` 命名空间并按方法区分
   - 新增示例说明 `examples/kubejs/README.md` 与逐方法索引 `examples/kubejs/INDEX.md`，并同步重写 `docs/KJS_FULL_API_COVERAGE.md`
   - 移除原先合并式的 `01_modonomicon_tasks_full_api.js` / `02_modonomicon_books_full_api.js` 与 `examples/kubejs/README_FULL_API.md`、`examples/kubejs/API_COVERAGE.md`（内容已拆分到 `by_method/`）
-- 修正示例书默认文字颜色：`BookEditor/setDefaultTextColor.js` 正文改为深色 `0x2B2118`、`BookEditor/setDefaultTitleColor.js` 标题改为深棕 `0x6B4A1E`（避免羊皮纸书页全白）
+- 修正示例书默认文字颜色：`by_method/setDefaultTextColor/BookEditor.js` 正文改为深色 `0x2B2118`、`by_method/setDefaultTitleColor/BookEditor.js` 标题改为深棕 `0x6B4A1E`（避免羊皮纸书页全白）
 
 ## 1.1.4
 
