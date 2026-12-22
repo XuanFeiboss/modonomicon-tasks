@@ -2,13 +2,14 @@
 
 ## 未发布（文档与示例）
 
-- 将 KubeJS 全 API 示例重构为「每个文件一个方法」：
-  - 新增 `examples/kubejs/by_method/<方法名>/<API类型>.js`，共 181 个方法名、221 个单方法示例文件；同名方法聚合到同一个方法目录，目录内按 13 个 API 类型分文件，同名重载集中在同一个文件内全部展示
-  - 覆盖 `ModonomiconTasks`、`TaskEditor`、`TaskView`、`ConditionContext`、`ModonomiconBooks`、`BookEditor`、`CategoryEditor`、`EntryEditor`、`PageEditor`、`BaseEditor`、`BookView`、`CategoryView`、`EntryView`
-  - 每个文件带最小前置上下文，可单独复制到 `kubejs/server_scripts/` 后 `/reload` 使用；临时书与条件统一使用 `kjsdemo` 命名空间并按方法区分
-  - 新增示例说明 `examples/kubejs/README.md` 与逐方法索引 `examples/kubejs/INDEX.md`，并同步重写 `docs/KJS_FULL_API_COVERAGE.md`
-  - 移除原先合并式的 `01_modonomicon_tasks_full_api.js` / `02_modonomicon_books_full_api.js` 与 `examples/kubejs/README_FULL_API.md`、`examples/kubejs/API_COVERAGE.md`（内容已拆分到 `by_method/`）
-- 修正示例书默认文字颜色：`by_method/setDefaultTextColor/BookEditor.js` 正文改为深色 `0x2B2118`、`by_method/setDefaultTitleColor/BookEditor.js` 标题改为深棕 `0x6B4A1E`（避免羊皮纸书页全白）
+- 新增按 API 类型分组并共享示例书的 KubeJS 单方法示例库：
+  - `examples/kubejs/by_class/<API类型>/<方法名>.js`，共 13 个 API 类型、221 个方法示例文件，每个文件仍只演示一个方法（同名重载集中在同一个文件内全部展示）
+  - 同一个 API 类型目录中的方法统一指向同一本共享示例书：每个共享类目录自带 `00_shared_<类型>.js` 引导文件，定义对应共享示例书并先于方法示例加载
+  - `TaskEditor` / `EntryEditor` / `PageEditor` / `BaseEditor` / `ConditionContext` 每个方法在共享书中生成独立示例条目；`BookEditor` 全部方法修改同一本书；`CategoryEditor` 全部方法修改同一个 `demo` 章节；`ModonomiconBooks` 的修改/增删章节条目方法指向 `kjsdemo:books_demo`，查询方法统一查内置 `modonomicon_tasks:guide`，建书/删书类方法使用独立临时书
+  - 只读视图类（`TaskView` / `BookView` / `CategoryView` / `EntryView`）统一查询内置 `modonomicon_tasks:guide`；`ModonomiconTasks` 围绕内置任务/条件演示
+  - 新增示例说明 `examples/kubejs/README.md` 与按 API 类型分组的索引 `examples/kubejs/INDEX.md`，同步重写 `docs/KJS_FULL_API_COVERAGE.md`
+  - 移除原先按方法名聚合的 `examples/kubejs/by_method/` 目录结构
+- 修正示例书默认文字颜色：共享书引导文件与 `BookEditor` 示例统一使用深棕标题 `0x6B4A1E`、深色正文 `0x2B2118`（避免羊皮纸书页全白）
 
 ## 1.1.4
 

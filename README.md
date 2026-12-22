@@ -65,7 +65,7 @@
 
 ## KubeJS 脚本 API（1.0.3+）
 
-将脚本放入 `kubejs/server_scripts/`（快速示例见 `examples/kubejs/server_scripts/modonomicon_tasks_example.js`，覆盖全部公开方法的单方法示例见 `examples/kubejs/by_method/`，说明见 `examples/kubejs/README.md`、索引见 `examples/kubejs/INDEX.md`），修改后执行 `/reload` 即可生效；脚本被删除或重载后任务会恢复原定义并重新应用当前脚本。
+将脚本放入 `kubejs/server_scripts/`（快速示例见 `examples/kubejs/server_scripts/modonomicon_tasks_example.js`，覆盖全部公开方法的单方法示例见 `examples/kubejs/by_class/`（按 API 类型分组、同类共享一本示例书），说明见 `examples/kubejs/README.md`、索引见 `examples/kubejs/INDEX.md`），修改后执行 `/reload` 即可生效；脚本被删除或重载后任务会恢复原定义并重新应用当前脚本。
 
 ```js
 // 注册自定义解锁条件（可作为任务解锁/自动完成条件，也可在书 JSON 中使用 modonomicon_tasks:kjs）
@@ -125,7 +125,7 @@ KJS 条件会在服务端每秒评估一次，仅在解锁状态变化时同步�
 
 ## KubeJS 书籍与页面脚本 API（1.1.0+）
 
-服务端脚本（`kubejs/server_scripts/`）中可使用全局绑定 `ModonomiconBooks`（别名 `Modonomicon`）在运行时修改 Modonomicon 已加载的书籍结构；脚本修改不会写回磁盘 JSON，而是排队到 Modonomicon 数据加载并构建完成后执行，随后重建书数据并同步客户端。`/reload` 或删除脚本时会自动回滚上一次脚本修改并重放当前脚本。快速示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`；覆盖全部书籍/页面/任务编辑方法的单方法示例见 `examples/kubejs/by_method/`，逐方法覆盖清单见 `docs/KJS_FULL_API_COVERAGE.md`。
+服务端脚本（`kubejs/server_scripts/`）中可使用全局绑定 `ModonomiconBooks`（别名 `Modonomicon`）在运行时修改 Modonomicon 已加载的书籍结构；脚本修改不会写回磁盘 JSON，而是排队到 Modonomicon 数据加载并构建完成后执行，随后重建书数据并同步客户端。`/reload` 或删除脚本时会自动回滚上一次脚本修改并重放当前脚本。快速示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`；覆盖全部书籍/页面/任务编辑方法的单方法示例见 `examples/kubejs/by_class/`，逐方法覆盖清单见 `docs/KJS_FULL_API_COVERAGE.md`。
 
 ```js
 // 定义整本新书（同 ID 已存在时替换；仅定义当前数据里没有的书时也可用 addBook）

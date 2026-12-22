@@ -1,769 +1,299 @@
-# Modonomicon Tasks KubeJS 单方法示例索引（按方法名聚合）
-
-每个文件只演示一个 API 方法（同名重载集中在同一个文件内全部展示）；同名方法放在同一个方法目录下，目录内按 API 类型分文件。
-
-共 181 个方法名、221 个示例文件（内部桥接方法 `TaskEditor.create`、`TaskView.of`、`ConditionContext.from` 不在脚本中直接调用）。
-
-## addBook（1 个文件）
-
-- [`addBook/ModonomiconBooks.js`](by_method/addBook/ModonomiconBooks.js) — `ModonomiconBooks.addBook` — `void addBook(String bookIdRaw, Consumer<BookEditor> editor)`
-
-## addCategory（1 个文件）
-
-- [`addCategory/ModonomiconBooks.js`](by_method/addCategory/ModonomiconBooks.js) — `ModonomiconBooks.addCategory` — `void addCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
-
-## addEmptyPage（1 个文件）
-
-- [`addEmptyPage/EntryEditor.js`](by_method/addEmptyPage/EntryEditor.js) — `EntryEditor.addEmptyPage` — `EntryEditor addEmptyPage(Consumer<PageEditor> config)`
-
-## addEntry（1 个文件）
-
-- [`addEntry/ModonomiconBooks.js`](by_method/addEntry/ModonomiconBooks.js) — `ModonomiconBooks.addEntry` — `void addEntry(String bookIdRaw, String categoryIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
-
-## addImagePage（1 个文件）
-
-- [`addImagePage/EntryEditor.js`](by_method/addImagePage/EntryEditor.js) — `EntryEditor.addImagePage` — `EntryEditor addImagePage(Consumer<PageEditor> config)`
-
-## addPageJson（1 个文件）
-
-- [`addPageJson/EntryEditor.js`](by_method/addPageJson/EntryEditor.js) — `EntryEditor.addPageJson` — `EntryEditor addPageJson(String pageJson)`
-
-## addProgress（1 个文件）
-
-- [`addProgress/ModonomiconTasks.js`](by_method/addProgress/ModonomiconTasks.js) — `ModonomiconTasks.addProgress` — `boolean addProgress(ServerPlayer player, String taskId, int delta)` / `boolean addProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
-
-## addRequires（1 个文件）
-
-- [`addRequires/TaskEditor.js`](by_method/addRequires/TaskEditor.js) — `TaskEditor.addRequires` — `TaskEditor addRequires(List<String> taskIds)`
-
-## addSpotlightPage（1 个文件）
-
-- [`addSpotlightPage/EntryEditor.js`](by_method/addSpotlightPage/EntryEditor.js) — `EntryEditor.addSpotlightPage` — `EntryEditor addSpotlightPage(Consumer<PageEditor> config)`
-
-## addTask（1 个文件）
-
-- [`addTask/PageEditor.js`](by_method/addTask/PageEditor.js) — `PageEditor.addTask` — `PageEditor addTask(String taskId, Consumer<TaskEditor> config)`
-
-## addTaskPage（1 个文件）
-
-- [`addTaskPage/EntryEditor.js`](by_method/addTaskPage/EntryEditor.js) — `EntryEditor.addTaskPage` — `EntryEditor addTaskPage(Consumer<PageEditor> config)`
-
-## addTextPage（1 个文件）
-
-- [`addTextPage/EntryEditor.js`](by_method/addTextPage/EntryEditor.js) — `EntryEditor.addTextPage` — `EntryEditor addTextPage(Consumer<PageEditor> config)`
-
-## addUnlockCondition（1 个文件）
-
-- [`addUnlockCondition/TaskEditor.js`](by_method/addUnlockCondition/TaskEditor.js) — `TaskEditor.addUnlockCondition` — `TaskEditor addUnlockCondition(String conditionId)`
-
-## build（1 个文件）
-
-- [`build/TaskEditor.js`](by_method/build/TaskEditor.js) — `TaskEditor.build` — `TaskDefinition build()`
-
-## clearAvailability（1 个文件）
-
-- [`clearAvailability/TaskEditor.js`](by_method/clearAvailability/TaskEditor.js) — `TaskEditor.clearAvailability` — `TaskEditor clearAvailability()`
-
-## clearCompleteWhen（1 个文件）
-
-- [`clearCompleteWhen/TaskEditor.js`](by_method/clearCompleteWhen/TaskEditor.js) — `TaskEditor.clearCompleteWhen` — `TaskEditor clearCompleteWhen()`
-
-## clearCondition（1 个文件）
-
-- [`clearCondition/BaseEditor.js`](by_method/clearCondition/BaseEditor.js) — `BaseEditor.clearCondition` — `BaseEditor clearCondition()`
-
-## clearEntryToOpen（1 个文件）
-
-- [`clearEntryToOpen/CategoryEditor.js`](by_method/clearEntryToOpen/CategoryEditor.js) — `CategoryEditor.clearEntryToOpen` — `CategoryEditor clearEntryToOpen()`
-
-## clearPages（1 个文件）
-
-- [`clearPages/EntryEditor.js`](by_method/clearPages/EntryEditor.js) — `EntryEditor.clearPages` — `EntryEditor clearPages()`
-
-## clearParents（1 个文件）
-
-- [`clearParents/EntryEditor.js`](by_method/clearParents/EntryEditor.js) — `EntryEditor.clearParents` — `EntryEditor clearParents()`
-
-## clearRequires（1 个文件）
-
-- [`clearRequires/TaskEditor.js`](by_method/clearRequires/TaskEditor.js) — `TaskEditor.clearRequires` — `TaskEditor clearRequires()`
-
-## clearSubmit（1 个文件）
-
-- [`clearSubmit/TaskEditor.js`](by_method/clearSubmit/TaskEditor.js) — `TaskEditor.clearSubmit` — `TaskEditor clearSubmit()`
-
-## clearTasks（1 个文件）
-
-- [`clearTasks/PageEditor.js`](by_method/clearTasks/PageEditor.js) — `PageEditor.clearTasks` — `PageEditor clearTasks()`
-
-## clearUnlockConditions（1 个文件）
-
-- [`clearUnlockConditions/TaskEditor.js`](by_method/clearUnlockConditions/TaskEditor.js) — `TaskEditor.clearUnlockConditions` — `TaskEditor clearUnlockConditions()`
-
-## complete（1 个文件）
-
-- [`complete/ModonomiconTasks.js`](by_method/complete/ModonomiconTasks.js) — `ModonomiconTasks.complete` — `boolean complete(ServerPlayer player, String taskId)` / `boolean complete(ServerPlayer player, String taskId, boolean grantRewards)`
-
-## defineBook（1 个文件）
-
-- [`defineBook/ModonomiconBooks.js`](by_method/defineBook/ModonomiconBooks.js) — `ModonomiconBooks.defineBook` — `void defineBook(String bookIdRaw, Consumer<BookEditor> editor)`
-
-## editPage（1 个文件）
-
-- [`editPage/EntryEditor.js`](by_method/editPage/EntryEditor.js) — `EntryEditor.editPage` — `EntryEditor editPage(int index, Consumer<PageEditor> config)`
-
-## editTask（1 个文件）
-
-- [`editTask/PageEditor.js`](by_method/editTask/PageEditor.js) — `PageEditor.editTask` — `PageEditor editTask(int index, Consumer<TaskEditor> config)`
-
-## evaluate（1 个文件）
-
-- [`evaluate/ModonomiconTasks.js`](by_method/evaluate/ModonomiconTasks.js) — `ModonomiconTasks.evaluate` — `void evaluate(ServerPlayer player)`
-
-## getAnchor（1 个文件）
-
-- [`getAnchor/PageEditor.js`](by_method/getAnchor/PageEditor.js) — `PageEditor.getAnchor` — `String getAnchor()`
-
-## getBook（1 个文件）
-
-- [`getBook/ModonomiconBooks.js`](by_method/getBook/ModonomiconBooks.js) — `ModonomiconBooks.getBook` — `BookView getBook(String bookId)`
-
-## getBookId（1 个文件）
-
-- [`getBookId/ConditionContext.js`](by_method/getBookId/ConditionContext.js) — `ConditionContext.getBookId` — `String getBookId()`
-
-## getBooks（1 个文件）
-
-- [`getBooks/ModonomiconBooks.js`](by_method/getBooks/ModonomiconBooks.js) — `ModonomiconBooks.getBooks` — `List<BookView> getBooks()`
-
-## getCategories（1 个文件）
-
-- [`getCategories/ModonomiconBooks.js`](by_method/getCategories/ModonomiconBooks.js) — `ModonomiconBooks.getCategories` — `List<CategoryView> getCategories(String bookId)`
-
-## getCategory（1 个文件）
-
-- [`getCategory/ModonomiconBooks.js`](by_method/getCategory/ModonomiconBooks.js) — `ModonomiconBooks.getCategory` — `CategoryView getCategory(String bookId, String categoryId)`
-
-## getCategoryId（2 个文件）
-
-- [`getCategoryId/ConditionContext.js`](by_method/getCategoryId/ConditionContext.js) — `ConditionContext.getCategoryId` — `String getCategoryId()`
-- [`getCategoryId/EntryView.js`](by_method/getCategoryId/EntryView.js) — `EntryView.getCategoryId` — `String getCategoryId()`
-
-## getCategoryIds（1 个文件）
-
-- [`getCategoryIds/BookView.js`](by_method/getCategoryIds/BookView.js) — `BookView.getCategoryIds` — `List<String> getCategoryIds()`
-
-## getCompletionType（1 个文件）
-
-- [`getCompletionType/TaskView.js`](by_method/getCompletionType/TaskView.js) — `TaskView.getCompletionType` — `String getCompletionType()`
-
-## getCompletionValue（1 个文件）
-
-- [`getCompletionValue/TaskView.js`](by_method/getCompletionValue/TaskView.js) — `TaskView.getCompletionValue` — `String getCompletionValue()`
-
-## getCondition（4 个文件）
-
-- [`getCondition/CategoryEditor.js`](by_method/getCondition/CategoryEditor.js) — `CategoryEditor.getCondition` — `BookCondition getCondition()`
-- [`getCondition/EntryEditor.js`](by_method/getCondition/EntryEditor.js) — `EntryEditor.getCondition` — `BookCondition getCondition()`
-- [`getCondition/PageEditor.js`](by_method/getCondition/PageEditor.js) — `PageEditor.getCondition` — `BookCondition getCondition()`
-- [`getCondition/BaseEditor.js`](by_method/getCondition/BaseEditor.js) — `BaseEditor.getCondition` — `abstract BookCondition getCondition()`
-
-## getConditions（1 个文件）
-
-- [`getConditions/ModonomiconTasks.js`](by_method/getConditions/ModonomiconTasks.js) — `ModonomiconTasks.getConditions` — `List<String> getConditions()`
-
-## getContextId（1 个文件）
-
-- [`getContextId/BaseEditor.js`](by_method/getContextId/BaseEditor.js) — `BaseEditor.getContextId` — `String getContextId()`
-
-## getDescription（3 个文件）
-
-- [`getDescription/TaskEditor.js`](by_method/getDescription/TaskEditor.js) — `TaskEditor.getDescription` — `String getDescription()`
-- [`getDescription/TaskView.js`](by_method/getDescription/TaskView.js) — `TaskView.getDescription` — `String getDescription()`
-- [`getDescription/EntryView.js`](by_method/getDescription/EntryView.js) — `EntryView.getDescription` — `String getDescription()`
-
-## getEntries（1 个文件）
-
-- [`getEntries/ModonomiconBooks.js`](by_method/getEntries/ModonomiconBooks.js) — `ModonomiconBooks.getEntries` — `List<EntryView> getEntries(String bookId, @Nullable String categoryId)`
-
-## getEntry（1 个文件）
-
-- [`getEntry/ModonomiconBooks.js`](by_method/getEntry/ModonomiconBooks.js) — `ModonomiconBooks.getEntry` — `EntryView getEntry(String bookId, String entryId)`
-
-## getEntryId（1 个文件）
-
-- [`getEntryId/ConditionContext.js`](by_method/getEntryId/ConditionContext.js) — `ConditionContext.getEntryId` — `String getEntryId()`
-
-## getEntryIds（1 个文件）
-
-- [`getEntryIds/CategoryView.js`](by_method/getEntryIds/CategoryView.js) — `CategoryView.getEntryIds` — `List<String> getEntryIds()`
-
-## getIconItem（1 个文件）
-
-- [`getIconItem/TaskView.js`](by_method/getIconItem/TaskView.js) — `TaskView.getIconItem` — `String getIconItem()`
-
-## getId（8 个文件）
-
-- [`getId/TaskEditor.js`](by_method/getId/TaskEditor.js) — `TaskEditor.getId` — `String getId()`
-- [`getId/TaskView.js`](by_method/getId/TaskView.js) — `TaskView.getId` — `String getId()`
-- [`getId/BookEditor.js`](by_method/getId/BookEditor.js) — `BookEditor.getId` — `String getId()`
-- [`getId/CategoryEditor.js`](by_method/getId/CategoryEditor.js) — `CategoryEditor.getId` — `String getId()`
-- [`getId/EntryEditor.js`](by_method/getId/EntryEditor.js) — `EntryEditor.getId` — `String getId()`
-- [`getId/BookView.js`](by_method/getId/BookView.js) — `BookView.getId` — `String getId()`
-- [`getId/CategoryView.js`](by_method/getId/CategoryView.js) — `CategoryView.getId` — `String getId()`
-- [`getId/EntryView.js`](by_method/getId/EntryView.js) — `EntryView.getId` — `String getId()`
-
-## getName（5 个文件）
-
-- [`getName/CategoryEditor.js`](by_method/getName/CategoryEditor.js) — `CategoryEditor.getName` — `String getName()`
-- [`getName/EntryEditor.js`](by_method/getName/EntryEditor.js) — `EntryEditor.getName` — `String getName()`
-- [`getName/BookView.js`](by_method/getName/BookView.js) — `BookView.getName` — `String getName()`
-- [`getName/CategoryView.js`](by_method/getName/CategoryView.js) — `CategoryView.getName` — `String getName()`
-- [`getName/EntryView.js`](by_method/getName/EntryView.js) — `EntryView.getName` — `String getName()`
-
-## getPageCount（1 个文件）
-
-- [`getPageCount/EntryEditor.js`](by_method/getPageCount/EntryEditor.js) — `EntryEditor.getPageCount` — `int getPageCount()`
-
-## getPageNumber（1 个文件）
-
-- [`getPageNumber/ConditionContext.js`](by_method/getPageNumber/ConditionContext.js) — `ConditionContext.getPageNumber` — `int getPageNumber()`
-
-## getPageTypes（2 个文件）
-
-- [`getPageTypes/EntryEditor.js`](by_method/getPageTypes/EntryEditor.js) — `EntryEditor.getPageTypes` — `List<String> getPageTypes()`
-- [`getPageTypes/EntryView.js`](by_method/getPageTypes/EntryView.js) — `EntryView.getPageTypes` — `List<String> getPageTypes()`
-
-## getProgress（1 个文件）
-
-- [`getProgress/ModonomiconTasks.js`](by_method/getProgress/ModonomiconTasks.js) — `ModonomiconTasks.getProgress` — `int getProgress(ServerPlayer player, String taskId)`
-
-## getRequires（2 个文件）
-
-- [`getRequires/TaskEditor.js`](by_method/getRequires/TaskEditor.js) — `TaskEditor.getRequires` — `List<String> getRequires()`
-- [`getRequires/TaskView.js`](by_method/getRequires/TaskView.js) — `TaskView.getRequires` — `List<String> getRequires()`
-
-## getRewardCommand（2 个文件）
-
-- [`getRewardCommand/TaskEditor.js`](by_method/getRewardCommand/TaskEditor.js) — `TaskEditor.getRewardCommand` — `String getRewardCommand()`
-- [`getRewardCommand/TaskView.js`](by_method/getRewardCommand/TaskView.js) — `TaskView.getRewardCommand` — `String getRewardCommand()`
-
-## getRewardItems（1 个文件）
-
-- [`getRewardItems/TaskView.js`](by_method/getRewardItems/TaskView.js) — `TaskView.getRewardItems` — `List<String> getRewardItems()`
-
-## getRewardXp（2 个文件）
-
-- [`getRewardXp/TaskEditor.js`](by_method/getRewardXp/TaskEditor.js) — `TaskEditor.getRewardXp` — `int getRewardXp()`
-- [`getRewardXp/TaskView.js`](by_method/getRewardXp/TaskView.js) — `TaskView.getRewardXp` — `int getRewardXp()`
-
-## getSortNumber（2 个文件）
-
-- [`getSortNumber/CategoryView.js`](by_method/getSortNumber/CategoryView.js) — `CategoryView.getSortNumber` — `int getSortNumber()`
-- [`getSortNumber/EntryView.js`](by_method/getSortNumber/EntryView.js) — `EntryView.getSortNumber` — `int getSortNumber()`
-
-## getSubmitCount（2 个文件）
-
-- [`getSubmitCount/TaskEditor.js`](by_method/getSubmitCount/TaskEditor.js) — `TaskEditor.getSubmitCount` — `int getSubmitCount()`
-- [`getSubmitCount/TaskView.js`](by_method/getSubmitCount/TaskView.js) — `TaskView.getSubmitCount` — `int getSubmitCount()`
-
-## getSubmitMode（1 个文件）
-
-- [`getSubmitMode/TaskView.js`](by_method/getSubmitMode/TaskView.js) — `TaskView.getSubmitMode` — `String getSubmitMode()`
-
-## getSubmitValue（1 个文件）
-
-- [`getSubmitValue/TaskView.js`](by_method/getSubmitValue/TaskView.js) — `TaskView.getSubmitValue` — `String getSubmitValue()`
-
-## getTask（1 个文件）
-
-- [`getTask/ModonomiconTasks.js`](by_method/getTask/ModonomiconTasks.js) — `ModonomiconTasks.getTask` — `TaskView getTask(String taskId)`
-
-## getTaskCount（2 个文件）
-
-- [`getTaskCount/ModonomiconTasks.js`](by_method/getTaskCount/ModonomiconTasks.js) — `ModonomiconTasks.getTaskCount` — `int getTaskCount()`
-- [`getTaskCount/PageEditor.js`](by_method/getTaskCount/PageEditor.js) — `PageEditor.getTaskCount` — `int getTaskCount()`
-
-## getTasks（1 个文件）
-
-- [`getTasks/ModonomiconTasks.js`](by_method/getTasks/ModonomiconTasks.js) — `ModonomiconTasks.getTasks` — `List<TaskView> getTasks()`
-
-## getTitle（2 个文件）
-
-- [`getTitle/TaskEditor.js`](by_method/getTitle/TaskEditor.js) — `TaskEditor.getTitle` — `String getTitle()`
-- [`getTitle/TaskView.js`](by_method/getTitle/TaskView.js) — `TaskView.getTitle` — `String getTitle()`
-
-## getTooltip（1 个文件）
-
-- [`getTooltip/BookView.js`](by_method/getTooltip/BookView.js) — `BookView.getTooltip` — `String getTooltip()`
-
-## getType（2 个文件）
-
-- [`getType/ConditionContext.js`](by_method/getType/ConditionContext.js) — `ConditionContext.getType` — `String getType()`
-- [`getType/PageEditor.js`](by_method/getType/PageEditor.js) — `PageEditor.getType` — `String getType()`
-
-## getUnlockConditions（2 个文件）
-
-- [`getUnlockConditions/TaskEditor.js`](by_method/getUnlockConditions/TaskEditor.js) — `TaskEditor.getUnlockConditions` — `List<String> getUnlockConditions()`
-- [`getUnlockConditions/TaskView.js`](by_method/getUnlockConditions/TaskView.js) — `TaskView.getUnlockConditions` — `List<String> getUnlockConditions()`
-
-## getX（1 个文件）
-
-- [`getX/EntryView.js`](by_method/getX/EntryView.js) — `EntryView.getX` — `int getX()`
-
-## getY（1 个文件）
-
-- [`getY/EntryView.js`](by_method/getY/EntryView.js) — `EntryView.getY` — `int getY()`
-
-## hasCondition（1 个文件）
-
-- [`hasCondition/ModonomiconTasks.js`](by_method/hasCondition/ModonomiconTasks.js) — `ModonomiconTasks.hasCondition` — `boolean hasCondition(String conditionId)`
-
-## hasPage（1 个文件）
-
-- [`hasPage/ConditionContext.js`](by_method/hasPage/ConditionContext.js) — `ConditionContext.hasPage` — `boolean hasPage()`
-
-## hasSubmit（2 个文件）
-
-- [`hasSubmit/TaskEditor.js`](by_method/hasSubmit/TaskEditor.js) — `TaskEditor.hasSubmit` — `boolean hasSubmit()`
-- [`hasSubmit/TaskView.js`](by_method/hasSubmit/TaskView.js) — `TaskView.hasSubmit` — `boolean hasSubmit()`
-
-## hasTask（1 个文件）
-
-- [`hasTask/ModonomiconTasks.js`](by_method/hasTask/ModonomiconTasks.js) — `ModonomiconTasks.hasTask` — `boolean hasTask(String taskId)`
-
-## insertPage（1 个文件）
-
-- [`insertPage/EntryEditor.js`](by_method/insertPage/EntryEditor.js) — `EntryEditor.insertPage` — `EntryEditor insertPage(int index, String pageJson)`
-
-## isAvailable（1 个文件）
-
-- [`isAvailable/ModonomiconTasks.js`](by_method/isAvailable/ModonomiconTasks.js) — `ModonomiconTasks.isAvailable` — `boolean isAvailable(ServerPlayer player, String taskId)`
-
-## isCompleted（1 个文件）
-
-- [`isCompleted/ModonomiconTasks.js`](by_method/isCompleted/ModonomiconTasks.js) — `ModonomiconTasks.isCompleted` — `boolean isCompleted(ServerPlayer player, String taskId)`
-
-## isDirty（1 个文件）
-
-- [`isDirty/TaskEditor.js`](by_method/isDirty/TaskEditor.js) — `TaskEditor.isDirty` — `boolean isDirty()`
-
-## isHideWhenLocked（2 个文件）
-
-- [`isHideWhenLocked/TaskEditor.js`](by_method/isHideWhenLocked/TaskEditor.js) — `TaskEditor.isHideWhenLocked` — `boolean isHideWhenLocked()`
-- [`isHideWhenLocked/TaskView.js`](by_method/isHideWhenLocked/TaskView.js) — `TaskView.isHideWhenLocked` — `boolean isHideWhenLocked()`
-
-## isManualCompletion（1 个文件）
-
-- [`isManualCompletion/TaskView.js`](by_method/isManualCompletion/TaskView.js) — `TaskView.isManualCompletion` — `boolean isManualCompletion()`
-
-## isSubmitConsume（2 个文件）
-
-- [`isSubmitConsume/TaskEditor.js`](by_method/isSubmitConsume/TaskEditor.js) — `TaskEditor.isSubmitConsume` — `boolean isSubmitConsume()`
-- [`isSubmitConsume/TaskView.js`](by_method/isSubmitConsume/TaskView.js) — `TaskView.isSubmitConsume` — `boolean isSubmitConsume()`
-
-## modifyBook（1 个文件）
-
-- [`modifyBook/ModonomiconBooks.js`](by_method/modifyBook/ModonomiconBooks.js) — `ModonomiconBooks.modifyBook` — `void modifyBook(String bookIdRaw, Consumer<BookEditor> editor)`
-
-## modifyCategory（1 个文件）
-
-- [`modifyCategory/ModonomiconBooks.js`](by_method/modifyCategory/ModonomiconBooks.js) — `ModonomiconBooks.modifyCategory` — `void modifyCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
-
-## modifyEntry（1 个文件）
-
-- [`modifyEntry/ModonomiconBooks.js`](by_method/modifyEntry/ModonomiconBooks.js) — `ModonomiconBooks.modifyEntry` — `void modifyEntry(String bookIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
-
-## modifyTask（1 个文件）
-
-- [`modifyTask/ModonomiconTasks.js`](by_method/modifyTask/ModonomiconTasks.js) — `ModonomiconTasks.modifyTask` — `boolean modifyTask(String taskId, Consumer<TaskEditor> modifier)`
-
-## refresh（1 个文件）
-
-- [`refresh/ModonomiconTasks.js`](by_method/refresh/ModonomiconTasks.js) — `ModonomiconTasks.refresh` — `void refresh(ServerPlayer player)`
-
-## refreshAll（1 个文件）
-
-- [`refreshAll/ModonomiconTasks.js`](by_method/refreshAll/ModonomiconTasks.js) — `ModonomiconTasks.refreshAll` — `void refreshAll()`
-
-## registerCondition（1 个文件）
-
-- [`registerCondition/ModonomiconTasks.js`](by_method/registerCondition/ModonomiconTasks.js) — `ModonomiconTasks.registerCondition` — `boolean registerCondition(String conditionId, Predicate<ServerPlayer> predicate)` / `boolean registerCondition(String conditionId, String tooltip, BiPredicate<ServerPlayer, ConditionContext> predicate)`
-
-## removeBook（1 个文件）
-
-- [`removeBook/ModonomiconBooks.js`](by_method/removeBook/ModonomiconBooks.js) — `ModonomiconBooks.removeBook` — `void removeBook(String bookIdRaw)`
-
-## removeCategory（1 个文件）
-
-- [`removeCategory/ModonomiconBooks.js`](by_method/removeCategory/ModonomiconBooks.js) — `ModonomiconBooks.removeCategory` — `void removeCategory(String bookIdRaw, String categoryIdRaw)`
-
-## removeEntry（1 个文件）
-
-- [`removeEntry/ModonomiconBooks.js`](by_method/removeEntry/ModonomiconBooks.js) — `ModonomiconBooks.removeEntry` — `void removeEntry(String bookIdRaw, String entryIdRaw)`
-
-## removePage（1 个文件）
-
-- [`removePage/EntryEditor.js`](by_method/removePage/EntryEditor.js) — `EntryEditor.removePage` — `EntryEditor removePage(int index)`
-
-## removeProgress（1 个文件）
-
-- [`removeProgress/ModonomiconTasks.js`](by_method/removeProgress/ModonomiconTasks.js) — `ModonomiconTasks.removeProgress` — `boolean removeProgress(ServerPlayer player, String taskId, int delta)` / `boolean removeProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
-
-## removeTask（1 个文件）
-
-- [`removeTask/PageEditor.js`](by_method/removeTask/PageEditor.js) — `PageEditor.removeTask` — `PageEditor removeTask(int index)`
-
-## reset（1 个文件）
-
-- [`reset/ModonomiconTasks.js`](by_method/reset/ModonomiconTasks.js) — `ModonomiconTasks.reset` — `boolean reset(ServerPlayer player, String taskId)`
-
-## setAllowOpenBooksWithInvalidLinks（1 个文件）
-
-- [`setAllowOpenBooksWithInvalidLinks/BookEditor.js`](by_method/setAllowOpenBooksWithInvalidLinks/BookEditor.js) — `BookEditor.setAllowOpenBooksWithInvalidLinks` — `BookEditor setAllowOpenBooksWithInvalidLinks(boolean value)`
-
-## setAnchor（1 个文件）
-
-- [`setAnchor/PageEditor.js`](by_method/setAnchor/PageEditor.js) — `PageEditor.setAnchor` — `PageEditor setAnchor(String anchor)`
-
-## setAutoAddReadConditions（1 个文件）
-
-- [`setAutoAddReadConditions/BookEditor.js`](by_method/setAutoAddReadConditions/BookEditor.js) — `BookEditor.setAutoAddReadConditions` — `BookEditor setAutoAddReadConditions(boolean value)`
-
-## setBackground（1 个文件）
-
-- [`setBackground/CategoryEditor.js`](by_method/setBackground/CategoryEditor.js) — `CategoryEditor.setBackground` — `CategoryEditor setBackground(String texture)`
-
-## setBackgroundIndices（1 个文件）
-
-- [`setBackgroundIndices/EntryEditor.js`](by_method/setBackgroundIndices/EntryEditor.js) — `EntryEditor.setBackgroundIndices` — `EntryEditor setBackgroundIndices(int u, int v)`
-
-## setBackgroundSize（1 个文件）
-
-- [`setBackgroundSize/CategoryEditor.js`](by_method/setBackgroundSize/CategoryEditor.js) — `CategoryEditor.setBackgroundSize` — `CategoryEditor setBackgroundSize(int width, int height)`
-
-## setBackgroundTextureZoomMultiplier（1 个文件）
-
-- [`setBackgroundTextureZoomMultiplier/CategoryEditor.js`](by_method/setBackgroundTextureZoomMultiplier/CategoryEditor.js) — `CategoryEditor.setBackgroundTextureZoomMultiplier` — `CategoryEditor setBackgroundTextureZoomMultiplier(float multiplier)`
-
-## setBookContentTexture（1 个文件）
-
-- [`setBookContentTexture/BookEditor.js`](by_method/setBookContentTexture/BookEditor.js) — `BookEditor.setBookContentTexture` — `BookEditor setBookContentTexture(String texture)`
-
-## setBookOverviewTexture（1 个文件）
-
-- [`setBookOverviewTexture/BookEditor.js`](by_method/setBookOverviewTexture/BookEditor.js) — `BookEditor.setBookOverviewTexture` — `BookEditor setBookOverviewTexture(String texture)`
-
-## setBorder（1 个文件）
-
-- [`setBorder/PageEditor.js`](by_method/setBorder/PageEditor.js) — `PageEditor.setBorder` — `PageEditor setBorder(boolean border)`
-
-## setCategoryButtonIconScale（1 个文件）
-
-- [`setCategoryButtonIconScale/BookEditor.js`](by_method/setCategoryButtonIconScale/BookEditor.js) — `BookEditor.setCategoryButtonIconScale` — `BookEditor setCategoryButtonIconScale(float scale)`
-
-## setCompleteWhenAdvancement（1 个文件）
-
-- [`setCompleteWhenAdvancement/TaskEditor.js`](by_method/setCompleteWhenAdvancement/TaskEditor.js) — `TaskEditor.setCompleteWhenAdvancement` — `TaskEditor setCompleteWhenAdvancement(String advancementId)`
-
-## setCompleteWhenClick（1 个文件）
-
-- [`setCompleteWhenClick/TaskEditor.js`](by_method/setCompleteWhenClick/TaskEditor.js) — `TaskEditor.setCompleteWhenClick` — `TaskEditor setCompleteWhenClick()`
-
-## setCompleteWhenCondition（1 个文件）
-
-- [`setCompleteWhenCondition/TaskEditor.js`](by_method/setCompleteWhenCondition/TaskEditor.js) — `TaskEditor.setCompleteWhenCondition` — `TaskEditor setCompleteWhenCondition(String conditionId)`
-
-## setCompleteWhenTask（1 个文件）
-
-- [`setCompleteWhenTask/TaskEditor.js`](by_method/setCompleteWhenTask/TaskEditor.js) — `TaskEditor.setCompleteWhenTask` — `TaskEditor setCompleteWhenTask(String taskId)`
-
-## setCompleteWhenTasks（1 个文件）
-
-- [`setCompleteWhenTasks/TaskEditor.js`](by_method/setCompleteWhenTasks/TaskEditor.js) — `TaskEditor.setCompleteWhenTasks` — `TaskEditor setCompleteWhenTasks(List<String> taskIds, boolean requireAll)`
-
-## setConditionAdvancement（1 个文件）
-
-- [`setConditionAdvancement/BaseEditor.js`](by_method/setConditionAdvancement/BaseEditor.js) — `BaseEditor.setConditionAdvancement` — `BaseEditor setConditionAdvancement(String advancementId)`
-
-## setConditionAllTasksCompleted（1 个文件）
-
-- [`setConditionAllTasksCompleted/BaseEditor.js`](by_method/setConditionAllTasksCompleted/BaseEditor.js) — `BaseEditor.setConditionAllTasksCompleted` — `BaseEditor setConditionAllTasksCompleted(List<String> taskIds)`
-
-## setConditionAnyTasksCompleted（1 个文件）
-
-- [`setConditionAnyTasksCompleted/BaseEditor.js`](by_method/setConditionAnyTasksCompleted/BaseEditor.js) — `BaseEditor.setConditionAnyTasksCompleted` — `BaseEditor setConditionAnyTasksCompleted(List<String> taskIds)`
-
-## setConditionEntryRead（1 个文件）
-
-- [`setConditionEntryRead/BaseEditor.js`](by_method/setConditionEntryRead/BaseEditor.js) — `BaseEditor.setConditionEntryRead` — `BaseEditor setConditionEntryRead(String entryId)`
-
-## setConditionEntryUnlocked（1 个文件）
-
-- [`setConditionEntryUnlocked/BaseEditor.js`](by_method/setConditionEntryUnlocked/BaseEditor.js) — `BaseEditor.setConditionEntryUnlocked` — `BaseEditor setConditionEntryUnlocked(String entryId)`
-
-## setConditionJson（1 个文件）
-
-- [`setConditionJson/BaseEditor.js`](by_method/setConditionJson/BaseEditor.js) — `BaseEditor.setConditionJson` — `BaseEditor setConditionJson(String conditionJson)`
-
-## setConditionKjs（1 个文件）
-
-- [`setConditionKjs/BaseEditor.js`](by_method/setConditionKjs/BaseEditor.js) — `BaseEditor.setConditionKjs` — `BaseEditor setConditionKjs(String conditionId)`
-
-## setConditionModLoaded（1 个文件）
-
-- [`setConditionModLoaded/BaseEditor.js`](by_method/setConditionModLoaded/BaseEditor.js) — `BaseEditor.setConditionModLoaded` — `BaseEditor setConditionModLoaded(String modId)`
-
-## setConditionTaskCompleted（1 个文件）
-
-- [`setConditionTaskCompleted/BaseEditor.js`](by_method/setConditionTaskCompleted/BaseEditor.js) — `BaseEditor.setConditionTaskCompleted` — `BaseEditor setConditionTaskCompleted(String taskId)`
-
-## setConditionTrue（1 个文件）
-
-- [`setConditionTrue/BaseEditor.js`](by_method/setConditionTrue/BaseEditor.js) — `BaseEditor.setConditionTrue` — `BaseEditor setConditionTrue()`
-
-## setCraftingTexture（1 个文件）
-
-- [`setCraftingTexture/BookEditor.js`](by_method/setCraftingTexture/BookEditor.js) — `BookEditor.setCraftingTexture` — `BookEditor setCraftingTexture(String texture)`
-
-## setCreativeTab（1 个文件）
-
-- [`setCreativeTab/BookEditor.js`](by_method/setCreativeTab/BookEditor.js) — `BookEditor.setCreativeTab` — `BookEditor setCreativeTab(String creativeTab)`
-
-## setCustomBookItem（1 个文件）
-
-- [`setCustomBookItem/BookEditor.js`](by_method/setCustomBookItem/BookEditor.js) — `BookEditor.setCustomBookItem` — `BookEditor setCustomBookItem(String itemId)`
-
-## setDefaultTextColor（1 个文件）
-
-- [`setDefaultTextColor/BookEditor.js`](by_method/setDefaultTextColor/BookEditor.js) — `BookEditor.setDefaultTextColor` — `BookEditor setDefaultTextColor(int argb)`
-
-## setDefaultTitleColor（1 个文件）
-
-- [`setDefaultTitleColor/BookEditor.js`](by_method/setDefaultTitleColor/BookEditor.js) — `BookEditor.setDefaultTitleColor` — `BookEditor setDefaultTitleColor(int argb)`
-
-## setDescription（4 个文件）
-
-- [`setDescription/TaskEditor.js`](by_method/setDescription/TaskEditor.js) — `TaskEditor.setDescription` — `TaskEditor setDescription(String text)`
-- [`setDescription/BookEditor.js`](by_method/setDescription/BookEditor.js) — `BookEditor.setDescription` — `BookEditor setDescription(String description)`
-- [`setDescription/CategoryEditor.js`](by_method/setDescription/CategoryEditor.js) — `CategoryEditor.setDescription` — `CategoryEditor setDescription(String description)`
-- [`setDescription/EntryEditor.js`](by_method/setDescription/EntryEditor.js) — `EntryEditor.setDescription` — `EntryEditor setDescription(String description)`
-
-## setDescriptionComponent（1 个文件）
-
-- [`setDescriptionComponent/TaskEditor.js`](by_method/setDescriptionComponent/TaskEditor.js) — `TaskEditor.setDescriptionComponent` — `TaskEditor setDescriptionComponent(Component text)`
-
-## setDisplayMode（2 个文件）
-
-- [`setDisplayMode/BookEditor.js`](by_method/setDisplayMode/BookEditor.js) — `BookEditor.setDisplayMode` — `BookEditor setDisplayMode(String mode)`
-- [`setDisplayMode/CategoryEditor.js`](by_method/setDisplayMode/CategoryEditor.js) — `CategoryEditor.setDisplayMode` — `CategoryEditor setDisplayMode(String mode)`
-
-## setEditorId（1 个文件）
-
-- [`setEditorId/PageEditor.js`](by_method/setEditorId/PageEditor.js) — `PageEditor.setEditorId` — `PageEditor setEditorId(String editorId)`
-
-## setEntryTextures（1 个文件）
-
-- [`setEntryTextures/CategoryEditor.js`](by_method/setEntryTextures/CategoryEditor.js) — `CategoryEditor.setEntryTextures` — `CategoryEditor setEntryTextures(String texture)`
-
-## setEntryToOpen（1 个文件）
-
-- [`setEntryToOpen/CategoryEditor.js`](by_method/setEntryToOpen/CategoryEditor.js) — `CategoryEditor.setEntryToOpen` — `CategoryEditor setEntryToOpen(String entryId)`
-
-## setFont（1 个文件）
-
-- [`setFont/BookEditor.js`](by_method/setFont/BookEditor.js) — `BookEditor.setFont` — `BookEditor setFont(String fontId)`
-
-## setFrameTexture（1 个文件）
-
-- [`setFrameTexture/BookEditor.js`](by_method/setFrameTexture/BookEditor.js) — `BookEditor.setFrameTexture` — `BookEditor setFrameTexture(String texture)`
-
-## setGenerateBookItem（1 个文件）
-
-- [`setGenerateBookItem/BookEditor.js`](by_method/setGenerateBookItem/BookEditor.js) — `BookEditor.setGenerateBookItem` — `BookEditor setGenerateBookItem(boolean generate)`
-
-## setHideWhenLocked（1 个文件）
-
-- [`setHideWhenLocked/TaskEditor.js`](by_method/setHideWhenLocked/TaskEditor.js) — `TaskEditor.setHideWhenLocked` — `TaskEditor setHideWhenLocked(boolean hideWhenLocked)`
-
-## setHideWhileLocked（1 个文件）
-
-- [`setHideWhileLocked/EntryEditor.js`](by_method/setHideWhileLocked/EntryEditor.js) — `EntryEditor.setHideWhileLocked` — `EntryEditor setHideWhileLocked(boolean value)`
-
-## setIcon（1 个文件）
-
-- [`setIcon/TaskEditor.js`](by_method/setIcon/TaskEditor.js) — `TaskEditor.setIcon` — `TaskEditor setIcon(String itemId)`
-
-## setIconItem（2 个文件）
-
-- [`setIconItem/CategoryEditor.js`](by_method/setIconItem/CategoryEditor.js) — `CategoryEditor.setIconItem` — `CategoryEditor setIconItem(String itemId)`
-- [`setIconItem/EntryEditor.js`](by_method/setIconItem/EntryEditor.js) — `EntryEditor.setIconItem` — `EntryEditor setIconItem(String itemId)`
-
-## setIconStack（1 个文件）
-
-- [`setIconStack/TaskEditor.js`](by_method/setIconStack/TaskEditor.js) — `TaskEditor.setIconStack` — `TaskEditor setIconStack(ItemStack stack)`
-
-## setIconTexture（2 个文件）
-
-- [`setIconTexture/CategoryEditor.js`](by_method/setIconTexture/CategoryEditor.js) — `CategoryEditor.setIconTexture` — `CategoryEditor setIconTexture(String texture, int width, int height)`
-- [`setIconTexture/EntryEditor.js`](by_method/setIconTexture/EntryEditor.js) — `EntryEditor.setIconTexture` — `EntryEditor setIconTexture(String texture, int width, int height)`
-
-## setImages（1 个文件）
-
-- [`setImages/PageEditor.js`](by_method/setImages/PageEditor.js) — `PageEditor.setImages` — `PageEditor setImages(List<String> imageIds)`
-
-## setMaxScroll（1 个文件）
-
-- [`setMaxScroll/CategoryEditor.js`](by_method/setMaxScroll/CategoryEditor.js) — `CategoryEditor.setMaxScroll` — `CategoryEditor setMaxScroll(int x, int y)`
-
-## setModel（1 个文件）
-
-- [`setModel/BookEditor.js`](by_method/setModel/BookEditor.js) — `BookEditor.setModel` — `BookEditor setModel(String model)`
-
-## setName（3 个文件）
-
-- [`setName/BookEditor.js`](by_method/setName/BookEditor.js) — `BookEditor.setName` — `BookEditor setName(String name)`
-- [`setName/CategoryEditor.js`](by_method/setName/CategoryEditor.js) — `CategoryEditor.setName` — `CategoryEditor setName(String name)`
-- [`setName/EntryEditor.js`](by_method/setName/EntryEditor.js) — `EntryEditor.setName` — `EntryEditor setName(String name)`
-
-## setOpenEntryToOpenOnlyOnce（1 个文件）
-
-- [`setOpenEntryToOpenOnlyOnce/CategoryEditor.js`](by_method/setOpenEntryToOpenOnlyOnce/CategoryEditor.js) — `CategoryEditor.setOpenEntryToOpenOnlyOnce` — `CategoryEditor setOpenEntryToOpenOnlyOnce(boolean value)`
-
-## setPageDisplayMode（1 个文件）
-
-- [`setPageDisplayMode/BookEditor.js`](by_method/setPageDisplayMode/BookEditor.js) — `BookEditor.setPageDisplayMode` — `BookEditor setPageDisplayMode(String mode)`
-
-## setParent（1 个文件）
-
-- [`setParent/EntryEditor.js`](by_method/setParent/EntryEditor.js) — `EntryEditor.setParent` — `EntryEditor setParent(String parentEntryId)`
-
-## setParents（1 个文件）
-
-- [`setParents/EntryEditor.js`](by_method/setParents/EntryEditor.js) — `EntryEditor.setParents` — `EntryEditor setParents(List<String> parentEntryIds)`
-
-## setPosition（1 个文件）
-
-- [`setPosition/EntryEditor.js`](by_method/setPosition/EntryEditor.js) — `EntryEditor.setPosition` — `EntryEditor setPosition(int x, int y)`
-
-## setProgress（1 个文件）
-
-- [`setProgress/ModonomiconTasks.js`](by_method/setProgress/ModonomiconTasks.js) — `ModonomiconTasks.setProgress` — `boolean setProgress(ServerPlayer player, String taskId, int value)` / `boolean setProgress(ServerPlayer player, String taskId, int value, boolean grantRewards)`
-
-## setRequires（1 个文件）
-
-- [`setRequires/TaskEditor.js`](by_method/setRequires/TaskEditor.js) — `TaskEditor.setRequires` — `TaskEditor setRequires(List<String> taskIds)`
-
-## setRewardCommand（1 个文件）
-
-- [`setRewardCommand/TaskEditor.js`](by_method/setRewardCommand/TaskEditor.js) — `TaskEditor.setRewardCommand` — `TaskEditor setRewardCommand(String command)`
-
-## setRewardItems（1 个文件）
-
-- [`setRewardItems/TaskEditor.js`](by_method/setRewardItems/TaskEditor.js) — `TaskEditor.setRewardItems` — `TaskEditor setRewardItems(List<String> itemIds)`
-
-## setRewardXp（1 个文件）
-
-- [`setRewardXp/TaskEditor.js`](by_method/setRewardXp/TaskEditor.js) — `TaskEditor.setRewardXp` — `TaskEditor setRewardXp(int xp)`
-
-## setShowCategoryButton（1 个文件）
-
-- [`setShowCategoryButton/CategoryEditor.js`](by_method/setShowCategoryButton/CategoryEditor.js) — `CategoryEditor.setShowCategoryButton` — `CategoryEditor setShowCategoryButton(boolean show)`
-
-## setShowTitleSeparator（1 个文件）
-
-- [`setShowTitleSeparator/PageEditor.js`](by_method/setShowTitleSeparator/PageEditor.js) — `PageEditor.setShowTitleSeparator` — `PageEditor setShowTitleSeparator(boolean value)`
-
-## setShowWhenAnyParentUnlocked（1 个文件）
-
-- [`setShowWhenAnyParentUnlocked/EntryEditor.js`](by_method/setShowWhenAnyParentUnlocked/EntryEditor.js) — `EntryEditor.setShowWhenAnyParentUnlocked` — `EntryEditor setShowWhenAnyParentUnlocked(boolean value)`
-
-## setSinglePageTexture（1 个文件）
-
-- [`setSinglePageTexture/BookEditor.js`](by_method/setSinglePageTexture/BookEditor.js) — `BookEditor.setSinglePageTexture` — `BookEditor setSinglePageTexture(String texture)`
-
-## setSortNumber（2 个文件）
-
-- [`setSortNumber/CategoryEditor.js`](by_method/setSortNumber/CategoryEditor.js) — `CategoryEditor.setSortNumber` — `CategoryEditor setSortNumber(int sortNumber)`
-- [`setSortNumber/EntryEditor.js`](by_method/setSortNumber/EntryEditor.js) — `EntryEditor.setSortNumber` — `EntryEditor setSortNumber(int sortNumber)`
-
-## setSpotlightItem（1 个文件）
-
-- [`setSpotlightItem/PageEditor.js`](by_method/setSpotlightItem/PageEditor.js) — `PageEditor.setSpotlightItem` — `PageEditor setSpotlightItem(String itemId)`
-
-## setSubmitItem（1 个文件）
-
-- [`setSubmitItem/TaskEditor.js`](by_method/setSubmitItem/TaskEditor.js) — `TaskEditor.setSubmitItem` — `TaskEditor setSubmitItem(String itemId, int count)` / `TaskEditor setSubmitItem(String itemId, int count, boolean consume)`
-
-## setSubmitItems（1 个文件）
-
-- [`setSubmitItems/TaskEditor.js`](by_method/setSubmitItems/TaskEditor.js) — `TaskEditor.setSubmitItems` — `TaskEditor setSubmitItems(List<String> itemIds, int count, boolean consume)`
-
-## setSubmitStack（1 个文件）
-
-- [`setSubmitStack/TaskEditor.js`](by_method/setSubmitStack/TaskEditor.js) — `TaskEditor.setSubmitStack` — `TaskEditor setSubmitStack(ItemStack stack, int count)` / `TaskEditor setSubmitStack(ItemStack stack, int count, boolean consume)`
-
-## setSubmitTag（1 个文件）
-
-- [`setSubmitTag/TaskEditor.js`](by_method/setSubmitTag/TaskEditor.js) — `TaskEditor.setSubmitTag` — `TaskEditor setSubmitTag(String tagId, int count)` / `TaskEditor setSubmitTag(String tagId, int count, boolean consume)`
-
-## setText（1 个文件）
-
-- [`setText/PageEditor.js`](by_method/setText/PageEditor.js) — `PageEditor.setText` — `PageEditor setText(String text)`
-
-## setTextOffsetHeight（1 个文件）
-
-- [`setTextOffsetHeight/BookEditor.js`](by_method/setTextOffsetHeight/BookEditor.js) — `BookEditor.setTextOffsetHeight` — `BookEditor setTextOffsetHeight(int height)`
-
-## setTextOffsetWidth（1 个文件）
-
-- [`setTextOffsetWidth/BookEditor.js`](by_method/setTextOffsetWidth/BookEditor.js) — `BookEditor.setTextOffsetWidth` — `BookEditor setTextOffsetWidth(int width)`
-
-## setTextOffsetX（1 个文件）
-
-- [`setTextOffsetX/BookEditor.js`](by_method/setTextOffsetX/BookEditor.js) — `BookEditor.setTextOffsetX` — `BookEditor setTextOffsetX(int x)`
-
-## setTextOffsetY（1 个文件）
-
-- [`setTextOffsetY/BookEditor.js`](by_method/setTextOffsetY/BookEditor.js) — `BookEditor.setTextOffsetY` — `BookEditor setTextOffsetY(int y)`
-
-## setTextOffsets（1 个文件）
-
-- [`setTextOffsets/BookEditor.js`](by_method/setTextOffsets/BookEditor.js) — `BookEditor.setTextOffsets` — `BookEditor setTextOffsets(int x, int y, int width, int height)`
-
-## setTitle（2 个文件）
-
-- [`setTitle/TaskEditor.js`](by_method/setTitle/TaskEditor.js) — `TaskEditor.setTitle` — `TaskEditor setTitle(String text)`
-- [`setTitle/PageEditor.js`](by_method/setTitle/PageEditor.js) — `PageEditor.setTitle` — `PageEditor setTitle(String title)`
-
-## setTitleComponent（1 个文件）
-
-- [`setTitleComponent/TaskEditor.js`](by_method/setTitleComponent/TaskEditor.js) — `TaskEditor.setTitleComponent` — `TaskEditor setTitleComponent(Component text)`
-
-## setTooltip（1 个文件）
-
-- [`setTooltip/BookEditor.js`](by_method/setTooltip/BookEditor.js) — `BookEditor.setTooltip` — `BookEditor setTooltip(String tooltip)`
-
-## setTurnPageSound（1 个文件）
-
-- [`setTurnPageSound/BookEditor.js`](by_method/setTurnPageSound/BookEditor.js) — `BookEditor.setTurnPageSound` — `BookEditor setTurnPageSound(String soundId)`
-
-## setUseLegacyRendering（1 个文件）
-
-- [`setUseLegacyRendering/PageEditor.js`](by_method/setUseLegacyRendering/PageEditor.js) — `PageEditor.setUseLegacyRendering` — `PageEditor setUseLegacyRendering(boolean value)`
-
-## setUseMarkdownTitle（1 个文件）
-
-- [`setUseMarkdownTitle/PageEditor.js`](by_method/setUseMarkdownTitle/PageEditor.js) — `PageEditor.setUseMarkdownTitle` — `PageEditor setUseMarkdownTitle(boolean value)`
-
-## setX（1 个文件）
-
-- [`setX/EntryEditor.js`](by_method/setX/EntryEditor.js) — `EntryEditor.setX` — `EntryEditor setX(int x)`
-
-## setY（1 个文件）
-
-- [`setY/EntryEditor.js`](by_method/setY/EntryEditor.js) — `EntryEditor.setY` — `EntryEditor setY(int y)`
-
-## unregisterCondition（1 个文件）
-
-- [`unregisterCondition/ModonomiconTasks.js`](by_method/unregisterCondition/ModonomiconTasks.js) — `ModonomiconTasks.unregisterCondition` — `boolean unregisterCondition(String conditionId)`
+# Modonomicon Tasks KubeJS 单方法示例索引（按 API 类型分组 / 同类共享示例书）
+
+每个文件只演示一个 API 方法（同名重载集中在同一个文件内全部展示）；同一个 API 类型目录中的示例方法统一指向同一本示例书（或统一查询内置示例书）。
+
+共 13 个 API 类型、221 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
+
+## ModonomiconTasks（20 个方法）
+
+- 共享书籍：统一操作内置示例书 `modonomicon_tasks:guide` 中的任务/条件
+
+- [`ModonomiconTasks/addProgress.js`](by_class/ModonomiconTasks/addProgress.js) — `ModonomiconTasks.addProgress` — `boolean addProgress(ServerPlayer player, String taskId, int delta)` / `boolean addProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
+- [`ModonomiconTasks/complete.js`](by_class/ModonomiconTasks/complete.js) — `ModonomiconTasks.complete` — `boolean complete(ServerPlayer player, String taskId)` / `boolean complete(ServerPlayer player, String taskId, boolean grantRewards)`
+- [`ModonomiconTasks/evaluate.js`](by_class/ModonomiconTasks/evaluate.js) — `ModonomiconTasks.evaluate` — `void evaluate(ServerPlayer player)`
+- [`ModonomiconTasks/getConditions.js`](by_class/ModonomiconTasks/getConditions.js) — `ModonomiconTasks.getConditions` — `List<String> getConditions()`
+- [`ModonomiconTasks/getProgress.js`](by_class/ModonomiconTasks/getProgress.js) — `ModonomiconTasks.getProgress` — `int getProgress(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/getTask.js`](by_class/ModonomiconTasks/getTask.js) — `ModonomiconTasks.getTask` — `TaskView getTask(String taskId)`
+- [`ModonomiconTasks/getTaskCount.js`](by_class/ModonomiconTasks/getTaskCount.js) — `ModonomiconTasks.getTaskCount` — `int getTaskCount()`
+- [`ModonomiconTasks/getTasks.js`](by_class/ModonomiconTasks/getTasks.js) — `ModonomiconTasks.getTasks` — `List<TaskView> getTasks()`
+- [`ModonomiconTasks/hasCondition.js`](by_class/ModonomiconTasks/hasCondition.js) — `ModonomiconTasks.hasCondition` — `boolean hasCondition(String conditionId)`
+- [`ModonomiconTasks/hasTask.js`](by_class/ModonomiconTasks/hasTask.js) — `ModonomiconTasks.hasTask` — `boolean hasTask(String taskId)`
+- [`ModonomiconTasks/isAvailable.js`](by_class/ModonomiconTasks/isAvailable.js) — `ModonomiconTasks.isAvailable` — `boolean isAvailable(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/isCompleted.js`](by_class/ModonomiconTasks/isCompleted.js) — `ModonomiconTasks.isCompleted` — `boolean isCompleted(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/modifyTask.js`](by_class/ModonomiconTasks/modifyTask.js) — `ModonomiconTasks.modifyTask` — `boolean modifyTask(String taskId, Consumer<TaskEditor> modifier)`
+- [`ModonomiconTasks/refresh.js`](by_class/ModonomiconTasks/refresh.js) — `ModonomiconTasks.refresh` — `void refresh(ServerPlayer player)`
+- [`ModonomiconTasks/refreshAll.js`](by_class/ModonomiconTasks/refreshAll.js) — `ModonomiconTasks.refreshAll` — `void refreshAll()`
+- [`ModonomiconTasks/registerCondition.js`](by_class/ModonomiconTasks/registerCondition.js) — `ModonomiconTasks.registerCondition` — `boolean registerCondition(String conditionId, Predicate<ServerPlayer> predicate)` / `boolean registerCondition(String conditionId, String tooltip, BiPredicate<ServerPlayer, ConditionContext> predicate)`
+- [`ModonomiconTasks/removeProgress.js`](by_class/ModonomiconTasks/removeProgress.js) — `ModonomiconTasks.removeProgress` — `boolean removeProgress(ServerPlayer player, String taskId, int delta)` / `boolean removeProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
+- [`ModonomiconTasks/reset.js`](by_class/ModonomiconTasks/reset.js) — `ModonomiconTasks.reset` — `boolean reset(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/setProgress.js`](by_class/ModonomiconTasks/setProgress.js) — `ModonomiconTasks.setProgress` — `boolean setProgress(ServerPlayer player, String taskId, int value)` / `boolean setProgress(ServerPlayer player, String taskId, int value, boolean grantRewards)`
+- [`ModonomiconTasks/unregisterCondition.js`](by_class/ModonomiconTasks/unregisterCondition.js) — `ModonomiconTasks.unregisterCondition` — `boolean unregisterCondition(String conditionId)`
+
+## TaskEditor（40 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:taskeditor_demo`（由 `00_shared_taskeditor.js` 创建）
+- 共享书引导文件：[`TaskEditor/00_shared_taskeditor.js`](by_class/TaskEditor/00_shared_taskeditor.js)
+
+- [`TaskEditor/addRequires.js`](by_class/TaskEditor/addRequires.js) — `TaskEditor.addRequires` — `TaskEditor addRequires(List<String> taskIds)`
+- [`TaskEditor/addUnlockCondition.js`](by_class/TaskEditor/addUnlockCondition.js) — `TaskEditor.addUnlockCondition` — `TaskEditor addUnlockCondition(String conditionId)`
+- [`TaskEditor/build.js`](by_class/TaskEditor/build.js) — `TaskEditor.build` — `TaskDefinition build()`
+- [`TaskEditor/clearAvailability.js`](by_class/TaskEditor/clearAvailability.js) — `TaskEditor.clearAvailability` — `TaskEditor clearAvailability()`
+- [`TaskEditor/clearCompleteWhen.js`](by_class/TaskEditor/clearCompleteWhen.js) — `TaskEditor.clearCompleteWhen` — `TaskEditor clearCompleteWhen()`
+- [`TaskEditor/clearRequires.js`](by_class/TaskEditor/clearRequires.js) — `TaskEditor.clearRequires` — `TaskEditor clearRequires()`
+- [`TaskEditor/clearSubmit.js`](by_class/TaskEditor/clearSubmit.js) — `TaskEditor.clearSubmit` — `TaskEditor clearSubmit()`
+- [`TaskEditor/clearUnlockConditions.js`](by_class/TaskEditor/clearUnlockConditions.js) — `TaskEditor.clearUnlockConditions` — `TaskEditor clearUnlockConditions()`
+- [`TaskEditor/getDescription.js`](by_class/TaskEditor/getDescription.js) — `TaskEditor.getDescription` — `String getDescription()`
+- [`TaskEditor/getId.js`](by_class/TaskEditor/getId.js) — `TaskEditor.getId` — `String getId()`
+- [`TaskEditor/getRequires.js`](by_class/TaskEditor/getRequires.js) — `TaskEditor.getRequires` — `List<String> getRequires()`
+- [`TaskEditor/getRewardCommand.js`](by_class/TaskEditor/getRewardCommand.js) — `TaskEditor.getRewardCommand` — `String getRewardCommand()`
+- [`TaskEditor/getRewardXp.js`](by_class/TaskEditor/getRewardXp.js) — `TaskEditor.getRewardXp` — `int getRewardXp()`
+- [`TaskEditor/getSubmitCount.js`](by_class/TaskEditor/getSubmitCount.js) — `TaskEditor.getSubmitCount` — `int getSubmitCount()`
+- [`TaskEditor/getTitle.js`](by_class/TaskEditor/getTitle.js) — `TaskEditor.getTitle` — `String getTitle()`
+- [`TaskEditor/getUnlockConditions.js`](by_class/TaskEditor/getUnlockConditions.js) — `TaskEditor.getUnlockConditions` — `List<String> getUnlockConditions()`
+- [`TaskEditor/hasSubmit.js`](by_class/TaskEditor/hasSubmit.js) — `TaskEditor.hasSubmit` — `boolean hasSubmit()`
+- [`TaskEditor/isDirty.js`](by_class/TaskEditor/isDirty.js) — `TaskEditor.isDirty` — `boolean isDirty()`
+- [`TaskEditor/isHideWhenLocked.js`](by_class/TaskEditor/isHideWhenLocked.js) — `TaskEditor.isHideWhenLocked` — `boolean isHideWhenLocked()`
+- [`TaskEditor/isSubmitConsume.js`](by_class/TaskEditor/isSubmitConsume.js) — `TaskEditor.isSubmitConsume` — `boolean isSubmitConsume()`
+- [`TaskEditor/setCompleteWhenAdvancement.js`](by_class/TaskEditor/setCompleteWhenAdvancement.js) — `TaskEditor.setCompleteWhenAdvancement` — `TaskEditor setCompleteWhenAdvancement(String advancementId)`
+- [`TaskEditor/setCompleteWhenClick.js`](by_class/TaskEditor/setCompleteWhenClick.js) — `TaskEditor.setCompleteWhenClick` — `TaskEditor setCompleteWhenClick()`
+- [`TaskEditor/setCompleteWhenCondition.js`](by_class/TaskEditor/setCompleteWhenCondition.js) — `TaskEditor.setCompleteWhenCondition` — `TaskEditor setCompleteWhenCondition(String conditionId)`
+- [`TaskEditor/setCompleteWhenTask.js`](by_class/TaskEditor/setCompleteWhenTask.js) — `TaskEditor.setCompleteWhenTask` — `TaskEditor setCompleteWhenTask(String taskId)`
+- [`TaskEditor/setCompleteWhenTasks.js`](by_class/TaskEditor/setCompleteWhenTasks.js) — `TaskEditor.setCompleteWhenTasks` — `TaskEditor setCompleteWhenTasks(List<String> taskIds, boolean requireAll)`
+- [`TaskEditor/setDescription.js`](by_class/TaskEditor/setDescription.js) — `TaskEditor.setDescription` — `TaskEditor setDescription(String text)`
+- [`TaskEditor/setDescriptionComponent.js`](by_class/TaskEditor/setDescriptionComponent.js) — `TaskEditor.setDescriptionComponent` — `TaskEditor setDescriptionComponent(Component text)`
+- [`TaskEditor/setHideWhenLocked.js`](by_class/TaskEditor/setHideWhenLocked.js) — `TaskEditor.setHideWhenLocked` — `TaskEditor setHideWhenLocked(boolean hideWhenLocked)`
+- [`TaskEditor/setIcon.js`](by_class/TaskEditor/setIcon.js) — `TaskEditor.setIcon` — `TaskEditor setIcon(String itemId)`
+- [`TaskEditor/setIconStack.js`](by_class/TaskEditor/setIconStack.js) — `TaskEditor.setIconStack` — `TaskEditor setIconStack(ItemStack stack)`
+- [`TaskEditor/setRequires.js`](by_class/TaskEditor/setRequires.js) — `TaskEditor.setRequires` — `TaskEditor setRequires(List<String> taskIds)`
+- [`TaskEditor/setRewardCommand.js`](by_class/TaskEditor/setRewardCommand.js) — `TaskEditor.setRewardCommand` — `TaskEditor setRewardCommand(String command)`
+- [`TaskEditor/setRewardItems.js`](by_class/TaskEditor/setRewardItems.js) — `TaskEditor.setRewardItems` — `TaskEditor setRewardItems(List<String> itemIds)`
+- [`TaskEditor/setRewardXp.js`](by_class/TaskEditor/setRewardXp.js) — `TaskEditor.setRewardXp` — `TaskEditor setRewardXp(int xp)`
+- [`TaskEditor/setSubmitItem.js`](by_class/TaskEditor/setSubmitItem.js) — `TaskEditor.setSubmitItem` — `TaskEditor setSubmitItem(String itemId, int count)` / `TaskEditor setSubmitItem(String itemId, int count, boolean consume)`
+- [`TaskEditor/setSubmitItems.js`](by_class/TaskEditor/setSubmitItems.js) — `TaskEditor.setSubmitItems` — `TaskEditor setSubmitItems(List<String> itemIds, int count, boolean consume)`
+- [`TaskEditor/setSubmitStack.js`](by_class/TaskEditor/setSubmitStack.js) — `TaskEditor.setSubmitStack` — `TaskEditor setSubmitStack(ItemStack stack, int count)` / `TaskEditor setSubmitStack(ItemStack stack, int count, boolean consume)`
+- [`TaskEditor/setSubmitTag.js`](by_class/TaskEditor/setSubmitTag.js) — `TaskEditor.setSubmitTag` — `TaskEditor setSubmitTag(String tagId, int count)` / `TaskEditor setSubmitTag(String tagId, int count, boolean consume)`
+- [`TaskEditor/setTitle.js`](by_class/TaskEditor/setTitle.js) — `TaskEditor.setTitle` — `TaskEditor setTitle(String text)`
+- [`TaskEditor/setTitleComponent.js`](by_class/TaskEditor/setTitleComponent.js) — `TaskEditor.setTitleComponent` — `TaskEditor setTitleComponent(Component text)`
+
+## TaskView（18 个方法）
+
+- 共享书籍：
+
+- [`TaskView/getCompletionType.js`](by_class/TaskView/getCompletionType.js) — `TaskView.getCompletionType` — `String getCompletionType()`
+- [`TaskView/getCompletionValue.js`](by_class/TaskView/getCompletionValue.js) — `TaskView.getCompletionValue` — `String getCompletionValue()`
+- [`TaskView/getDescription.js`](by_class/TaskView/getDescription.js) — `TaskView.getDescription` — `String getDescription()`
+- [`TaskView/getIconItem.js`](by_class/TaskView/getIconItem.js) — `TaskView.getIconItem` — `String getIconItem()`
+- [`TaskView/getId.js`](by_class/TaskView/getId.js) — `TaskView.getId` — `String getId()`
+- [`TaskView/getRequires.js`](by_class/TaskView/getRequires.js) — `TaskView.getRequires` — `List<String> getRequires()`
+- [`TaskView/getRewardCommand.js`](by_class/TaskView/getRewardCommand.js) — `TaskView.getRewardCommand` — `String getRewardCommand()`
+- [`TaskView/getRewardItems.js`](by_class/TaskView/getRewardItems.js) — `TaskView.getRewardItems` — `List<String> getRewardItems()`
+- [`TaskView/getRewardXp.js`](by_class/TaskView/getRewardXp.js) — `TaskView.getRewardXp` — `int getRewardXp()`
+- [`TaskView/getSubmitCount.js`](by_class/TaskView/getSubmitCount.js) — `TaskView.getSubmitCount` — `int getSubmitCount()`
+- [`TaskView/getSubmitMode.js`](by_class/TaskView/getSubmitMode.js) — `TaskView.getSubmitMode` — `String getSubmitMode()`
+- [`TaskView/getSubmitValue.js`](by_class/TaskView/getSubmitValue.js) — `TaskView.getSubmitValue` — `String getSubmitValue()`
+- [`TaskView/getTitle.js`](by_class/TaskView/getTitle.js) — `TaskView.getTitle` — `String getTitle()`
+- [`TaskView/getUnlockConditions.js`](by_class/TaskView/getUnlockConditions.js) — `TaskView.getUnlockConditions` — `List<String> getUnlockConditions()`
+- [`TaskView/hasSubmit.js`](by_class/TaskView/hasSubmit.js) — `TaskView.hasSubmit` — `boolean hasSubmit()`
+- [`TaskView/isHideWhenLocked.js`](by_class/TaskView/isHideWhenLocked.js) — `TaskView.isHideWhenLocked` — `boolean isHideWhenLocked()`
+- [`TaskView/isManualCompletion.js`](by_class/TaskView/isManualCompletion.js) — `TaskView.isManualCompletion` — `boolean isManualCompletion()`
+- [`TaskView/isSubmitConsume.js`](by_class/TaskView/isSubmitConsume.js) — `TaskView.isSubmitConsume` — `boolean isSubmitConsume()`
+
+## ConditionContext（6 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:conditioncontext_demo`（由 `00_shared_conditioncontext.js` 创建）
+- 共享书引导文件：[`ConditionContext/00_shared_conditioncontext.js`](by_class/ConditionContext/00_shared_conditioncontext.js)
+
+- [`ConditionContext/getBookId.js`](by_class/ConditionContext/getBookId.js) — `ConditionContext.getBookId` — `String getBookId()`
+- [`ConditionContext/getCategoryId.js`](by_class/ConditionContext/getCategoryId.js) — `ConditionContext.getCategoryId` — `String getCategoryId()`
+- [`ConditionContext/getEntryId.js`](by_class/ConditionContext/getEntryId.js) — `ConditionContext.getEntryId` — `String getEntryId()`
+- [`ConditionContext/getPageNumber.js`](by_class/ConditionContext/getPageNumber.js) — `ConditionContext.getPageNumber` — `int getPageNumber()`
+- [`ConditionContext/getType.js`](by_class/ConditionContext/getType.js) — `ConditionContext.getType` — `String getType()`
+- [`ConditionContext/hasPage.js`](by_class/ConditionContext/hasPage.js) — `ConditionContext.hasPage` — `boolean hasPage()`
+
+## ModonomiconBooks（16 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:books_demo`（由 `00_shared_modonomiconbooks.js` 创建）；查询类查内置 `modonomicon_tasks:guide`，建书/删书类使用各自临时书
+- 共享书引导文件：[`ModonomiconBooks/00_shared_modonomiconbooks.js`](by_class/ModonomiconBooks/00_shared_modonomiconbooks.js)
+
+- [`ModonomiconBooks/addBook.js`](by_class/ModonomiconBooks/addBook.js) — `ModonomiconBooks.addBook` — `void addBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/addCategory.js`](by_class/ModonomiconBooks/addCategory.js) — `ModonomiconBooks.addCategory` — `void addCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
+- [`ModonomiconBooks/addEntry.js`](by_class/ModonomiconBooks/addEntry.js) — `ModonomiconBooks.addEntry` — `void addEntry(String bookIdRaw, String categoryIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
+- [`ModonomiconBooks/defineBook.js`](by_class/ModonomiconBooks/defineBook.js) — `ModonomiconBooks.defineBook` — `void defineBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/getBook.js`](by_class/ModonomiconBooks/getBook.js) — `ModonomiconBooks.getBook` — `BookView getBook(String bookId)`
+- [`ModonomiconBooks/getBooks.js`](by_class/ModonomiconBooks/getBooks.js) — `ModonomiconBooks.getBooks` — `List<BookView> getBooks()`
+- [`ModonomiconBooks/getCategories.js`](by_class/ModonomiconBooks/getCategories.js) — `ModonomiconBooks.getCategories` — `List<CategoryView> getCategories(String bookId)`
+- [`ModonomiconBooks/getCategory.js`](by_class/ModonomiconBooks/getCategory.js) — `ModonomiconBooks.getCategory` — `CategoryView getCategory(String bookId, String categoryId)`
+- [`ModonomiconBooks/getEntries.js`](by_class/ModonomiconBooks/getEntries.js) — `ModonomiconBooks.getEntries` — `List<EntryView> getEntries(String bookId, @Nullable String categoryId)`
+- [`ModonomiconBooks/getEntry.js`](by_class/ModonomiconBooks/getEntry.js) — `ModonomiconBooks.getEntry` — `EntryView getEntry(String bookId, String entryId)`
+- [`ModonomiconBooks/modifyBook.js`](by_class/ModonomiconBooks/modifyBook.js) — `ModonomiconBooks.modifyBook` — `void modifyBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/modifyCategory.js`](by_class/ModonomiconBooks/modifyCategory.js) — `ModonomiconBooks.modifyCategory` — `void modifyCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
+- [`ModonomiconBooks/modifyEntry.js`](by_class/ModonomiconBooks/modifyEntry.js) — `ModonomiconBooks.modifyEntry` — `void modifyEntry(String bookIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
+- [`ModonomiconBooks/removeBook.js`](by_class/ModonomiconBooks/removeBook.js) — `ModonomiconBooks.removeBook` — `void removeBook(String bookIdRaw)`
+- [`ModonomiconBooks/removeCategory.js`](by_class/ModonomiconBooks/removeCategory.js) — `ModonomiconBooks.removeCategory` — `void removeCategory(String bookIdRaw, String categoryIdRaw)`
+- [`ModonomiconBooks/removeEntry.js`](by_class/ModonomiconBooks/removeEntry.js) — `ModonomiconBooks.removeEntry` — `void removeEntry(String bookIdRaw, String entryIdRaw)`
+
+## BookEditor（27 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:bookeditor_demo`（由 `00_shared_bookeditor.js` 创建）
+- 共享书引导文件：[`BookEditor/00_shared_bookeditor.js`](by_class/BookEditor/00_shared_bookeditor.js)
+
+- [`BookEditor/getId.js`](by_class/BookEditor/getId.js) — `BookEditor.getId` — `String getId()`
+- [`BookEditor/setAllowOpenBooksWithInvalidLinks.js`](by_class/BookEditor/setAllowOpenBooksWithInvalidLinks.js) — `BookEditor.setAllowOpenBooksWithInvalidLinks` — `BookEditor setAllowOpenBooksWithInvalidLinks(boolean value)`
+- [`BookEditor/setAutoAddReadConditions.js`](by_class/BookEditor/setAutoAddReadConditions.js) — `BookEditor.setAutoAddReadConditions` — `BookEditor setAutoAddReadConditions(boolean value)`
+- [`BookEditor/setBookContentTexture.js`](by_class/BookEditor/setBookContentTexture.js) — `BookEditor.setBookContentTexture` — `BookEditor setBookContentTexture(String texture)`
+- [`BookEditor/setBookOverviewTexture.js`](by_class/BookEditor/setBookOverviewTexture.js) — `BookEditor.setBookOverviewTexture` — `BookEditor setBookOverviewTexture(String texture)`
+- [`BookEditor/setCategoryButtonIconScale.js`](by_class/BookEditor/setCategoryButtonIconScale.js) — `BookEditor.setCategoryButtonIconScale` — `BookEditor setCategoryButtonIconScale(float scale)`
+- [`BookEditor/setCraftingTexture.js`](by_class/BookEditor/setCraftingTexture.js) — `BookEditor.setCraftingTexture` — `BookEditor setCraftingTexture(String texture)`
+- [`BookEditor/setCreativeTab.js`](by_class/BookEditor/setCreativeTab.js) — `BookEditor.setCreativeTab` — `BookEditor setCreativeTab(String creativeTab)`
+- [`BookEditor/setCustomBookItem.js`](by_class/BookEditor/setCustomBookItem.js) — `BookEditor.setCustomBookItem` — `BookEditor setCustomBookItem(String itemId)`
+- [`BookEditor/setDefaultTextColor.js`](by_class/BookEditor/setDefaultTextColor.js) — `BookEditor.setDefaultTextColor` — `BookEditor setDefaultTextColor(int argb)`
+- [`BookEditor/setDefaultTitleColor.js`](by_class/BookEditor/setDefaultTitleColor.js) — `BookEditor.setDefaultTitleColor` — `BookEditor setDefaultTitleColor(int argb)`
+- [`BookEditor/setDescription.js`](by_class/BookEditor/setDescription.js) — `BookEditor.setDescription` — `BookEditor setDescription(String description)`
+- [`BookEditor/setDisplayMode.js`](by_class/BookEditor/setDisplayMode.js) — `BookEditor.setDisplayMode` — `BookEditor setDisplayMode(String mode)`
+- [`BookEditor/setFont.js`](by_class/BookEditor/setFont.js) — `BookEditor.setFont` — `BookEditor setFont(String fontId)`
+- [`BookEditor/setFrameTexture.js`](by_class/BookEditor/setFrameTexture.js) — `BookEditor.setFrameTexture` — `BookEditor setFrameTexture(String texture)`
+- [`BookEditor/setGenerateBookItem.js`](by_class/BookEditor/setGenerateBookItem.js) — `BookEditor.setGenerateBookItem` — `BookEditor setGenerateBookItem(boolean generate)`
+- [`BookEditor/setModel.js`](by_class/BookEditor/setModel.js) — `BookEditor.setModel` — `BookEditor setModel(String model)`
+- [`BookEditor/setName.js`](by_class/BookEditor/setName.js) — `BookEditor.setName` — `BookEditor setName(String name)`
+- [`BookEditor/setPageDisplayMode.js`](by_class/BookEditor/setPageDisplayMode.js) — `BookEditor.setPageDisplayMode` — `BookEditor setPageDisplayMode(String mode)`
+- [`BookEditor/setSinglePageTexture.js`](by_class/BookEditor/setSinglePageTexture.js) — `BookEditor.setSinglePageTexture` — `BookEditor setSinglePageTexture(String texture)`
+- [`BookEditor/setTextOffsetHeight.js`](by_class/BookEditor/setTextOffsetHeight.js) — `BookEditor.setTextOffsetHeight` — `BookEditor setTextOffsetHeight(int height)`
+- [`BookEditor/setTextOffsetWidth.js`](by_class/BookEditor/setTextOffsetWidth.js) — `BookEditor.setTextOffsetWidth` — `BookEditor setTextOffsetWidth(int width)`
+- [`BookEditor/setTextOffsetX.js`](by_class/BookEditor/setTextOffsetX.js) — `BookEditor.setTextOffsetX` — `BookEditor setTextOffsetX(int x)`
+- [`BookEditor/setTextOffsetY.js`](by_class/BookEditor/setTextOffsetY.js) — `BookEditor.setTextOffsetY` — `BookEditor setTextOffsetY(int y)`
+- [`BookEditor/setTextOffsets.js`](by_class/BookEditor/setTextOffsets.js) — `BookEditor.setTextOffsets` — `BookEditor setTextOffsets(int x, int y, int width, int height)`
+- [`BookEditor/setTooltip.js`](by_class/BookEditor/setTooltip.js) — `BookEditor.setTooltip` — `BookEditor setTooltip(String tooltip)`
+- [`BookEditor/setTurnPageSound.js`](by_class/BookEditor/setTurnPageSound.js) — `BookEditor.setTurnPageSound` — `BookEditor setTurnPageSound(String soundId)`
+
+## CategoryEditor（18 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:cateditor_demo`（由 `00_shared_categoryeditor.js` 创建）
+- 共享书引导文件：[`CategoryEditor/00_shared_categoryeditor.js`](by_class/CategoryEditor/00_shared_categoryeditor.js)
+
+- [`CategoryEditor/clearEntryToOpen.js`](by_class/CategoryEditor/clearEntryToOpen.js) — `CategoryEditor.clearEntryToOpen` — `CategoryEditor clearEntryToOpen()`
+- [`CategoryEditor/getCondition.js`](by_class/CategoryEditor/getCondition.js) — `CategoryEditor.getCondition` — `BookCondition getCondition()`
+- [`CategoryEditor/getId.js`](by_class/CategoryEditor/getId.js) — `CategoryEditor.getId` — `String getId()`
+- [`CategoryEditor/getName.js`](by_class/CategoryEditor/getName.js) — `CategoryEditor.getName` — `String getName()`
+- [`CategoryEditor/setBackground.js`](by_class/CategoryEditor/setBackground.js) — `CategoryEditor.setBackground` — `CategoryEditor setBackground(String texture)`
+- [`CategoryEditor/setBackgroundSize.js`](by_class/CategoryEditor/setBackgroundSize.js) — `CategoryEditor.setBackgroundSize` — `CategoryEditor setBackgroundSize(int width, int height)`
+- [`CategoryEditor/setBackgroundTextureZoomMultiplier.js`](by_class/CategoryEditor/setBackgroundTextureZoomMultiplier.js) — `CategoryEditor.setBackgroundTextureZoomMultiplier` — `CategoryEditor setBackgroundTextureZoomMultiplier(float multiplier)`
+- [`CategoryEditor/setDescription.js`](by_class/CategoryEditor/setDescription.js) — `CategoryEditor.setDescription` — `CategoryEditor setDescription(String description)`
+- [`CategoryEditor/setDisplayMode.js`](by_class/CategoryEditor/setDisplayMode.js) — `CategoryEditor.setDisplayMode` — `CategoryEditor setDisplayMode(String mode)`
+- [`CategoryEditor/setEntryTextures.js`](by_class/CategoryEditor/setEntryTextures.js) — `CategoryEditor.setEntryTextures` — `CategoryEditor setEntryTextures(String texture)`
+- [`CategoryEditor/setEntryToOpen.js`](by_class/CategoryEditor/setEntryToOpen.js) — `CategoryEditor.setEntryToOpen` — `CategoryEditor setEntryToOpen(String entryId)`
+- [`CategoryEditor/setIconItem.js`](by_class/CategoryEditor/setIconItem.js) — `CategoryEditor.setIconItem` — `CategoryEditor setIconItem(String itemId)`
+- [`CategoryEditor/setIconTexture.js`](by_class/CategoryEditor/setIconTexture.js) — `CategoryEditor.setIconTexture` — `CategoryEditor setIconTexture(String texture, int width, int height)`
+- [`CategoryEditor/setMaxScroll.js`](by_class/CategoryEditor/setMaxScroll.js) — `CategoryEditor.setMaxScroll` — `CategoryEditor setMaxScroll(int x, int y)`
+- [`CategoryEditor/setName.js`](by_class/CategoryEditor/setName.js) — `CategoryEditor.setName` — `CategoryEditor setName(String name)`
+- [`CategoryEditor/setOpenEntryToOpenOnlyOnce.js`](by_class/CategoryEditor/setOpenEntryToOpenOnlyOnce.js) — `CategoryEditor.setOpenEntryToOpenOnlyOnce` — `CategoryEditor setOpenEntryToOpenOnlyOnce(boolean value)`
+- [`CategoryEditor/setShowCategoryButton.js`](by_class/CategoryEditor/setShowCategoryButton.js) — `CategoryEditor.setShowCategoryButton` — `CategoryEditor setShowCategoryButton(boolean show)`
+- [`CategoryEditor/setSortNumber.js`](by_class/CategoryEditor/setSortNumber.js) — `CategoryEditor.setSortNumber` — `CategoryEditor setSortNumber(int sortNumber)`
+
+## EntryEditor（29 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:entryeditor_demo`（由 `00_shared_entryeditor.js` 创建）
+- 共享书引导文件：[`EntryEditor/00_shared_entryeditor.js`](by_class/EntryEditor/00_shared_entryeditor.js)
+
+- [`EntryEditor/addEmptyPage.js`](by_class/EntryEditor/addEmptyPage.js) — `EntryEditor.addEmptyPage` — `EntryEditor addEmptyPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addImagePage.js`](by_class/EntryEditor/addImagePage.js) — `EntryEditor.addImagePage` — `EntryEditor addImagePage(Consumer<PageEditor> config)`
+- [`EntryEditor/addPageJson.js`](by_class/EntryEditor/addPageJson.js) — `EntryEditor.addPageJson` — `EntryEditor addPageJson(String pageJson)`
+- [`EntryEditor/addSpotlightPage.js`](by_class/EntryEditor/addSpotlightPage.js) — `EntryEditor.addSpotlightPage` — `EntryEditor addSpotlightPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addTaskPage.js`](by_class/EntryEditor/addTaskPage.js) — `EntryEditor.addTaskPage` — `EntryEditor addTaskPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addTextPage.js`](by_class/EntryEditor/addTextPage.js) — `EntryEditor.addTextPage` — `EntryEditor addTextPage(Consumer<PageEditor> config)`
+- [`EntryEditor/clearPages.js`](by_class/EntryEditor/clearPages.js) — `EntryEditor.clearPages` — `EntryEditor clearPages()`
+- [`EntryEditor/clearParents.js`](by_class/EntryEditor/clearParents.js) — `EntryEditor.clearParents` — `EntryEditor clearParents()`
+- [`EntryEditor/editPage.js`](by_class/EntryEditor/editPage.js) — `EntryEditor.editPage` — `EntryEditor editPage(int index, Consumer<PageEditor> config)`
+- [`EntryEditor/getCondition.js`](by_class/EntryEditor/getCondition.js) — `EntryEditor.getCondition` — `BookCondition getCondition()`
+- [`EntryEditor/getId.js`](by_class/EntryEditor/getId.js) — `EntryEditor.getId` — `String getId()`
+- [`EntryEditor/getName.js`](by_class/EntryEditor/getName.js) — `EntryEditor.getName` — `String getName()`
+- [`EntryEditor/getPageCount.js`](by_class/EntryEditor/getPageCount.js) — `EntryEditor.getPageCount` — `int getPageCount()`
+- [`EntryEditor/getPageTypes.js`](by_class/EntryEditor/getPageTypes.js) — `EntryEditor.getPageTypes` — `List<String> getPageTypes()`
+- [`EntryEditor/insertPage.js`](by_class/EntryEditor/insertPage.js) — `EntryEditor.insertPage` — `EntryEditor insertPage(int index, String pageJson)`
+- [`EntryEditor/removePage.js`](by_class/EntryEditor/removePage.js) — `EntryEditor.removePage` — `EntryEditor removePage(int index)`
+- [`EntryEditor/setBackgroundIndices.js`](by_class/EntryEditor/setBackgroundIndices.js) — `EntryEditor.setBackgroundIndices` — `EntryEditor setBackgroundIndices(int u, int v)`
+- [`EntryEditor/setDescription.js`](by_class/EntryEditor/setDescription.js) — `EntryEditor.setDescription` — `EntryEditor setDescription(String description)`
+- [`EntryEditor/setHideWhileLocked.js`](by_class/EntryEditor/setHideWhileLocked.js) — `EntryEditor.setHideWhileLocked` — `EntryEditor setHideWhileLocked(boolean value)`
+- [`EntryEditor/setIconItem.js`](by_class/EntryEditor/setIconItem.js) — `EntryEditor.setIconItem` — `EntryEditor setIconItem(String itemId)`
+- [`EntryEditor/setIconTexture.js`](by_class/EntryEditor/setIconTexture.js) — `EntryEditor.setIconTexture` — `EntryEditor setIconTexture(String texture, int width, int height)`
+- [`EntryEditor/setName.js`](by_class/EntryEditor/setName.js) — `EntryEditor.setName` — `EntryEditor setName(String name)`
+- [`EntryEditor/setParent.js`](by_class/EntryEditor/setParent.js) — `EntryEditor.setParent` — `EntryEditor setParent(String parentEntryId)`
+- [`EntryEditor/setParents.js`](by_class/EntryEditor/setParents.js) — `EntryEditor.setParents` — `EntryEditor setParents(List<String> parentEntryIds)`
+- [`EntryEditor/setPosition.js`](by_class/EntryEditor/setPosition.js) — `EntryEditor.setPosition` — `EntryEditor setPosition(int x, int y)`
+- [`EntryEditor/setShowWhenAnyParentUnlocked.js`](by_class/EntryEditor/setShowWhenAnyParentUnlocked.js) — `EntryEditor.setShowWhenAnyParentUnlocked` — `EntryEditor setShowWhenAnyParentUnlocked(boolean value)`
+- [`EntryEditor/setSortNumber.js`](by_class/EntryEditor/setSortNumber.js) — `EntryEditor.setSortNumber` — `EntryEditor setSortNumber(int sortNumber)`
+- [`EntryEditor/setX.js`](by_class/EntryEditor/setX.js) — `EntryEditor.setX` — `EntryEditor setX(int x)`
+- [`EntryEditor/setY.js`](by_class/EntryEditor/setY.js) — `EntryEditor.setY` — `EntryEditor setY(int y)`
+
+## PageEditor（18 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:pageeditor_demo`（由 `00_shared_pageeditor.js` 创建）
+- 共享书引导文件：[`PageEditor/00_shared_pageeditor.js`](by_class/PageEditor/00_shared_pageeditor.js)
+
+- [`PageEditor/addTask.js`](by_class/PageEditor/addTask.js) — `PageEditor.addTask` — `PageEditor addTask(String taskId, Consumer<TaskEditor> config)`
+- [`PageEditor/clearTasks.js`](by_class/PageEditor/clearTasks.js) — `PageEditor.clearTasks` — `PageEditor clearTasks()`
+- [`PageEditor/editTask.js`](by_class/PageEditor/editTask.js) — `PageEditor.editTask` — `PageEditor editTask(int index, Consumer<TaskEditor> config)`
+- [`PageEditor/getAnchor.js`](by_class/PageEditor/getAnchor.js) — `PageEditor.getAnchor` — `String getAnchor()`
+- [`PageEditor/getCondition.js`](by_class/PageEditor/getCondition.js) — `PageEditor.getCondition` — `BookCondition getCondition()`
+- [`PageEditor/getTaskCount.js`](by_class/PageEditor/getTaskCount.js) — `PageEditor.getTaskCount` — `int getTaskCount()`
+- [`PageEditor/getType.js`](by_class/PageEditor/getType.js) — `PageEditor.getType` — `String getType()`
+- [`PageEditor/removeTask.js`](by_class/PageEditor/removeTask.js) — `PageEditor.removeTask` — `PageEditor removeTask(int index)`
+- [`PageEditor/setAnchor.js`](by_class/PageEditor/setAnchor.js) — `PageEditor.setAnchor` — `PageEditor setAnchor(String anchor)`
+- [`PageEditor/setBorder.js`](by_class/PageEditor/setBorder.js) — `PageEditor.setBorder` — `PageEditor setBorder(boolean border)`
+- [`PageEditor/setEditorId.js`](by_class/PageEditor/setEditorId.js) — `PageEditor.setEditorId` — `PageEditor setEditorId(String editorId)`
+- [`PageEditor/setImages.js`](by_class/PageEditor/setImages.js) — `PageEditor.setImages` — `PageEditor setImages(List<String> imageIds)`
+- [`PageEditor/setShowTitleSeparator.js`](by_class/PageEditor/setShowTitleSeparator.js) — `PageEditor.setShowTitleSeparator` — `PageEditor setShowTitleSeparator(boolean value)`
+- [`PageEditor/setSpotlightItem.js`](by_class/PageEditor/setSpotlightItem.js) — `PageEditor.setSpotlightItem` — `PageEditor setSpotlightItem(String itemId)`
+- [`PageEditor/setText.js`](by_class/PageEditor/setText.js) — `PageEditor.setText` — `PageEditor setText(String text)`
+- [`PageEditor/setTitle.js`](by_class/PageEditor/setTitle.js) — `PageEditor.setTitle` — `PageEditor setTitle(String title)`
+- [`PageEditor/setUseLegacyRendering.js`](by_class/PageEditor/setUseLegacyRendering.js) — `PageEditor.setUseLegacyRendering` — `PageEditor setUseLegacyRendering(boolean value)`
+- [`PageEditor/setUseMarkdownTitle.js`](by_class/PageEditor/setUseMarkdownTitle.js) — `PageEditor.setUseMarkdownTitle` — `PageEditor setUseMarkdownTitle(boolean value)`
+
+## BaseEditor（13 个方法）
+
+- 共享书籍：共享示例书 `kjsdemo:baseeditor_demo`（由 `00_shared_baseeditor.js` 创建）
+- 共享书引导文件：[`BaseEditor/00_shared_baseeditor.js`](by_class/BaseEditor/00_shared_baseeditor.js)
+
+- [`BaseEditor/clearCondition.js`](by_class/BaseEditor/clearCondition.js) — `BaseEditor.clearCondition` — `BaseEditor clearCondition()`
+- [`BaseEditor/getCondition.js`](by_class/BaseEditor/getCondition.js) — `BaseEditor.getCondition` — `abstract BookCondition getCondition()`
+- [`BaseEditor/getContextId.js`](by_class/BaseEditor/getContextId.js) — `BaseEditor.getContextId` — `String getContextId()`
+- [`BaseEditor/setConditionAdvancement.js`](by_class/BaseEditor/setConditionAdvancement.js) — `BaseEditor.setConditionAdvancement` — `BaseEditor setConditionAdvancement(String advancementId)`
+- [`BaseEditor/setConditionAllTasksCompleted.js`](by_class/BaseEditor/setConditionAllTasksCompleted.js) — `BaseEditor.setConditionAllTasksCompleted` — `BaseEditor setConditionAllTasksCompleted(List<String> taskIds)`
+- [`BaseEditor/setConditionAnyTasksCompleted.js`](by_class/BaseEditor/setConditionAnyTasksCompleted.js) — `BaseEditor.setConditionAnyTasksCompleted` — `BaseEditor setConditionAnyTasksCompleted(List<String> taskIds)`
+- [`BaseEditor/setConditionEntryRead.js`](by_class/BaseEditor/setConditionEntryRead.js) — `BaseEditor.setConditionEntryRead` — `BaseEditor setConditionEntryRead(String entryId)`
+- [`BaseEditor/setConditionEntryUnlocked.js`](by_class/BaseEditor/setConditionEntryUnlocked.js) — `BaseEditor.setConditionEntryUnlocked` — `BaseEditor setConditionEntryUnlocked(String entryId)`
+- [`BaseEditor/setConditionJson.js`](by_class/BaseEditor/setConditionJson.js) — `BaseEditor.setConditionJson` — `BaseEditor setConditionJson(String conditionJson)`
+- [`BaseEditor/setConditionKjs.js`](by_class/BaseEditor/setConditionKjs.js) — `BaseEditor.setConditionKjs` — `BaseEditor setConditionKjs(String conditionId)`
+- [`BaseEditor/setConditionModLoaded.js`](by_class/BaseEditor/setConditionModLoaded.js) — `BaseEditor.setConditionModLoaded` — `BaseEditor setConditionModLoaded(String modId)`
+- [`BaseEditor/setConditionTaskCompleted.js`](by_class/BaseEditor/setConditionTaskCompleted.js) — `BaseEditor.setConditionTaskCompleted` — `BaseEditor setConditionTaskCompleted(String taskId)`
+- [`BaseEditor/setConditionTrue.js`](by_class/BaseEditor/setConditionTrue.js) — `BaseEditor.setConditionTrue` — `BaseEditor setConditionTrue()`
+
+## BookView（4 个方法）
+
+- 共享书籍：统一查询内置示例书 `modonomicon_tasks:guide`
+
+- [`BookView/getCategoryIds.js`](by_class/BookView/getCategoryIds.js) — `BookView.getCategoryIds` — `List<String> getCategoryIds()`
+- [`BookView/getId.js`](by_class/BookView/getId.js) — `BookView.getId` — `String getId()`
+- [`BookView/getName.js`](by_class/BookView/getName.js) — `BookView.getName` — `String getName()`
+- [`BookView/getTooltip.js`](by_class/BookView/getTooltip.js) — `BookView.getTooltip` — `String getTooltip()`
+
+## CategoryView（4 个方法）
+
+- 共享书籍：统一查询内置示例书 `modonomicon_tasks:guide`
+
+- [`CategoryView/getEntryIds.js`](by_class/CategoryView/getEntryIds.js) — `CategoryView.getEntryIds` — `List<String> getEntryIds()`
+- [`CategoryView/getId.js`](by_class/CategoryView/getId.js) — `CategoryView.getId` — `String getId()`
+- [`CategoryView/getName.js`](by_class/CategoryView/getName.js) — `CategoryView.getName` — `String getName()`
+- [`CategoryView/getSortNumber.js`](by_class/CategoryView/getSortNumber.js) — `CategoryView.getSortNumber` — `int getSortNumber()`
+
+## EntryView（8 个方法）
+
+- 共享书籍：统一查询内置示例书 `modonomicon_tasks:guide`
+
+- [`EntryView/getCategoryId.js`](by_class/EntryView/getCategoryId.js) — `EntryView.getCategoryId` — `String getCategoryId()`
+- [`EntryView/getDescription.js`](by_class/EntryView/getDescription.js) — `EntryView.getDescription` — `String getDescription()`
+- [`EntryView/getId.js`](by_class/EntryView/getId.js) — `EntryView.getId` — `String getId()`
+- [`EntryView/getName.js`](by_class/EntryView/getName.js) — `EntryView.getName` — `String getName()`
+- [`EntryView/getPageTypes.js`](by_class/EntryView/getPageTypes.js) — `EntryView.getPageTypes` — `List<String> getPageTypes()`
+- [`EntryView/getSortNumber.js`](by_class/EntryView/getSortNumber.js) — `EntryView.getSortNumber` — `int getSortNumber()`
+- [`EntryView/getX.js`](by_class/EntryView/getX.js) — `EntryView.getX` — `int getX()`
+- [`EntryView/getY.js`](by_class/EntryView/getY.js) — `EntryView.getY` — `int getY()`

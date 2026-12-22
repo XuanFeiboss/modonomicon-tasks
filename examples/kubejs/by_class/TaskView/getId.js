@@ -1,0 +1,21 @@
+// ============================================================================
+// 示例方法：TaskView.getId
+// 方法签名：
+//   String getId()
+// 作用：读取 TaskView 的任务完整 ID。
+// 用法：本文件可单独复制到 kubejs/server_scripts/ 后执行 /reload；
+//       带「前置上下文」的调用仅用于让本方法示例独立可运行。
+// ============================================================================
+
+// ★ 本文件演示的方法：TaskView.getId
+PlayerEvents.loggedIn(event => {
+    // 前置上下文：取一个内置任务作为 TaskView 对象
+    const task = ModonomiconTasks.getTask('modonomicon_tasks:gather_logs');
+    if (!task) {
+        console.info('[示例 TaskView.getId] 未找到 modonomicon_tasks:gather_logs');
+        return;
+    }
+
+    // ★ 本文件演示的方法
+    console.info('[示例 TaskView.getId] ' + task.getId());
+});
