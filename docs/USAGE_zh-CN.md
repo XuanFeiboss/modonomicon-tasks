@@ -489,7 +489,7 @@ entry.addTextPage(page => {
 
 ## 7. KubeJS 书籍结构 API
 
-服务端脚本全局绑定 `ModonomiconBooks`，同时提供别名 `Modonomicon`，两者是同一套 API。快速示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`；覆盖全部公开方法的完整示例见 `examples/kubejs/server_scripts/01_modonomicon_tasks_full_api.js` 与 `02_modonomicon_books_full_api.js`，逐方法覆盖清单见 `docs/KJS_FULL_API_COVERAGE.md`。
+服务端脚本全局绑定 `ModonomiconBooks`，同时提供别名 `Modonomicon`，两者是同一套 API。快速示例见 `examples/kubejs/server_scripts/modonomicon_books_example.js`；覆盖全部公开方法的单方法示例见 `examples/kubejs/by_method/`（说明见 `examples/kubejs/README.md`，索引见 `examples/kubejs/INDEX.md`），逐方法覆盖清单见 `docs/KJS_FULL_API_COVERAGE.md`。
 
 ### 7.1 生效机制
 

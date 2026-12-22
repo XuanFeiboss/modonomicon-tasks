@@ -1,220 +1,268 @@
-# Modonomicon Tasks KubeJS API 覆盖清单
+# KubeJS 全 API 逐方法覆盖清单
 
-对应脚本：
+每个文件只演示一个 API 方法（重载方法在同一个文件内同时列出各重载）。
 
-- `01_modonomicon_tasks_full_api.js`（任务 API）
-- `02_modonomicon_books_full_api.js`（书籍结构 API）
+所有示例位于 `examples/kubejs/by_method/`，可单独复制到 `kubejs/server_scripts/` 使用；使用说明见 `examples/kubejs/README.md`。
 
-> 表中所有方法均在配套脚本中有实际调用（不是仅写在注释里）。条件方法 `setCondition*` 在同一示例对象上连续调用时会先后覆盖，实际使用时请只保留需要的一条。内部桥接方法见文末说明。
+共 221 个方法文件（内部桥接方法 `TaskEditor.create`、`TaskView.of`、`ConditionContext.from` 不在脚本中直接调用）。
 
-## 1. `ModonomiconTasks`（`TaskApi`）
+## ModonomiconTasks（20 个方法）
 
-| 方法 | 示例位置 / 说明 |
-| --- | --- |
-| `getTasks()` | `01` · 登录事件查询：任务列表 |
-| `getTask(taskId)` | `01` · 登录事件查询：`modonomicon_tasks:gather_logs` |
-| `hasTask(taskId)` | `01` · 登录事件查询日志 |
-| `getTaskCount()` | `01` · 登录事件查询日志 |
-| `modifyTask(taskId, modifier)` | `01` · 修改 `modonomicon_tasks:gather_logs`；另演示 `null` 回调返回 `false` |
-| `registerCondition(id, player => bool)` | `01` · 注册 `kjsdemo:task_creative_only` |
-| `registerCondition(id, tooltip, (player, ctx) => bool)` | `01` · 注册 `kjsdemo:task_level_ten`，并在回调内读取 `ConditionContext` 全部 getter |
-| `unregisterCondition(id)` | `01` · 注销临时条件 `kjsdemo:task_temp_condition` |
-| `hasCondition(id)` | `01` · 注册/注销前后查询 |
-| `getConditions()` | `01` · 打印全部已注册条件 ID |
-| `isCompleted(player, taskId)` | `01` · 登录事件内玩家操作示例（受开关控制） |
-| `getProgress(player, taskId)` | `01` · 同上 |
-| `isAvailable(player, taskId)` | `01` · 同上 |
-| `complete(player, taskId)` | `01` · 同上，两参数重载 |
-| `complete(player, taskId, grantRewards)` | `01` · 同上，三参数重载 |
-| `reset(player, taskId)` | `01` · 同上 |
-| `setProgress(player, taskId, value)` | `01` · 同上，三参数重载 |
-| `setProgress(player, taskId, value, grantRewards)` | `01` · 同上，四参数重载 |
-| `addProgress(player, taskId, delta)` | `01` · 同上，三参数重载 |
-| `addProgress(player, taskId, delta, grantRewards)` | `01` · 同上，四参数重载 |
-| `removeProgress(player, taskId, delta)` | `01` · 同上，三参数重载 |
-| `removeProgress(player, taskId, delta, grantRewards)` | `01` · 同上，四参数重载 |
-| `evaluate(player)` | `01` · 同上 |
-| `refresh(player)` | `01` · 同上 |
-| `refreshAll()` | `01` · 同上 |
+- [`ModonomiconTasks/addProgress.js`](../examples/kubejs/by_method/ModonomiconTasks/addProgress.js) — `boolean addProgress(ServerPlayer player, String taskId, int delta)` / `boolean addProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
+- [`ModonomiconTasks/complete.js`](../examples/kubejs/by_method/ModonomiconTasks/complete.js) — `boolean complete(ServerPlayer player, String taskId)` / `boolean complete(ServerPlayer player, String taskId, boolean grantRewards)`
+- [`ModonomiconTasks/evaluate.js`](../examples/kubejs/by_method/ModonomiconTasks/evaluate.js) — `void evaluate(ServerPlayer player)`
+- [`ModonomiconTasks/getConditions.js`](../examples/kubejs/by_method/ModonomiconTasks/getConditions.js) — `List<String> getConditions()`
+- [`ModonomiconTasks/getProgress.js`](../examples/kubejs/by_method/ModonomiconTasks/getProgress.js) — `int getProgress(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/getTask.js`](../examples/kubejs/by_method/ModonomiconTasks/getTask.js) — `TaskView getTask(String taskId)`
+- [`ModonomiconTasks/getTaskCount.js`](../examples/kubejs/by_method/ModonomiconTasks/getTaskCount.js) — `int getTaskCount()`
+- [`ModonomiconTasks/getTasks.js`](../examples/kubejs/by_method/ModonomiconTasks/getTasks.js) — `List<TaskView> getTasks()`
+- [`ModonomiconTasks/hasCondition.js`](../examples/kubejs/by_method/ModonomiconTasks/hasCondition.js) — `boolean hasCondition(String conditionId)`
+- [`ModonomiconTasks/hasTask.js`](../examples/kubejs/by_method/ModonomiconTasks/hasTask.js) — `boolean hasTask(String taskId)`
+- [`ModonomiconTasks/isAvailable.js`](../examples/kubejs/by_method/ModonomiconTasks/isAvailable.js) — `boolean isAvailable(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/isCompleted.js`](../examples/kubejs/by_method/ModonomiconTasks/isCompleted.js) — `boolean isCompleted(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/modifyTask.js`](../examples/kubejs/by_method/ModonomiconTasks/modifyTask.js) — `boolean modifyTask(String taskId, Consumer<TaskEditor> modifier)`
+- [`ModonomiconTasks/refresh.js`](../examples/kubejs/by_method/ModonomiconTasks/refresh.js) — `void refresh(ServerPlayer player)`
+- [`ModonomiconTasks/refreshAll.js`](../examples/kubejs/by_method/ModonomiconTasks/refreshAll.js) — `void refreshAll()`
+- [`ModonomiconTasks/registerCondition.js`](../examples/kubejs/by_method/ModonomiconTasks/registerCondition.js) — `boolean registerCondition(String conditionId, Predicate<ServerPlayer> predicate)` / `boolean registerCondition(String conditionId, String tooltip, BiPredicate<ServerPlayer, ConditionContext> predicate)`
+- [`ModonomiconTasks/removeProgress.js`](../examples/kubejs/by_method/ModonomiconTasks/removeProgress.js) — `boolean removeProgress(ServerPlayer player, String taskId, int delta)` / `boolean removeProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
+- [`ModonomiconTasks/reset.js`](../examples/kubejs/by_method/ModonomiconTasks/reset.js) — `boolean reset(ServerPlayer player, String taskId)`
+- [`ModonomiconTasks/setProgress.js`](../examples/kubejs/by_method/ModonomiconTasks/setProgress.js) — `boolean setProgress(ServerPlayer player, String taskId, int value)` / `boolean setProgress(ServerPlayer player, String taskId, int value, boolean grantRewards)`
+- [`ModonomiconTasks/unregisterCondition.js`](../examples/kubejs/by_method/ModonomiconTasks/unregisterCondition.js) — `boolean unregisterCondition(String conditionId)`
 
-> 玩家写操作示例默认被 `ENABLE_PLAYER_OPERATION_EXAMPLES = false` 包裹，避免登录即改动进度；把开关改成 `true` 即可实际执行。
+## TaskEditor（40 个方法）
 
-## 2. `TaskEditor`
+- [`TaskEditor/addRequires.js`](../examples/kubejs/by_method/TaskEditor/addRequires.js) — `TaskEditor addRequires(List<String> taskIds)`
+- [`TaskEditor/addUnlockCondition.js`](../examples/kubejs/by_method/TaskEditor/addUnlockCondition.js) — `TaskEditor addUnlockCondition(String conditionId)`
+- [`TaskEditor/build.js`](../examples/kubejs/by_method/TaskEditor/build.js) — `TaskDefinition build()`
+- [`TaskEditor/clearAvailability.js`](../examples/kubejs/by_method/TaskEditor/clearAvailability.js) — `TaskEditor clearAvailability()`
+- [`TaskEditor/clearCompleteWhen.js`](../examples/kubejs/by_method/TaskEditor/clearCompleteWhen.js) — `TaskEditor clearCompleteWhen()`
+- [`TaskEditor/clearRequires.js`](../examples/kubejs/by_method/TaskEditor/clearRequires.js) — `TaskEditor clearRequires()`
+- [`TaskEditor/clearSubmit.js`](../examples/kubejs/by_method/TaskEditor/clearSubmit.js) — `TaskEditor clearSubmit()`
+- [`TaskEditor/clearUnlockConditions.js`](../examples/kubejs/by_method/TaskEditor/clearUnlockConditions.js) — `TaskEditor clearUnlockConditions()`
+- [`TaskEditor/getDescription.js`](../examples/kubejs/by_method/TaskEditor/getDescription.js) — `String getDescription()`
+- [`TaskEditor/getId.js`](../examples/kubejs/by_method/TaskEditor/getId.js) — `String getId()`
+- [`TaskEditor/getRequires.js`](../examples/kubejs/by_method/TaskEditor/getRequires.js) — `List<String> getRequires()`
+- [`TaskEditor/getRewardCommand.js`](../examples/kubejs/by_method/TaskEditor/getRewardCommand.js) — `String getRewardCommand()`
+- [`TaskEditor/getRewardXp.js`](../examples/kubejs/by_method/TaskEditor/getRewardXp.js) — `int getRewardXp()`
+- [`TaskEditor/getSubmitCount.js`](../examples/kubejs/by_method/TaskEditor/getSubmitCount.js) — `int getSubmitCount()`
+- [`TaskEditor/getTitle.js`](../examples/kubejs/by_method/TaskEditor/getTitle.js) — `String getTitle()`
+- [`TaskEditor/getUnlockConditions.js`](../examples/kubejs/by_method/TaskEditor/getUnlockConditions.js) — `List<String> getUnlockConditions()`
+- [`TaskEditor/hasSubmit.js`](../examples/kubejs/by_method/TaskEditor/hasSubmit.js) — `boolean hasSubmit()`
+- [`TaskEditor/isDirty.js`](../examples/kubejs/by_method/TaskEditor/isDirty.js) — `boolean isDirty()`
+- [`TaskEditor/isHideWhenLocked.js`](../examples/kubejs/by_method/TaskEditor/isHideWhenLocked.js) — `boolean isHideWhenLocked()`
+- [`TaskEditor/isSubmitConsume.js`](../examples/kubejs/by_method/TaskEditor/isSubmitConsume.js) — `boolean isSubmitConsume()`
+- [`TaskEditor/setCompleteWhenAdvancement.js`](../examples/kubejs/by_method/TaskEditor/setCompleteWhenAdvancement.js) — `TaskEditor setCompleteWhenAdvancement(String advancementId)`
+- [`TaskEditor/setCompleteWhenClick.js`](../examples/kubejs/by_method/TaskEditor/setCompleteWhenClick.js) — `TaskEditor setCompleteWhenClick()`
+- [`TaskEditor/setCompleteWhenCondition.js`](../examples/kubejs/by_method/TaskEditor/setCompleteWhenCondition.js) — `TaskEditor setCompleteWhenCondition(String conditionId)`
+- [`TaskEditor/setCompleteWhenTask.js`](../examples/kubejs/by_method/TaskEditor/setCompleteWhenTask.js) — `TaskEditor setCompleteWhenTask(String taskId)`
+- [`TaskEditor/setCompleteWhenTasks.js`](../examples/kubejs/by_method/TaskEditor/setCompleteWhenTasks.js) — `TaskEditor setCompleteWhenTasks(List<String> taskIds, boolean requireAll)`
+- [`TaskEditor/setDescription.js`](../examples/kubejs/by_method/TaskEditor/setDescription.js) — `TaskEditor setDescription(String text)`
+- [`TaskEditor/setDescriptionComponent.js`](../examples/kubejs/by_method/TaskEditor/setDescriptionComponent.js) — `TaskEditor setDescriptionComponent(Component text)`
+- [`TaskEditor/setHideWhenLocked.js`](../examples/kubejs/by_method/TaskEditor/setHideWhenLocked.js) — `TaskEditor setHideWhenLocked(boolean hideWhenLocked)`
+- [`TaskEditor/setIcon.js`](../examples/kubejs/by_method/TaskEditor/setIcon.js) — `TaskEditor setIcon(String itemId)`
+- [`TaskEditor/setIconStack.js`](../examples/kubejs/by_method/TaskEditor/setIconStack.js) — `TaskEditor setIconStack(ItemStack stack)`
+- [`TaskEditor/setRequires.js`](../examples/kubejs/by_method/TaskEditor/setRequires.js) — `TaskEditor setRequires(List<String> taskIds)`
+- [`TaskEditor/setRewardCommand.js`](../examples/kubejs/by_method/TaskEditor/setRewardCommand.js) — `TaskEditor setRewardCommand(String command)`
+- [`TaskEditor/setRewardItems.js`](../examples/kubejs/by_method/TaskEditor/setRewardItems.js) — `TaskEditor setRewardItems(List<String> itemIds)`
+- [`TaskEditor/setRewardXp.js`](../examples/kubejs/by_method/TaskEditor/setRewardXp.js) — `TaskEditor setRewardXp(int xp)`
+- [`TaskEditor/setSubmitItem.js`](../examples/kubejs/by_method/TaskEditor/setSubmitItem.js) — `TaskEditor setSubmitItem(String itemId, int count)` / `TaskEditor setSubmitItem(String itemId, int count, boolean consume)`
+- [`TaskEditor/setSubmitItems.js`](../examples/kubejs/by_method/TaskEditor/setSubmitItems.js) — `TaskEditor setSubmitItems(List<String> itemIds, int count, boolean consume)`
+- [`TaskEditor/setSubmitStack.js`](../examples/kubejs/by_method/TaskEditor/setSubmitStack.js) — `TaskEditor setSubmitStack(ItemStack stack, int count)` / `TaskEditor setSubmitStack(ItemStack stack, int count, boolean consume)`
+- [`TaskEditor/setSubmitTag.js`](../examples/kubejs/by_method/TaskEditor/setSubmitTag.js) — `TaskEditor setSubmitTag(String tagId, int count)` / `TaskEditor setSubmitTag(String tagId, int count, boolean consume)`
+- [`TaskEditor/setTitle.js`](../examples/kubejs/by_method/TaskEditor/setTitle.js) — `TaskEditor setTitle(String text)`
+- [`TaskEditor/setTitleComponent.js`](../examples/kubejs/by_method/TaskEditor/setTitleComponent.js) — `TaskEditor setTitleComponent(Component text)`
 
-`01` 中 `modifyTask` 演示了 getter 与常用 setter；全部 getter/setter 重载在 `02` 的总览条目任务页 `main_task` 回调里完整调用。
+## TaskView（18 个方法）
 
-| 方法 | 示例位置 / 说明 |
-| --- | --- |
-| `getId()` | `01` 修改前/后日志；`02` `main_task` 回调 |
-| `getTitle()` | 同上 |
-| `getDescription()` | 同上 |
-| `hasSubmit()` | 同上 |
-| `getSubmitCount()` | 同上 |
-| `isSubmitConsume()` | 同上 |
-| `getRequires()` | 同上 |
-| `getUnlockConditions()` | 同上 |
-| `getRewardXp()` | 同上 |
-| `getRewardCommand()` | 同上 |
-| `isHideWhenLocked()` | 同上 |
-| `isDirty()` | 同上 |
-| `setTitle(text)` | `01` `modifyTask`；`02` `main_task` |
-| `setTitleComponent(component)` | `02` `main_task`，使用 `Text.of(...)` |
-| `setDescription(text)` | `01` / `02` |
-| `setDescriptionComponent(component)` | `02` `main_task`，使用 `Text.of(...)` |
-| `setIcon(itemId)` | `02` `main_task` / `other_task` / `third_task` |
-| `setIconStack(stack)` | `02` `main_task`，使用 `Item.of('minecraft:oak_log')` |
-| `clearSubmit()` | `02` `other_task` / `third_task`，以及 `main_task` 中 `clearCompleteWhen` 前的演示 |
-| `setSubmitItem(itemId, count)` | `02` `main_task` 两参数重载 |
-| `setSubmitItem(itemId, count, consume)` | `01` `modifyTask`；`02` `main_task` 三参数重载 |
-| `setSubmitStack(stack, count)` | `02` `main_task` 两参数重载 |
-| `setSubmitStack(stack, count, consume)` | `02` `main_task` 三参数重载 |
-| `setSubmitTag(tagId, count)` | `02` `main_task` 两参数重载 |
-| `setSubmitTag(tagId, count, consume)` | `02` `main_task` 三参数重载 |
-| `setSubmitItems(itemIds, count, consume)` | `02` `main_task` |
-| `setRequires(taskIds)` | `02` `main_task` / `other_task` / `third_task` |
-| `addRequires(taskIds)` | `02` `main_task` |
-| `clearRequires()` | `02` `main_task` |
-| `addUnlockCondition(conditionId)` | `02` `main_task` / `other_task` |
-| `clearUnlockConditions()` | `02` `main_task` |
-| `clearAvailability()` | `02` `main_task` |
-| `clearCompleteWhen()` | `02` `main_task` |
-| `setCompleteWhenClick()` | `02` `other_task`（点击对勾完成）及 `lab_a/lab_b/lab_c/lab_reborn` |
-| `setCompleteWhenAdvancement(advancementId)` | `02` `main_task` |
-| `setCompleteWhenTask(taskId)` | `02` `main_task` / `third_task` |
-| `setCompleteWhenTasks(taskIds, requireAll)` | `02` `main_task`，`requireAll = true` 与 `false` 各调用一次 |
-| `setCompleteWhenCondition(conditionId)` | `02` `main_task` |
-| `setRewardItems(itemIds)` | `02` `main_task` / `other_task` |
-| `setRewardXp(xp)` | `01` `modifyTask`；`02` 多个任务 |
-| `setRewardCommand(command)` | `02` `main_task` / `other_task` |
-| `setHideWhenLocked(hideWhenLocked)` | `02` `main_task` / `other_task` |
-| `build()` | `02` `main_task` 末尾调用一次并注释说明由 API 自动调用 |
+- [`TaskView/getCompletionType.js`](../examples/kubejs/by_method/TaskView/getCompletionType.js) — `String getCompletionType()`
+- [`TaskView/getCompletionValue.js`](../examples/kubejs/by_method/TaskView/getCompletionValue.js) — `String getCompletionValue()`
+- [`TaskView/getDescription.js`](../examples/kubejs/by_method/TaskView/getDescription.js) — `String getDescription()`
+- [`TaskView/getIconItem.js`](../examples/kubejs/by_method/TaskView/getIconItem.js) — `String getIconItem()`
+- [`TaskView/getId.js`](../examples/kubejs/by_method/TaskView/getId.js) — `String getId()`
+- [`TaskView/getRequires.js`](../examples/kubejs/by_method/TaskView/getRequires.js) — `List<String> getRequires()`
+- [`TaskView/getRewardCommand.js`](../examples/kubejs/by_method/TaskView/getRewardCommand.js) — `String getRewardCommand()`
+- [`TaskView/getRewardItems.js`](../examples/kubejs/by_method/TaskView/getRewardItems.js) — `List<String> getRewardItems()`
+- [`TaskView/getRewardXp.js`](../examples/kubejs/by_method/TaskView/getRewardXp.js) — `int getRewardXp()`
+- [`TaskView/getSubmitCount.js`](../examples/kubejs/by_method/TaskView/getSubmitCount.js) — `int getSubmitCount()`
+- [`TaskView/getSubmitMode.js`](../examples/kubejs/by_method/TaskView/getSubmitMode.js) — `String getSubmitMode()`
+- [`TaskView/getSubmitValue.js`](../examples/kubejs/by_method/TaskView/getSubmitValue.js) — `String getSubmitValue()`
+- [`TaskView/getTitle.js`](../examples/kubejs/by_method/TaskView/getTitle.js) — `String getTitle()`
+- [`TaskView/getUnlockConditions.js`](../examples/kubejs/by_method/TaskView/getUnlockConditions.js) — `List<String> getUnlockConditions()`
+- [`TaskView/hasSubmit.js`](../examples/kubejs/by_method/TaskView/hasSubmit.js) — `boolean hasSubmit()`
+- [`TaskView/isHideWhenLocked.js`](../examples/kubejs/by_method/TaskView/isHideWhenLocked.js) — `boolean isHideWhenLocked()`
+- [`TaskView/isManualCompletion.js`](../examples/kubejs/by_method/TaskView/isManualCompletion.js) — `boolean isManualCompletion()`
+- [`TaskView/isSubmitConsume.js`](../examples/kubejs/by_method/TaskView/isSubmitConsume.js) — `boolean isSubmitConsume()`
 
-内部静态方法 `TaskEditor.create(ResourceLocation)` 不直接暴露给 KubeJS 脚本，示例通过 `page.addTask(...)` 获取 `TaskEditor`，未直接调用。
+## ConditionContext（6 个方法）
 
-## 3. `TaskView`
+- [`ConditionContext/getBookId.js`](../examples/kubejs/by_method/ConditionContext/getBookId.js) — `String getBookId()`
+- [`ConditionContext/getCategoryId.js`](../examples/kubejs/by_method/ConditionContext/getCategoryId.js) — `String getCategoryId()`
+- [`ConditionContext/getEntryId.js`](../examples/kubejs/by_method/ConditionContext/getEntryId.js) — `String getEntryId()`
+- [`ConditionContext/getPageNumber.js`](../examples/kubejs/by_method/ConditionContext/getPageNumber.js) — `int getPageNumber()`
+- [`ConditionContext/getType.js`](../examples/kubejs/by_method/ConditionContext/getType.js) — `String getType()`
+- [`ConditionContext/hasPage.js`](../examples/kubejs/by_method/ConditionContext/hasPage.js) — `boolean hasPage()`
 
-`01` 登录事件中查询内置任务 `modonomicon_tasks:gather_logs`，一次性调用全部 getter；`02` 查询 `kjsdemo:main_task` 再调用一遍。
+## ModonomiconBooks（16 个方法）
 
-| 方法 | 方法 | 方法 |
-| --- | --- | --- |
-| `getId()` | `getTitle()` | `getDescription()` |
-| `getIconItem()` | `hasSubmit()` | `getSubmitMode()` |
-| `getSubmitValue()` | `getSubmitCount()` | `isSubmitConsume()` |
-| `getRequires()` | `getUnlockConditions()` | `getCompletionType()` |
-| `getCompletionValue()` | `isManualCompletion()` | `isHideWhenLocked()` |
-| `getRewardItems()` | `getRewardXp()` | `getRewardCommand()` |
+- [`ModonomiconBooks/addBook.js`](../examples/kubejs/by_method/ModonomiconBooks/addBook.js) — `void addBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/addCategory.js`](../examples/kubejs/by_method/ModonomiconBooks/addCategory.js) — `void addCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
+- [`ModonomiconBooks/addEntry.js`](../examples/kubejs/by_method/ModonomiconBooks/addEntry.js) — `void addEntry(String bookIdRaw, String categoryIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
+- [`ModonomiconBooks/defineBook.js`](../examples/kubejs/by_method/ModonomiconBooks/defineBook.js) — `void defineBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/getBook.js`](../examples/kubejs/by_method/ModonomiconBooks/getBook.js) — `BookView getBook(String bookId)`
+- [`ModonomiconBooks/getBooks.js`](../examples/kubejs/by_method/ModonomiconBooks/getBooks.js) — `List<BookView> getBooks()`
+- [`ModonomiconBooks/getCategories.js`](../examples/kubejs/by_method/ModonomiconBooks/getCategories.js) — `List<CategoryView> getCategories(String bookId)`
+- [`ModonomiconBooks/getCategory.js`](../examples/kubejs/by_method/ModonomiconBooks/getCategory.js) — `CategoryView getCategory(String bookId, String categoryId)`
+- [`ModonomiconBooks/getEntries.js`](../examples/kubejs/by_method/ModonomiconBooks/getEntries.js) — `List<EntryView> getEntries(String bookId, @Nullable String categoryId)`
+- [`ModonomiconBooks/getEntry.js`](../examples/kubejs/by_method/ModonomiconBooks/getEntry.js) — `EntryView getEntry(String bookId, String entryId)`
+- [`ModonomiconBooks/modifyBook.js`](../examples/kubejs/by_method/ModonomiconBooks/modifyBook.js) — `void modifyBook(String bookIdRaw, Consumer<BookEditor> editor)`
+- [`ModonomiconBooks/modifyCategory.js`](../examples/kubejs/by_method/ModonomiconBooks/modifyCategory.js) — `void modifyCategory(String bookIdRaw, String categoryIdRaw, Consumer<CategoryEditor> editor)`
+- [`ModonomiconBooks/modifyEntry.js`](../examples/kubejs/by_method/ModonomiconBooks/modifyEntry.js) — `void modifyEntry(String bookIdRaw, String entryIdRaw, Consumer<EntryEditor> editor)`
+- [`ModonomiconBooks/removeBook.js`](../examples/kubejs/by_method/ModonomiconBooks/removeBook.js) — `void removeBook(String bookIdRaw)`
+- [`ModonomiconBooks/removeCategory.js`](../examples/kubejs/by_method/ModonomiconBooks/removeCategory.js) — `void removeCategory(String bookIdRaw, String categoryIdRaw)`
+- [`ModonomiconBooks/removeEntry.js`](../examples/kubejs/by_method/ModonomiconBooks/removeEntry.js) — `void removeEntry(String bookIdRaw, String entryIdRaw)`
 
-内部桥接 `TaskView.of(...)` 不直接调用。
+## BookEditor（27 个方法）
 
-## 4. `ConditionContext`
+- [`BookEditor/getId.js`](../examples/kubejs/by_method/BookEditor/getId.js) — `String getId()`
+- [`BookEditor/setAllowOpenBooksWithInvalidLinks.js`](../examples/kubejs/by_method/BookEditor/setAllowOpenBooksWithInvalidLinks.js) — `BookEditor setAllowOpenBooksWithInvalidLinks(boolean value)`
+- [`BookEditor/setAutoAddReadConditions.js`](../examples/kubejs/by_method/BookEditor/setAutoAddReadConditions.js) — `BookEditor setAutoAddReadConditions(boolean value)`
+- [`BookEditor/setBookContentTexture.js`](../examples/kubejs/by_method/BookEditor/setBookContentTexture.js) — `BookEditor setBookContentTexture(String texture)`
+- [`BookEditor/setBookOverviewTexture.js`](../examples/kubejs/by_method/BookEditor/setBookOverviewTexture.js) — `BookEditor setBookOverviewTexture(String texture)`
+- [`BookEditor/setCategoryButtonIconScale.js`](../examples/kubejs/by_method/BookEditor/setCategoryButtonIconScale.js) — `BookEditor setCategoryButtonIconScale(float scale)`
+- [`BookEditor/setCraftingTexture.js`](../examples/kubejs/by_method/BookEditor/setCraftingTexture.js) — `BookEditor setCraftingTexture(String texture)`
+- [`BookEditor/setCreativeTab.js`](../examples/kubejs/by_method/BookEditor/setCreativeTab.js) — `BookEditor setCreativeTab(String creativeTab)`
+- [`BookEditor/setCustomBookItem.js`](../examples/kubejs/by_method/BookEditor/setCustomBookItem.js) — `BookEditor setCustomBookItem(String itemId)`
+- [`BookEditor/setDefaultTextColor.js`](../examples/kubejs/by_method/BookEditor/setDefaultTextColor.js) — `BookEditor setDefaultTextColor(int argb)`
+- [`BookEditor/setDefaultTitleColor.js`](../examples/kubejs/by_method/BookEditor/setDefaultTitleColor.js) — `BookEditor setDefaultTitleColor(int argb)`
+- [`BookEditor/setDescription.js`](../examples/kubejs/by_method/BookEditor/setDescription.js) — `BookEditor setDescription(String description)`
+- [`BookEditor/setDisplayMode.js`](../examples/kubejs/by_method/BookEditor/setDisplayMode.js) — `BookEditor setDisplayMode(String mode)`
+- [`BookEditor/setFont.js`](../examples/kubejs/by_method/BookEditor/setFont.js) — `BookEditor setFont(String fontId)`
+- [`BookEditor/setFrameTexture.js`](../examples/kubejs/by_method/BookEditor/setFrameTexture.js) — `BookEditor setFrameTexture(String texture)`
+- [`BookEditor/setGenerateBookItem.js`](../examples/kubejs/by_method/BookEditor/setGenerateBookItem.js) — `BookEditor setGenerateBookItem(boolean generate)`
+- [`BookEditor/setModel.js`](../examples/kubejs/by_method/BookEditor/setModel.js) — `BookEditor setModel(String model)`
+- [`BookEditor/setName.js`](../examples/kubejs/by_method/BookEditor/setName.js) — `BookEditor setName(String name)`
+- [`BookEditor/setPageDisplayMode.js`](../examples/kubejs/by_method/BookEditor/setPageDisplayMode.js) — `BookEditor setPageDisplayMode(String mode)`
+- [`BookEditor/setSinglePageTexture.js`](../examples/kubejs/by_method/BookEditor/setSinglePageTexture.js) — `BookEditor setSinglePageTexture(String texture)`
+- [`BookEditor/setTextOffsetHeight.js`](../examples/kubejs/by_method/BookEditor/setTextOffsetHeight.js) — `BookEditor setTextOffsetHeight(int height)`
+- [`BookEditor/setTextOffsetWidth.js`](../examples/kubejs/by_method/BookEditor/setTextOffsetWidth.js) — `BookEditor setTextOffsetWidth(int width)`
+- [`BookEditor/setTextOffsetX.js`](../examples/kubejs/by_method/BookEditor/setTextOffsetX.js) — `BookEditor setTextOffsetX(int x)`
+- [`BookEditor/setTextOffsetY.js`](../examples/kubejs/by_method/BookEditor/setTextOffsetY.js) — `BookEditor setTextOffsetY(int y)`
+- [`BookEditor/setTextOffsets.js`](../examples/kubejs/by_method/BookEditor/setTextOffsets.js) — `BookEditor setTextOffsets(int x, int y, int width, int height)`
+- [`BookEditor/setTooltip.js`](../examples/kubejs/by_method/BookEditor/setTooltip.js) — `BookEditor setTooltip(String tooltip)`
+- [`BookEditor/setTurnPageSound.js`](../examples/kubejs/by_method/BookEditor/setTurnPageSound.js) — `BookEditor setTurnPageSound(String soundId)`
 
-在 `01` 注册 `kjsdemo:task_level_ten` 的 `(player, ctx) => ...` 回调中逐一读取：
+## CategoryEditor（18 个方法）
 
-`getType()`、`getBookId()`、`getCategoryId()`、`getEntryId()`、`getPageNumber()`、`hasPage()`。
+- [`CategoryEditor/clearEntryToOpen.js`](../examples/kubejs/by_method/CategoryEditor/clearEntryToOpen.js) — `CategoryEditor clearEntryToOpen()`
+- [`CategoryEditor/getCondition.js`](../examples/kubejs/by_method/CategoryEditor/getCondition.js) — `BookCondition getCondition()`
+- [`CategoryEditor/getId.js`](../examples/kubejs/by_method/CategoryEditor/getId.js) — `String getId()`
+- [`CategoryEditor/getName.js`](../examples/kubejs/by_method/CategoryEditor/getName.js) — `String getName()`
+- [`CategoryEditor/setBackground.js`](../examples/kubejs/by_method/CategoryEditor/setBackground.js) — `CategoryEditor setBackground(String texture)`
+- [`CategoryEditor/setBackgroundSize.js`](../examples/kubejs/by_method/CategoryEditor/setBackgroundSize.js) — `CategoryEditor setBackgroundSize(int width, int height)`
+- [`CategoryEditor/setBackgroundTextureZoomMultiplier.js`](../examples/kubejs/by_method/CategoryEditor/setBackgroundTextureZoomMultiplier.js) — `CategoryEditor setBackgroundTextureZoomMultiplier(float multiplier)`
+- [`CategoryEditor/setDescription.js`](../examples/kubejs/by_method/CategoryEditor/setDescription.js) — `CategoryEditor setDescription(String description)`
+- [`CategoryEditor/setDisplayMode.js`](../examples/kubejs/by_method/CategoryEditor/setDisplayMode.js) — `CategoryEditor setDisplayMode(String mode)`
+- [`CategoryEditor/setEntryTextures.js`](../examples/kubejs/by_method/CategoryEditor/setEntryTextures.js) — `CategoryEditor setEntryTextures(String texture)`
+- [`CategoryEditor/setEntryToOpen.js`](../examples/kubejs/by_method/CategoryEditor/setEntryToOpen.js) — `CategoryEditor setEntryToOpen(String entryId)`
+- [`CategoryEditor/setIconItem.js`](../examples/kubejs/by_method/CategoryEditor/setIconItem.js) — `CategoryEditor setIconItem(String itemId)`
+- [`CategoryEditor/setIconTexture.js`](../examples/kubejs/by_method/CategoryEditor/setIconTexture.js) — `CategoryEditor setIconTexture(String texture, int width, int height)`
+- [`CategoryEditor/setMaxScroll.js`](../examples/kubejs/by_method/CategoryEditor/setMaxScroll.js) — `CategoryEditor setMaxScroll(int x, int y)`
+- [`CategoryEditor/setName.js`](../examples/kubejs/by_method/CategoryEditor/setName.js) — `CategoryEditor setName(String name)`
+- [`CategoryEditor/setOpenEntryToOpenOnlyOnce.js`](../examples/kubejs/by_method/CategoryEditor/setOpenEntryToOpenOnlyOnce.js) — `CategoryEditor setOpenEntryToOpenOnlyOnce(boolean value)`
+- [`CategoryEditor/setShowCategoryButton.js`](../examples/kubejs/by_method/CategoryEditor/setShowCategoryButton.js) — `CategoryEditor setShowCategoryButton(boolean show)`
+- [`CategoryEditor/setSortNumber.js`](../examples/kubejs/by_method/CategoryEditor/setSortNumber.js) — `CategoryEditor setSortNumber(int sortNumber)`
 
-内部桥接 `ConditionContext.from(...)` 不直接调用。
+## EntryEditor（29 个方法）
 
-## 5. `ModonomiconBooks` / `Modonomicon`（`BookApi`）
+- [`EntryEditor/addEmptyPage.js`](../examples/kubejs/by_method/EntryEditor/addEmptyPage.js) — `EntryEditor addEmptyPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addImagePage.js`](../examples/kubejs/by_method/EntryEditor/addImagePage.js) — `EntryEditor addImagePage(Consumer<PageEditor> config)`
+- [`EntryEditor/addPageJson.js`](../examples/kubejs/by_method/EntryEditor/addPageJson.js) — `EntryEditor addPageJson(String pageJson)`
+- [`EntryEditor/addSpotlightPage.js`](../examples/kubejs/by_method/EntryEditor/addSpotlightPage.js) — `EntryEditor addSpotlightPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addTaskPage.js`](../examples/kubejs/by_method/EntryEditor/addTaskPage.js) — `EntryEditor addTaskPage(Consumer<PageEditor> config)`
+- [`EntryEditor/addTextPage.js`](../examples/kubejs/by_method/EntryEditor/addTextPage.js) — `EntryEditor addTextPage(Consumer<PageEditor> config)`
+- [`EntryEditor/clearPages.js`](../examples/kubejs/by_method/EntryEditor/clearPages.js) — `EntryEditor clearPages()`
+- [`EntryEditor/clearParents.js`](../examples/kubejs/by_method/EntryEditor/clearParents.js) — `EntryEditor clearParents()`
+- [`EntryEditor/editPage.js`](../examples/kubejs/by_method/EntryEditor/editPage.js) — `EntryEditor editPage(int index, Consumer<PageEditor> config)`
+- [`EntryEditor/getCondition.js`](../examples/kubejs/by_method/EntryEditor/getCondition.js) — `BookCondition getCondition()`
+- [`EntryEditor/getId.js`](../examples/kubejs/by_method/EntryEditor/getId.js) — `String getId()`
+- [`EntryEditor/getName.js`](../examples/kubejs/by_method/EntryEditor/getName.js) — `String getName()`
+- [`EntryEditor/getPageCount.js`](../examples/kubejs/by_method/EntryEditor/getPageCount.js) — `int getPageCount()`
+- [`EntryEditor/getPageTypes.js`](../examples/kubejs/by_method/EntryEditor/getPageTypes.js) — `List<String> getPageTypes()`
+- [`EntryEditor/insertPage.js`](../examples/kubejs/by_method/EntryEditor/insertPage.js) — `EntryEditor insertPage(int index, String pageJson)`
+- [`EntryEditor/removePage.js`](../examples/kubejs/by_method/EntryEditor/removePage.js) — `EntryEditor removePage(int index)`
+- [`EntryEditor/setBackgroundIndices.js`](../examples/kubejs/by_method/EntryEditor/setBackgroundIndices.js) — `EntryEditor setBackgroundIndices(int u, int v)`
+- [`EntryEditor/setDescription.js`](../examples/kubejs/by_method/EntryEditor/setDescription.js) — `EntryEditor setDescription(String description)`
+- [`EntryEditor/setHideWhileLocked.js`](../examples/kubejs/by_method/EntryEditor/setHideWhileLocked.js) — `EntryEditor setHideWhileLocked(boolean value)`
+- [`EntryEditor/setIconItem.js`](../examples/kubejs/by_method/EntryEditor/setIconItem.js) — `EntryEditor setIconItem(String itemId)`
+- [`EntryEditor/setIconTexture.js`](../examples/kubejs/by_method/EntryEditor/setIconTexture.js) — `EntryEditor setIconTexture(String texture, int width, int height)`
+- [`EntryEditor/setName.js`](../examples/kubejs/by_method/EntryEditor/setName.js) — `EntryEditor setName(String name)`
+- [`EntryEditor/setParent.js`](../examples/kubejs/by_method/EntryEditor/setParent.js) — `EntryEditor setParent(String parentEntryId)`
+- [`EntryEditor/setParents.js`](../examples/kubejs/by_method/EntryEditor/setParents.js) — `EntryEditor setParents(List<String> parentEntryIds)`
+- [`EntryEditor/setPosition.js`](../examples/kubejs/by_method/EntryEditor/setPosition.js) — `EntryEditor setPosition(int x, int y)`
+- [`EntryEditor/setShowWhenAnyParentUnlocked.js`](../examples/kubejs/by_method/EntryEditor/setShowWhenAnyParentUnlocked.js) — `EntryEditor setShowWhenAnyParentUnlocked(boolean value)`
+- [`EntryEditor/setSortNumber.js`](../examples/kubejs/by_method/EntryEditor/setSortNumber.js) — `EntryEditor setSortNumber(int sortNumber)`
+- [`EntryEditor/setX.js`](../examples/kubejs/by_method/EntryEditor/setX.js) — `EntryEditor setX(int x)`
+- [`EntryEditor/setY.js`](../examples/kubejs/by_method/EntryEditor/setY.js) — `EntryEditor setY(int y)`
 
-| 方法 | 示例位置 / 说明 |
-| --- | --- |
-| `getBooks()` | `02` 登录事件查询 |
-| `getBook(bookId)` | `02` 登录事件查询 `kjsdemo:all_api`，覆盖 `BookView` 全部 getter |
-| `getCategories(bookId)` | `02` 通过别名 `Modonomicon.getCategories(...)` 调用 |
-| `getCategory(bookId, categoryId)` | `02` 登录事件查询 `basics`，覆盖 `CategoryView` 全部 getter |
-| `getEntries(bookId, categoryId)` | `02` 分别传 `null` 与 `'basics'` 调用 |
-| `getEntry(bookId, entryId)` | `02` 查询 `basics/overview`，覆盖 `EntryView` 全部 getter |
-| `addBook(bookId, editor)` | `02` 创建临时书 `kjsdemo:crud_lab` |
-| `defineBook(bookId, editor)` | `02` 创建主示例书 `kjsdemo:all_api` |
-| `modifyBook(bookId, editor)` | `02` 修改 `kjsdemo:crud_lab` 书名与 tooltip |
-| `removeBook(bookId)` | `02` 清理 `kjsdemo:crud_lab` |
-| `addCategory(bookId, categoryId, editor)` | `02` 主书 `basics` / `conditions` 章节，以及临时书 `lab_cat` |
-| `modifyCategory(bookId, categoryId, editor)` | `02` 修改临时书 `lab_cat` 描述 |
-| `removeCategory(bookId, categoryId)` | `02` 删除临时书 `lab_cat` |
-| `addEntry(bookId, categoryId, entryId, editor)` | `02` 主书各条目，以及临时书 `lab_cat/lab_entry` |
-| `modifyEntry(bookId, entryId, editor)` | `02` 页面实验室、任务实验室、总览 JSON 页编辑，以及临时条目修改 |
-| `removeEntry(bookId, entryId)` | `02` 删除临时书 `lab_cat/lab_entry` |
+## PageEditor（18 个方法）
 
-## 6. `BookEditor`
+- [`PageEditor/addTask.js`](../examples/kubejs/by_method/PageEditor/addTask.js) — `PageEditor addTask(String taskId, Consumer<TaskEditor> config)`
+- [`PageEditor/clearTasks.js`](../examples/kubejs/by_method/PageEditor/clearTasks.js) — `PageEditor clearTasks()`
+- [`PageEditor/editTask.js`](../examples/kubejs/by_method/PageEditor/editTask.js) — `PageEditor editTask(int index, Consumer<TaskEditor> config)`
+- [`PageEditor/getAnchor.js`](../examples/kubejs/by_method/PageEditor/getAnchor.js) — `String getAnchor()`
+- [`PageEditor/getCondition.js`](../examples/kubejs/by_method/PageEditor/getCondition.js) — `BookCondition getCondition()`
+- [`PageEditor/getTaskCount.js`](../examples/kubejs/by_method/PageEditor/getTaskCount.js) — `int getTaskCount()`
+- [`PageEditor/getType.js`](../examples/kubejs/by_method/PageEditor/getType.js) — `String getType()`
+- [`PageEditor/removeTask.js`](../examples/kubejs/by_method/PageEditor/removeTask.js) — `PageEditor removeTask(int index)`
+- [`PageEditor/setAnchor.js`](../examples/kubejs/by_method/PageEditor/setAnchor.js) — `PageEditor setAnchor(String anchor)`
+- [`PageEditor/setBorder.js`](../examples/kubejs/by_method/PageEditor/setBorder.js) — `PageEditor setBorder(boolean border)`
+- [`PageEditor/setEditorId.js`](../examples/kubejs/by_method/PageEditor/setEditorId.js) — `PageEditor setEditorId(String editorId)`
+- [`PageEditor/setImages.js`](../examples/kubejs/by_method/PageEditor/setImages.js) — `PageEditor setImages(List<String> imageIds)`
+- [`PageEditor/setShowTitleSeparator.js`](../examples/kubejs/by_method/PageEditor/setShowTitleSeparator.js) — `PageEditor setShowTitleSeparator(boolean value)`
+- [`PageEditor/setSpotlightItem.js`](../examples/kubejs/by_method/PageEditor/setSpotlightItem.js) — `PageEditor setSpotlightItem(String itemId)`
+- [`PageEditor/setText.js`](../examples/kubejs/by_method/PageEditor/setText.js) — `PageEditor setText(String text)`
+- [`PageEditor/setTitle.js`](../examples/kubejs/by_method/PageEditor/setTitle.js) — `PageEditor setTitle(String title)`
+- [`PageEditor/setUseLegacyRendering.js`](../examples/kubejs/by_method/PageEditor/setUseLegacyRendering.js) — `PageEditor setUseLegacyRendering(boolean value)`
+- [`PageEditor/setUseMarkdownTitle.js`](../examples/kubejs/by_method/PageEditor/setUseMarkdownTitle.js) — `PageEditor setUseMarkdownTitle(boolean value)`
 
-全部在 `02` · `defineBook('kjsdemo:all_api', book => ...)` 中调用；`getId()` 另在 `addBook` 回调中调用一次。
+## BaseEditor（13 个方法）
 
-- 读取：`getId()`
-- 基础信息：`setName(name)`、`setDescription(description)`、`setTooltip(tooltip)`、`setCreativeTab(creativeTab)`、`setModel(model)`、`setGenerateBookItem(generate)`、`setCustomBookItem(itemId)`（先设为 `modonomicon_tasks:guide_book`，再传 `null` 清除）
-- 字体与纹理：`setFont(fontId)`、`setBookOverviewTexture(texture)`、`setFrameTexture(texture)`、`setBookContentTexture(texture)`、`setCraftingTexture(texture)`、`setTurnPageSound(soundId)`、`setSinglePageTexture(texture)`
-- 颜色与按钮：`setDefaultTitleColor(argb)`、`setDefaultTextColor(argb)`、`setCategoryButtonIconScale(scale)`、`setAutoAddReadConditions(value)`
-- 显示模式：`setDisplayMode(mode)`（`index` → `node`）、`setPageDisplayMode(mode)`（`single_page` → `double_page`）
-- 其他：`setAllowOpenBooksWithInvalidLinks(value)`、`setTextOffsets(x, y, width, height)`、`setTextOffsetX(x)`、`setTextOffsetY(y)`、`setTextOffsetWidth(width)`、`setTextOffsetHeight(height)`
+- [`BaseEditor/clearCondition.js`](../examples/kubejs/by_method/BaseEditor/clearCondition.js) — `BaseEditor clearCondition()`
+- [`BaseEditor/getCondition.js`](../examples/kubejs/by_method/BaseEditor/getCondition.js) — `abstract BookCondition getCondition()`
+- [`BaseEditor/getContextId.js`](../examples/kubejs/by_method/BaseEditor/getContextId.js) — `String getContextId()`
+- [`BaseEditor/setConditionAdvancement.js`](../examples/kubejs/by_method/BaseEditor/setConditionAdvancement.js) — `BaseEditor setConditionAdvancement(String advancementId)`
+- [`BaseEditor/setConditionAllTasksCompleted.js`](../examples/kubejs/by_method/BaseEditor/setConditionAllTasksCompleted.js) — `BaseEditor setConditionAllTasksCompleted(List<String> taskIds)`
+- [`BaseEditor/setConditionAnyTasksCompleted.js`](../examples/kubejs/by_method/BaseEditor/setConditionAnyTasksCompleted.js) — `BaseEditor setConditionAnyTasksCompleted(List<String> taskIds)`
+- [`BaseEditor/setConditionEntryRead.js`](../examples/kubejs/by_method/BaseEditor/setConditionEntryRead.js) — `BaseEditor setConditionEntryRead(String entryId)`
+- [`BaseEditor/setConditionEntryUnlocked.js`](../examples/kubejs/by_method/BaseEditor/setConditionEntryUnlocked.js) — `BaseEditor setConditionEntryUnlocked(String entryId)`
+- [`BaseEditor/setConditionJson.js`](../examples/kubejs/by_method/BaseEditor/setConditionJson.js) — `BaseEditor setConditionJson(String conditionJson)`
+- [`BaseEditor/setConditionKjs.js`](../examples/kubejs/by_method/BaseEditor/setConditionKjs.js) — `BaseEditor setConditionKjs(String conditionId)`
+- [`BaseEditor/setConditionModLoaded.js`](../examples/kubejs/by_method/BaseEditor/setConditionModLoaded.js) — `BaseEditor setConditionModLoaded(String modId)`
+- [`BaseEditor/setConditionTaskCompleted.js`](../examples/kubejs/by_method/BaseEditor/setConditionTaskCompleted.js) — `BaseEditor setConditionTaskCompleted(String taskId)`
+- [`BaseEditor/setConditionTrue.js`](../examples/kubejs/by_method/BaseEditor/setConditionTrue.js) — `BaseEditor setConditionTrue()`
 
-## 7. `CategoryEditor`
+## BookView（4 个方法）
 
-`02` · `addCategory('kjsdemo:all_api', 'basics', category => ...)` 中调用全部方法：
+- [`BookView/getCategoryIds.js`](../examples/kubejs/by_method/BookView/getCategoryIds.js) — `List<String> getCategoryIds()`
+- [`BookView/getId.js`](../examples/kubejs/by_method/BookView/getId.js) — `String getId()`
+- [`BookView/getName.js`](../examples/kubejs/by_method/BookView/getName.js) — `String getName()`
+- [`BookView/getTooltip.js`](../examples/kubejs/by_method/BookView/getTooltip.js) — `String getTooltip()`
 
-- 读取：`getId()`、`getName()`、`getCondition()`
-- 内容与图标：`setName(name)`、`setDescription(description)`、`setIconItem(itemId)`、`setIconTexture(texture, width, height)`
-- 排序与显示：`setSortNumber(sortNumber)`、`setDisplayMode(mode)`（`index` → `node`）
-- 背景与滚动：`setBackground(texture)`、`setBackgroundSize(width, height)`、`setMaxScroll(x, y)`、`setBackgroundTextureZoomMultiplier(multiplier)`、`setEntryTextures(texture)`
-- 入口行为：`setShowCategoryButton(show)`、`setEntryToOpen(entryId)`、`clearEntryToOpen()`、`setOpenEntryToOpenOnlyOnce(value)`
-- 继承自 `BaseEditor` 的条件方法见第 10 节（在 `basics` 章节回调中全部调用）
+## CategoryView（4 个方法）
 
-## 8. `EntryEditor`
+- [`CategoryView/getEntryIds.js`](../examples/kubejs/by_method/CategoryView/getEntryIds.js) — `List<String> getEntryIds()`
+- [`CategoryView/getId.js`](../examples/kubejs/by_method/CategoryView/getId.js) — `String getId()`
+- [`CategoryView/getName.js`](../examples/kubejs/by_method/CategoryView/getName.js) — `String getName()`
+- [`CategoryView/getSortNumber.js`](../examples/kubejs/by_method/CategoryView/getSortNumber.js) — `int getSortNumber()`
 
-`02` 中分散在 `basics/overview`、`basics/conditions`、`basics/page_ops_lab`、`basics/task_lab` 及临时书 `lab_cat/lab_entry` 的创建/修改回调中：
+## EntryView（8 个方法）
 
-- 读取：`getId()`、`getName()`、`getCondition()`
-- 基本字段：`setName(name)`、`setDescription(description)`、`setIconItem(itemId)`、`setIconTexture(texture, width, height)`
-- 位置与排序：`setPosition(x, y)`、`setX(x)`、`setY(y)`、`setSortNumber(sortNumber)`、`setBackgroundIndices(u, v)`
-- 锁定与父条目：`setHideWhileLocked(value)`、`setShowWhenAnyParentUnlocked(value)`、`setParents(parentEntryIds)`、`setParent(parentEntryId)`、`clearParents()`
-- 页面查询：`getPageCount()`、`getPageTypes()`
-- 添加页面：`addTextPage(config)`、`addTaskPage(config)`、`addSpotlightPage(config)`、`addImagePage(config)`、`addEmptyPage(config)`、`addPageJson(pageJson)`
-- 页面编辑：`editPage(index, config)`（总览 JSON 页 + 页面实验室）、`insertPage(index, pageJson)`、`removePage(index)`、`clearPages()`
-- 继承自 `BaseEditor` 的条件方法见第 10 节（在 `basics/conditions` 条目回调中全部调用）
+- [`EntryView/getCategoryId.js`](../examples/kubejs/by_method/EntryView/getCategoryId.js) — `String getCategoryId()`
+- [`EntryView/getDescription.js`](../examples/kubejs/by_method/EntryView/getDescription.js) — `String getDescription()`
+- [`EntryView/getId.js`](../examples/kubejs/by_method/EntryView/getId.js) — `String getId()`
+- [`EntryView/getName.js`](../examples/kubejs/by_method/EntryView/getName.js) — `String getName()`
+- [`EntryView/getPageTypes.js`](../examples/kubejs/by_method/EntryView/getPageTypes.js) — `List<String> getPageTypes()`
+- [`EntryView/getSortNumber.js`](../examples/kubejs/by_method/EntryView/getSortNumber.js) — `int getSortNumber()`
+- [`EntryView/getX.js`](../examples/kubejs/by_method/EntryView/getX.js) — `int getX()`
+- [`EntryView/getY.js`](../examples/kubejs/by_method/EntryView/getY.js) — `int getY()`
 
-## 9. `PageEditor`
-
-`02` 中各页面/任务回调中调用：
-
-- 通用：`getType()`、`getAnchor()`、`setAnchor(anchor)`、`setTitle(title)`、`setText(text)`、`setUseMarkdownTitle(value)`、`setShowTitleSeparator(value)`、`getCondition()`
-- 任务页：`getTaskCount()`、`setEditorId(editorId)`、`addTask(taskId, config)`、`editTask(index, config)`、`removeTask(index)`、`clearTasks()`
-- 聚焦页：`setSpotlightItem(itemId)`
-- 图片页：`setImages(imageIds)`、`setBorder(border)`、`setUseLegacyRendering(value)`
-- 继承自 `BaseEditor` 的条件方法见第 10 节（在 `conditions` 条目的首个文本页回调中全部调用）
-
-## 10. `BaseEditor`（CategoryEditor / EntryEditor / PageEditor 共用）
-
-以下 13 个方法在 `CategoryEditor`（`basics` 章节）、`EntryEditor`（`basics/conditions` 条目）、`PageEditor`（`conditions` 条目首文本页）三种编辑器回调中各完整调用一遍：
-
-| 方法 | 说明 |
-| --- | --- |
-| `getCondition()` | 读取当前条件 |
-| `getContextId()` | 读取相对 ID 解析上下文 |
-| `clearCondition()` | 清除条件（`modonomicon:none`） |
-| `setConditionTrue()` | 始终为真（`modonomicon:true`） |
-| `setConditionKjs(conditionId)` | 引用 `registerCondition` 注册的 KJS 条件 |
-| `setConditionTaskCompleted(taskId)` | 要求指定任务已完成 |
-| `setConditionAllTasksCompleted(taskIds)` | 要求全部任务已完成 |
-| `setConditionAnyTasksCompleted(taskIds)` | 要求任意任务已完成 |
-| `setConditionAdvancement(advancementId)` | 要求已获得进度 |
-| `setConditionEntryUnlocked(entryId)` | 要求条目已解锁 |
-| `setConditionEntryRead(entryId)` | 要求条目已阅读 |
-| `setConditionModLoaded(modId)` | 要求模组已加载 |
-| `setConditionJson(conditionJson)` | 原生 Modonomicon 条件 JSON 字符串 |
-
-> 条件 setter 返回 `BaseEditor`，示例中均为独立语句调用，避免在条件 setter 后链式调用子类专属方法（文档也建议如此）。
-
-## 11. 只读视图
-
-| 视图 | 方法 | 示例位置 |
-| --- | --- | --- |
-| `BookView` | `getId()`、`getName()`、`getTooltip()`、`getCategoryIds()` | `02` 登录事件查询 `kjsdemo:all_api` |
-| `CategoryView` | `getId()`、`getName()`、`getSortNumber()`、`getEntryIds()` | `02` 登录事件查询 `basics` |
-| `EntryView` | `getId()`、`getCategoryId()`、`getName()`、`getDescription()`、`getX()`、`getY()`、`getSortNumber()`、`getPageTypes()` | `02` 登录事件查询 `basics/overview` |
-
-## 12. 内部桥接方法（无需直接调用）
-
-以下方法属于模组内部桥接，KubeJS 脚本不会直接实例化这些类，因此示例不直接调用：
-
-- `TaskEditor.create(ResourceLocation)`：由 `PageEditor.addTask` 内部调用
-- `TaskView.of(TaskDefinition)`：由 `ModonomiconTasks.getTasks/getTask` 内部调用
-- `ConditionContext.from(...)`：由条件评估系统内部构造
-- `TaskEditor.build()`：虽然公开且示例在 `main_task` 中调用了一次作展示，但正常由 `addTask/editTask/modifyTask` 自动调用，脚本无需手动使用返回值
