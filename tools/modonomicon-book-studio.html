@@ -182,6 +182,9 @@ textarea.inp{resize:vertical; min-height:82px; line-height:1.6}
 .native-controls label{display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
 .native-controls select{font-family:inherit; font-size:11px; padding:3px 22px 3px 7px; border-radius:6px; border:1px solid #6a5438; background:#2b2118; color:#f4e4c6; outline:none}
 .native-controls input[type=checkbox]{accent-color:#d6a24a; width:13px; height:13px; margin:0}
+.native-controls .nc-edit{font-family:inherit; font-size:11px; padding:3px 9px; border-radius:6px; border:1px solid #8f7241; background:#3b2c1b; color:#ffe4b0; cursor:pointer; white-space:nowrap}
+.native-controls .nc-edit:hover{background:#4b3924; border-color:#d6a24a; color:#fff1d0}
+.focus-flash{outline:2px solid #d3a24a !important; outline-offset:2px; box-shadow:0 0 0 4px rgba(211,162,74,.25) !important; border-radius:6px}
 .native-controls .nc-hint{font-size:10px; color:#bca986; margin-left:auto}
 .native-stage{position:relative; display:flex; justify-content:center; align-items:center; padding:10px; background:radial-gradient(ellipse at 50% 40%,#2c241b 0%,#14100c 78%); border:1px solid #5d4932; border-radius:12px; box-shadow:inset 0 0 36px rgba(0,0,0,.5), 0 8px 20px rgba(10,7,4,.35); overflow:hidden}
 .native-stage canvas{display:block; width:100%; height:auto; background:#0d0c0b; image-rendering:auto; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.55); user-select:none}
@@ -939,10 +942,10 @@ function renderPageEditor() {
   }
 
   if (type === 'task') {
+    html += renderSidebarEditor(page);
     html += '<div class="section"><h2><span>任务列表（' + page.tasks.length + '）</span></h2>';
     page.tasks.forEach((t, ti) => { html += renderTaskCard(t, ti); });
     html += '<div class="btn-row"><button class="btn accent" data-action="add-task"><span>＋ 添加任务</span></button><span class="hint"><span>同一任务页可包含多个任务，底部提示行点击可循环切换。</span></span></div></div>';
-    html += renderSidebarEditor(page);
   }
 
   if (type !== 'raw') {
@@ -953,8 +956,8 @@ function renderPageEditor() {
 }
 function renderSidebarEditor(page) {
   const sb = page.sidebar || (page.sidebar = defaultSidebar());
-  let html = '<div class="section"><h2><span>任务页右侧栏（' + sb.entries.length + '）</span></h2>'
-    + '<div class="hint-box" style="margin-bottom:10px"><span>任务页打开时书页右边缘会出现小标签；点击标签展开/收起右侧栏，栏内可用滚轮滚动，链接可跳转到指定条目页或锚点页。对应数据包 JSON 的 <code>sidebar</code> 字段及 KJS 的 <code>setSidebarTitle / addSidebarText / addSidebarData / addSidebarLink / addSidebarLinkAnchor</code> 方法。</span></div>'
+  let html = '<div class="section" id="sidebarEditor"><h2><span>任务页右侧栏（' + sb.entries.length + '）</span></h2>'
+    + '<div class="hint-box" style="margin-bottom:10px"><span>任务页打开时书页右边缘会出现小标签；点击标签展开/收起右侧栏，栏内可用滚轮滚动，链接可跳转到指定条目页或锚点页。在下方表单中编辑侧栏标题与条目；也可以直接点击右侧预览中的侧栏文字跳到这里编辑。对应数据包 JSON 的 <code>sidebar</code> 字段及 KJS 的 <code>setSidebarTitle / addSidebarText / addSidebarData / addSidebarLink / addSidebarLinkAnchor</code> 方法。</span></div>'
     + '<div class="grid2">'
     + textField('侧栏标题', sb.title || '', 'data-scope="sidebar" data-field="title"', { hint: '留空时显示默认标题「任务资料」' })
     + checkField('首次打开默认展开', !!sb.openByDefault, 'data-scope="sidebar" data-field="openByDefault"')
@@ -1556,7 +1559,7 @@ class NativeStage {
     canvas.addEventListener('click', e => {
       this.updateMouse(e);
       const hit = this.hitAt(this.mx, this.my);
-      if (hit && hit.onClick) hit.onClick();
+      if (hit && hit.onClick) hit.onClick(e);
     });
     canvas.addEventListener('wheel', e => {
       if (this.handleSidebarWheel(e)) e.preventDefault();
@@ -1781,6 +1784,8 @@ class NativeStage {
       NP.drawString(ctx, fittedTitle, panel.x + 7, panel.y + 6, '#4D3A23', {});
       // panel blocker consumes clicks on non-link content so the book below never turns/closes
       this.addHotspot({ x: panel.x, y: panel.y, w: panel.w, h: panel.h });
+      // studio helper: clicking the title jumps to the sidebar title field in the form
+      this.addHotspot({ x: panel.x + 2, y: panel.y + 2, w: Math.max(8, panel.w - 22), h: 18, onClick: () => focusSidebarEditor('title') });
       // close button: original Modonomicon exit sprite from book_content.png
       const closeHover = this.isHover(close.x, close.y, close.w, close.h);
       NP.blitKey(ctx, 'book_content', 350 + (closeHover ? 12 : 0), 0, 12, 12, close.x, close.y, 12, 12);
@@ -1796,8 +1801,10 @@ class NativeStage {
       ctx.save();
       ctx.beginPath(); ctx.rect(body.x, body.y, body.w, body.h); ctx.clip();
       let y = body.y - (st.scroll || 0);
-      for (const entry of sidebar.entries) {
+      for (let sei = 0; sei < sidebar.entries.length; sei++) {
+        const entry = sidebar.entries[sei];
         if (!entry) continue;
+        const entryTop = y;
         if (entry.type === 'text') {
           if (String(entry.label || '').trim()) {
             for (const line of npWrapTextWidth(entry.label, textWidth)) {
@@ -1813,6 +1820,18 @@ class NativeStage {
             }
           }
           y += 6;
+          // studio helper: click text/data row to edit that entry in the form
+          const tRect = { x: textX - 2, y: entryTop - 1, w: textWidth + 4, h: y - entryTop };
+          const tvx = Math.max(tRect.x, body.x), tvy = Math.max(tRect.y, body.y);
+          const tvw = Math.min(tRect.x + tRect.w, body.x + body.w) - tvx;
+          const tvh = Math.min(tRect.y + tRect.h, body.y + body.h) - tvy;
+          if (tvw > 0 && tvh > 0) {
+            this.addHotspot({
+              x: tvx, y: tvy, w: tvw, h: tvh,
+              onClick: () => focusSidebarEditor('auto', sei),
+              tooltip: () => [{ text: '点击编辑侧栏内容', color: '#aaaaaa' }]
+            });
+          }
         } else if (entry.type === 'data') {
           if (String(entry.label || '').trim()) {
             for (const line of npWrapTextWidth(entry.label, textWidth)) {
@@ -1827,6 +1846,17 @@ class NativeStage {
             }
           }
           y += 5;
+          const dRect = { x: textX - 2, y: entryTop - 1, w: textWidth + 4, h: y - entryTop };
+          const dvx = Math.max(dRect.x, body.x), dvy = Math.max(dRect.y, body.y);
+          const dvw = Math.min(dRect.x + dRect.w, body.x + body.w) - dvx;
+          const dvh = Math.min(dRect.y + dRect.h, body.y + body.h) - dvy;
+          if (dvw > 0 && dvh > 0) {
+            this.addHotspot({
+              x: dvx, y: dvy, w: dvw, h: dvh,
+              onClick: () => focusSidebarEditor('auto', sei),
+              tooltip: () => [{ text: '点击编辑侧栏内容', color: '#aaaaaa' }]
+            });
+          }
         } else if (entry.type === 'link') {
           const target = this.resolveSidebarTarget(entry);
           const label = String(entry.label || '').trim() || (target ? target.name : String(entry.entry || ''));
@@ -1852,8 +1882,15 @@ class NativeStage {
           if (vw > 0 && vh > 0) {
             this.addHotspot({
               x: vx, y: vy, w: vw, h: vh,
-              onClick: target ? () => this.openSidebarTarget(target) : null,
-              tooltip: () => this.sidebarLinkTooltip(label, target)
+              onClick: (ev) => {
+                if (!target || (ev && (ev.altKey || ev.shiftKey || ev.ctrlKey || ev.metaKey))) { focusSidebarEditor('auto', sei); return; }
+                this.openSidebarTarget(target);
+              },
+              tooltip: () => {
+                const lines = this.sidebarLinkTooltip(label, target);
+                lines.push({ text: target ? 'Alt+点击编辑此链接' : '点击编辑此链接', color: '#aaaaaa' });
+                return lines;
+              }
             });
           }
         }
@@ -2716,7 +2753,8 @@ function renderPreview() {
     controls = '<div class="native-controls">'
       + '<label>任务状态<select id="taskPreviewMode">' + opts.map(o => '<option value="' + o[0] + '"' + (st.mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></label>'
       + '<label><input type="checkbox" id="taskShowEdit"' + (nativeRuntime.showEdit !== false ? ' checked' : '') + '> 显示编辑按钮</label>'
-      + '<span class="nc-hint">点击底部图标切换任务</span>'
+      + '<button type="button" class="nc-edit" id="editSidebarBtn" title="跳转到任务页右侧栏编辑表单">编辑侧栏</button>'
+      + '<span class="nc-hint">点击底部图标切换任务 · 点击侧栏文字可编辑</span>'
       + '</div>';
   }
   const headTitle = view.type === 'entry' ? '书页原生渲染' : (view.type === 'index' ? '索引原生渲染' : '节点概览原生渲染');
@@ -2729,6 +2767,8 @@ function renderPreview() {
   if (isTaskPage) {
     const sel = document.getElementById('taskPreviewMode');
     const chk = document.getElementById('taskShowEdit');
+    const editSb = document.getElementById('editSidebarBtn');
+    if (editSb) editSb.addEventListener('click', () => focusSidebarEditor('title'));
     sel.addEventListener('change', () => {
       const st = nativeRuntime.task[page.uid];
       st.mode = sel.value;
@@ -2751,6 +2791,53 @@ function renderPreview() {
 /* =========================================================================
    八、事件绑定：表单、按钮与选择
    ========================================================================= */
+window.focusSidebarEditor = function focusSidebarEditor(field, sei) {
+  const entry = curEntry();
+  if (!entry) return false;
+  let page = curPage();
+  if (!page || page.type !== 'task') {
+    // The preview can show a task page on the right half while a text page is selected on the left.
+    const pi = selection.pi != null ? selection.pi : 0;
+    let candidate = null;
+    if (project.book.pageDisplayMode === 'single_page') candidate = entry.pages[pi];
+    else {
+      const left = pi & ~1;
+      candidate = entry.pages[left + 1] && entry.pages[left + 1].type === 'task' ? entry.pages[left + 1] : entry.pages[left];
+    }
+    if (!candidate || candidate.type !== 'task') return false;
+    selection = { kind: 'page', ci: selection.ci, ei: selection.ei, pi: entry.pages.indexOf(candidate) };
+    collapsedCats.delete(selection.ci);
+    renderAll();
+    page = curPage();
+    if (!page || page.type !== 'task') return false;
+  }
+  let el = null;
+  if (field === 'title' || field === 'openByDefault') {
+    el = document.querySelector('#sidebarEditor [data-scope="sidebar"][data-field="' + field + '"]');
+  } else {
+    const idx = Number(sei);
+    const sb = page.sidebar || normalizeSidebar(page.sidebar);
+    const item = sb.entries[idx];
+    let f = field || 'label';
+    if (f === 'auto' && item) {
+      if (item.type === 'text' || item.type === 'data') f = String(item.label || '').trim() ? 'label' : 'value';
+      else f = 'label';
+    }
+    el = document.querySelector('#sidebarEditor [data-scope="sidebarEntry"][data-sei="' + idx + '"][data-field="' + f + '"]');
+  }
+  if (!el) return false;
+  el.scrollIntoView({ block: 'center' });
+  requestAnimationFrame(() => {
+    try {
+      el.focus({ preventScroll: true });
+      if (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'number')) el.select();
+      else if (el.tagName === 'TEXTAREA') el.setSelectionRange(el.value.length, el.value.length);
+    } catch (e) { /* ignore */ }
+    el.classList.add('focus-flash');
+    setTimeout(() => el.classList.remove('focus-flash'), 1500);
+  });
+  return true;
+};
 function resolveFieldTarget(el) {
   const scope = el.dataset.scope;
   if (scope === 'root') return project;
@@ -2792,6 +2879,10 @@ function applyField(el, isChange) {
   else if (el.dataset.field.startsWith('offsets.')) target.offsets[el.dataset.field.slice(8)] = value;
   else target[el.dataset.field] = value;
 
+  if (scope === 'sidebar' && el.dataset.field === 'openByDefault') {
+    const p = curPage(), st = p && nativeRuntime.sidebar && nativeRuntime.sidebar[p.uid];
+    if (st) { st.open = !!value; st.scroll = 0; }
+  }
   saveProject();
   renderSidebar();
   renderPreview();
@@ -2799,11 +2890,14 @@ function applyField(el, isChange) {
 }
 $('#editor').addEventListener('input', (e) => {
   const el = e.target.closest('[data-field]');
-  if (el && el.tagName !== 'SELECT') applyField(el, false);
+  if (el && el.tagName !== 'SELECT') { applyField(el, false); el._lastApplied = el.value; }
 });
 $('#editor').addEventListener('change', (e) => {
   const el = e.target.closest('[data-field]');
   if (!el) return;
+  // Text/number inputs already applied live on `input`; applying the same value again on blur
+  // rebuilds the preview canvas between mousedown and click and swallows the next canvas click.
+  if (el.tagName !== 'SELECT' && el.type !== 'checkbox' && el._lastApplied === el.value) return;
   applyField(el, true);
 });
 
