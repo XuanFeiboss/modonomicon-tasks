@@ -1,5 +1,19 @@
 # 更新日志
 
+## 1.1.6
+
+- 任务页右侧栏支持**物品图标**与 **KJS 实时更新数据**：
+  - 每条侧栏条目（文本 / 数据 / 链接）都可配置 `icon` 物品 ID（如 `minecraft:gold_ingot`，JSON 别名 `icon_item`）：条目左侧绘制 16×16 物品图标，文字整体右移 18px 并按剩余宽度换行，悬停图标显示物品名 tooltip；空或无效物品 ID 不显示图标
+  - 新增服务端实时数据注册表与同步协议：KJS 用 `ModonomiconTasks.registerSidebarData(id, player => value)` 注册 provider，服务端每 10 tick（0.5 秒）为每个在线玩家求值，仅在值变化时通过 `modonomicon_tasks:sidebar_data_sync` 下发；支持 `String` / `Number`（整数去掉 `.0`）/ `Boolean` / `Component` / `null`，超长截断 512 字符；未注册、返回 `null` 或抛错时客户端显示条目的静态 `value` 作为回退值；玩家退出会清理缓存；脚本重载或最后一个 provider 注销后，服务端会发送空快照清空客户端旧值，使侧栏回退到静态值
+  - 侧栏 JSON 条目新增可选字段 `icon`、`provider`（别名 `data_provider` / `dynamic`）；`text` 与 `data` 条目配置 `provider` 后正文/值由实时数据替换
+  - `PageEditor` 新增/扩展 KJS 方法：`addSidebarText(title, text, icon)`、`addSidebarData(key, value, icon)`、`addSidebarDynamicData(key, providerId / fallback / icon)`、`addSidebarDynamicText(title, providerId / fallback / icon)`、`setSidebarEntryIcon(index, icon)`（传空串清除图标，链接条目也可设置）
+  - `ModonomiconTasks` 新增 KJS 方法：`registerSidebarData` / `unregisterSidebarData` / `hasSidebarData` / `getSidebarDataIds`
+- 离线单文件编辑器 `tools/modonomicon-book-studio.html` 同步侧栏图标与实时数据：
+  - 侧栏条目表单新增「图标物品 ID（icon，可选）」与「实时数据 ID（provider，可选）」输入；有 provider 的条目在卡片标题显示「· 实时」
+  - 数据包 JSON 导出按需写入 `icon` / `provider`；KJS 生成自动输出带图标的重载、`addSidebarDynamicData` / `addSidebarDynamicText`，链接图标输出 `setSidebarEntryIcon(index, "icon")`
+  - Canvas 预览按物品图标左对齐绘制并缩进文本，条目高度至少容纳 16×16 图标，悬停图标显示物品名、悬停动态条目提示实时数据 ID（离线预览显示表单中的静态回退值）；内置示例项目任务页加入图标与动态数据演示条目
+- 内置示例书 `modonomicon_tasks:guide` 任务页侧栏加入物品图标；示例库新增 `ModonomiconTasks/registerSidebarData` 等 4 个方法示例与 `PageEditor/addSidebarDynamicData`、`addSidebarDynamicText`、`setSidebarEntryIcon` 3 个方法示例（共 13 个 API 类型、235 个方法示例文件），并更新 `docs/USAGE_zh-CN.md`、示例索引与 API 覆盖清单
+
 ## 1.1.5
 
 - 任务页新增**右侧栏**（可展开 / 可滚动 / 支持鼠标滚轮与 `Esc` 收起）：

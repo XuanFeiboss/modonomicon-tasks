@@ -1,9 +1,9 @@
 # Modonomicon Tasks · KubeJS 单方法示例库（按 API 类型分组 / 同类共享示例书）
 
-适用版本：`Modonomicon Tasks 1.1.5+`  
+适用版本：`Modonomicon Tasks 1.1.6+`  
 适用环境：Minecraft `1.21.1` / NeoForge / KubeJS `2101.7.x` / Modonomicon `1.123.4`
 
-本库把全部 KubeJS 公开 API 拆成 **228 个方法示例文件**，按 **13 个 API 类型**分目录（`by_class/<API类型>/<方法名>.js`）；每个文件只演示一个方法（同名重载集中在同一个文件内全部展示）。**同一个 API 类型目录中的方法示例指向同一本共享示例书**，不再每个方法各建一本书。
+本库把全部 KubeJS 公开 API 拆成 **235 个方法示例文件**，按 **13 个 API 类型**分目录（`by_class/<API类型>/<方法名>.js`）；每个文件只演示一个方法（同名重载集中在同一个文件内全部展示）。**同一个 API 类型目录中的方法示例指向同一本共享示例书**，不再每个方法各建一本书。
 
 ```text
 by_class/
@@ -38,14 +38,14 @@ by_class/
 |---|---|---|
 | `TaskEditor` | `kjsdemo:taskeditor_demo` | 40 个方法各生成同一本书中的一个条目/任务页，打开一本书即可看完 |
 | `EntryEditor` | `kjsdemo:entryeditor_demo` | 每个方法对应共享书中的一个条目示例 |
-| `PageEditor` | `kjsdemo:pageeditor_demo` | 25 个方法对应共享书中的页面示例条目（含任务页右侧栏 7 个方法） |
+| `PageEditor` | `kjsdemo:pageeditor_demo` | 28 个方法对应共享书中的页面示例条目（含任务页右侧栏 10 个方法） |
 | `BaseEditor` | `kjsdemo:baseeditor_demo` | 每个方法对应共享书中的一个条件示例条目 |
 | `ConditionContext` | `kjsdemo:conditioncontext_demo` | 每个方法注册条件并挂到共享书对应条目页面 |
 | `BookEditor` | `kjsdemo:bookeditor_demo` | 27 个方法全部修改同一本书的字段 |
 | `CategoryEditor` | `kjsdemo:cateditor_demo` | 18 个方法全部修改同一本书的 `demo` 章节 |
 | `ModonomiconBooks` | `kjsdemo:books_demo` | `modifyBook / addCategory / modifyCategory / addEntry / modifyEntry` 指向共享书；查询方法统一查内置 `modonomicon_tasks:guide`；`defineBook / addBook / removeBook / removeCategory / removeEntry` 本身是建书/删书操作，使用各自临时书 ID |
 | `TaskView` / `BookView` / `CategoryView` / `EntryView` | 内置 `modonomicon_tasks:guide` | 只读查询，同目录所有方法都查询同一本内置书 |
-| `ModonomiconTasks` | 内置 `modonomicon_tasks:guide` | 任务/条件操作围绕内置任务与条件；任务 ID 使用 `modonomicon_tasks:gather_logs` 等内置任务 |
+| `ModonomiconTasks` | 内置 `modonomicon_tasks:guide` | 任务/条件/侧栏实时数据 provider 操作围绕内置任务与条件；任务 ID 使用 `modonomicon_tasks:gather_logs` 等内置任务（侧栏 provider 示例注册 `kjsdemo:*` 演示 ID） |
 
 ## 使用方法
 

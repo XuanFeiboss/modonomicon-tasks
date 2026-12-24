@@ -9,6 +9,7 @@ import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskSidebar;
 import com.mojang.datafixers.util.Either;
+import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.script.TaskEditor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -175,16 +176,111 @@ public final class PageEditor extends BaseEditor {
         return this.editSidebar(taskPage, sidebar -> sidebar.openByDefault = value);
     }
 
+    private static String cleanSidebarIcon(String icon) {
+        String clean = icon == null ? "" : icon.trim();
+        if (clean.isEmpty()) {
+            return "";
+        }
+        if (ResourceLocation.tryParse(clean) == null) {
+            throw new IllegalArgumentException("Invalid sidebar icon item id: '" + icon + "'");
+        }
+        return clean;
+    }
+
+    private static String cleanSidebarProvider(String providerId) {
+        String clean = providerId == null ? "" : providerId.trim();
+        if (clean.isEmpty()) {
+            throw new IllegalArgumentException("Sidebar data provider id must not be empty");
+        }
+        ResourceLocation id;
+        try {
+            id = clean.indexOf(':') >= 0 ? ResourceLocation.tryParse(clean) : TaskIds.resolve(clean, null);
+        } catch (RuntimeException ex) {
+            id = null;
+        }
+        if (id == null) {
+            throw new IllegalArgumentException("Invalid sidebar data provider id: '" + providerId + "'");
+        }
+        return id.toString();
+    }
+
     /** Adds a text block with an optional title to the task sidebar. */
     public PageEditor addSidebarText(String title, String text) {
+        return this.addSidebarText(title, text, "");
+    }
+
+    /** Adds a text block with an item icon (e.g. {@code "minecraft:book"}) drawn before its content. */
+    public PageEditor addSidebarText(String title, String text, String icon) {
         BookTaskPage taskPage = this.requireTaskPage();
-        return this.editSidebar(taskPage, sidebar -> sidebar.addText(title == null ? "" : title, text == null ? "" : text));
+        String cleanIcon = cleanSidebarIcon(icon);
+        return this.editSidebar(taskPage, sidebar -> sidebar.addText(title == null ? "" : title, text == null ? "" : text, cleanIcon));
     }
 
     /** Adds a key/value data row to the task sidebar. */
     public PageEditor addSidebarData(String key, String value) {
+        return this.addSidebarData(key, value, "");
+    }
+
+    /** Adds a key/value data row with an item icon drawn before the key. */
+    public PageEditor addSidebarData(String key, String value, String icon) {
         BookTaskPage taskPage = this.requireTaskPage();
-        return this.editSidebar(taskPage, sidebar -> sidebar.addData(key == null ? "" : key, value == null ? "" : value));
+        String cleanIcon = cleanSidebarIcon(icon);
+        return this.editSidebar(taskPage, sidebar -> sidebar.addData(key == null ? "" : key, value == null ? "" : value, cleanIcon));
+    }
+
+    /** Adds a live data row whose value comes from a KJS provider registered with ModonomiconTasks.registerSidebarData. No fallback value. */
+    public PageEditor addSidebarDynamicData(String key, String providerId) {
+        return this.addSidebarDynamicData(key, providerId, "", "");
+    }
+
+    /** Adds a live data row; {@code fallback} is shown when the provider is missing or returns null. */
+    public PageEditor addSidebarDynamicData(String key, String providerId, String fallback) {
+        return this.addSidebarDynamicData(key, providerId, fallback, "");
+    }
+
+    /**
+     * Adds a live data row with a fallback value and an item icon.
+     * The value refreshes automatically on the client while the provider is registered.
+     */
+    public PageEditor addSidebarDynamicData(String key, String providerId, String fallback, String icon) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        String cleanProvider = cleanSidebarProvider(providerId);
+        String cleanIcon = cleanSidebarIcon(icon);
+        return this.editSidebar(taskPage, sidebar -> sidebar.addDynamicData(
+                key == null ? "" : key, cleanProvider, fallback == null ? "" : fallback, cleanIcon));
+    }
+
+    /** Adds a live text block whose body comes from a KJS sidebar data provider (no fallback body). */
+    public PageEditor addSidebarDynamicText(String title, String providerId) {
+        return this.addSidebarDynamicText(title, providerId, "", "");
+    }
+
+    /** Adds a live text block whose body comes from a KJS sidebar data provider; fallback is shown when unavailable. */
+    public PageEditor addSidebarDynamicText(String title, String providerId, String fallback) {
+        return this.addSidebarDynamicText(title, providerId, fallback, "");
+    }
+
+    /** Adds a live text block with fallback body and an item icon. */
+    public PageEditor addSidebarDynamicText(String title, String providerId, String fallback, String icon) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        String cleanProvider = cleanSidebarProvider(providerId);
+        String cleanIcon = cleanSidebarIcon(icon);
+        return this.editSidebar(taskPage, sidebar -> sidebar.addDynamicText(
+                title == null ? "" : title, cleanProvider, fallback == null ? "" : fallback, cleanIcon));
+    }
+
+    /**
+     * Sets the item icon of an existing sidebar entry (0-based index, in the order entries were added:
+     * text/dynamic/link entries all count). Pass an empty string to remove the icon.
+     */
+    public PageEditor setSidebarEntryIcon(int index, String icon) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        int size = taskPage.getSidebar().entries.size();
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("Sidebar entry index " + index + " out of bounds for " + size + " entries");
+        }
+        String cleanIcon = cleanSidebarIcon(icon);
+        return this.editSidebar(taskPage, sidebar -> sidebar.entries.get(index).icon = cleanIcon);
     }
 
     /** Adds a clickable link to another entry in the same book (opens the entry's default page). */

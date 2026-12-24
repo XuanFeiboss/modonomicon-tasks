@@ -18,10 +18,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.util.FormattedCharSequence;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import org.jetbrains.annotations.Nullable;
@@ -115,7 +119,10 @@ public final class TaskSidebarController {
                     List.of(Component.translatable("gui.modonomicon_tasks.sidebar.close")), mouseX, mouseY);
         } else if (state.open && inside(mouseX, mouseY, layout.panel)) {
             LinkHit hovered = state.hoveredLink;
-            if (hovered != null) {
+            if (state.hoveredIcon != null) {
+                // The icon is a smaller target inside its row, so show the item name rather than the row tooltip.
+                guiGraphics.renderComponentTooltip(font, state.hoveredIcon.tooltip, mouseX, mouseY);
+            } else if (hovered != null) {
                 guiGraphics.renderComponentTooltip(font, hovered.tooltip, mouseX, mouseY);
             }
         }
@@ -266,61 +273,87 @@ public final class TaskSidebarController {
         int y = body.y - state.scroll;
 
         state.linkHits = new ArrayList<>();
+        state.iconHits = new ArrayList<>();
         state.hoveredLink = null;
+        state.hoveredIcon = null;
 
         TaskSidebar sidebar = displayed.sidebar;
         sidebar.normalize();
+        String defaultNamespace = displayed.page.getBook() == null ? null : displayed.page.getBook().getId().getNamespace();
         for (TaskSidebar.Entry entry : sidebar.entries) {
             if (entry == null) {
                 continue;
             }
+            ItemStack icon = iconStack(entry.icon);
+            boolean hasIcon = !icon.isEmpty();
+            int indent = hasIcon ? 18 : 0;
+            int contentX = textX + indent;
+            int contentWidth = Math.max(12, textWidth - indent);
+            int entryTop = y;
+            if (hasIcon) {
+                int iconY = entryTop - 1;
+                if (visible(iconY, 16, body)) {
+                    guiGraphics.renderItem(icon, textX, iconY);
+                    Rect iconRect = new Rect(textX, iconY, 16, 16);
+                    TooltipHit hit = new TooltipHit(iconRect, List.of(icon.getHoverName()));
+                    state.iconHits.add(hit);
+                    if (inside(mouseX, mouseY, iconRect) && inside(mouseX, mouseY, body)) {
+                        state.hoveredIcon = hit;
+                    }
+                }
+            }
+            // A registered KJS provider supplies the live value; the static value is the fallback.
+            String liveValue = entry.hasProvider() ? SidebarClientData.get(entry.provider, defaultNamespace) : null;
+            String contentValue = liveValue != null ? liveValue : entry.value;
             if (TaskSidebar.TYPE_TEXT.equals(entry.type)) {
                 if (!entry.label.isBlank()) {
-                    List<FormattedCharSequence> titleLines = wrap(font, entry.label, textWidth);
+                    List<FormattedCharSequence> titleLines = wrap(font, entry.label, contentWidth);
                     for (FormattedCharSequence line : titleLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
-                            GuiGraphicsExt.drawString(guiGraphics, font, line, textX, y, COLOR_TITLE, false);
+                            GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_TITLE, false);
                         }
                         y += LINE_HEIGHT;
                     }
                     y += 1;
                 }
-                if (!entry.value.isBlank()) {
-                    List<FormattedCharSequence> bodyLines = wrap(font, entry.value, textWidth);
+                if (!contentValue.isBlank()) {
+                    List<FormattedCharSequence> bodyLines = wrap(font, contentValue, contentWidth);
                     for (FormattedCharSequence line : bodyLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
-                            GuiGraphicsExt.drawString(guiGraphics, font, line, textX, y, COLOR_TEXT, false);
+                            GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_TEXT, false);
                         }
                         y += LINE_HEIGHT;
                     }
                 }
+                if (hasIcon) y = Math.max(y, entryTop + 17);
                 y += 6;
             } else if (TaskSidebar.TYPE_DATA.equals(entry.type)) {
                 if (!entry.label.isBlank()) {
-                    List<FormattedCharSequence> keyLines = wrap(font, entry.label, textWidth);
+                    List<FormattedCharSequence> keyLines = wrap(font, entry.label, contentWidth);
                     for (FormattedCharSequence line : keyLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
-                            GuiGraphicsExt.drawString(guiGraphics, font, line, textX, y, COLOR_KEY, false);
+                            GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_KEY, false);
                         }
                         y += LINE_HEIGHT;
                     }
                 }
-                if (!entry.value.isBlank()) {
-                    List<FormattedCharSequence> valueLines = wrap(font, entry.value, textWidth);
+                if (!contentValue.isBlank()) {
+                    List<FormattedCharSequence> valueLines = wrap(font, contentValue, contentWidth);
                     for (FormattedCharSequence line : valueLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
-                            GuiGraphicsExt.drawString(guiGraphics, font, line, textX, y, COLOR_TEXT, false);
+                            GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_TEXT, false);
                         }
                         y += LINE_HEIGHT;
                     }
                 }
+                if (hasIcon) y = Math.max(y, entryTop + 17);
                 y += 5;
             } else if (TaskSidebar.TYPE_LINK.equals(entry.type)) {
                 Target target = resolveTarget(displayed.page, entry);
                 String label = entry.label == null || entry.label.isBlank()
                         ? (target != null ? target.displayName().getString() : entry.entry)
                         : entry.label;
-                List<FormattedCharSequence> linkLines = wrap(font, "> " + label, textWidth);
+                List<FormattedCharSequence> linkLines = wrap(font, "> " + label, contentWidth);
                 int height = linkLines.size() * LINE_HEIGHT;
                 Rect hitRect = new Rect(textX - 2, y - 1, textWidth + 4, height + 2);
                 boolean hovered = inside(mouseX, mouseY, hitRect)
@@ -337,10 +370,11 @@ public final class TaskSidebarController {
                 int color = target == null ? COLOR_LINK_MISSING : (hovered ? COLOR_LINK_HOVER : COLOR_LINK);
                 for (FormattedCharSequence line : linkLines) {
                     if (visible(y, LINE_HEIGHT, body)) {
-                        GuiGraphicsExt.drawString(guiGraphics, font, line, textX, y, color, false);
+                        GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, color, false);
                     }
                     y += LINE_HEIGHT;
                 }
+                if (hasIcon) y = Math.max(y, entryTop + 17);
                 y += 5;
             }
         }
@@ -359,6 +393,19 @@ public final class TaskSidebarController {
         }
 
         guiGraphics.disableScissor();
+    }
+
+    @Nullable
+    private static ItemStack iconStack(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        ResourceLocation id = ResourceLocation.tryParse(raw.trim());
+        if (id == null) {
+            return null;
+        }
+        Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
+        return item == Items.AIR ? null : new ItemStack(item);
     }
 
     private static List<Component> linkTooltip(String label, @Nullable Target target) {
@@ -510,7 +557,9 @@ public final class TaskSidebarController {
             state.scroll = 0;
             state.contentHeight = 0;
             state.linkHits = new ArrayList<>();
+            state.iconHits = new ArrayList<>();
             state.hoveredLink = null;
+            state.hoveredIcon = null;
         }
         return state;
     }
@@ -607,6 +656,9 @@ public final class TaskSidebarController {
     private record LinkHit(Rect rect, TaskSidebar.Entry entry, @Nullable Target target, List<Component> tooltip) {
     }
 
+    private record TooltipHit(Rect rect, List<Component> tooltip) {
+    }
+
     private static final class SidebarState {
         boolean initialized;
         boolean open;
@@ -614,7 +666,10 @@ public final class TaskSidebarController {
         int contentHeight;
         String pageKey = "";
         List<LinkHit> linkHits = new ArrayList<>();
+        List<TooltipHit> iconHits = new ArrayList<>();
         @Nullable
         LinkHit hoveredLink;
+        @Nullable
+        TooltipHit hoveredIcon;
     }
 }

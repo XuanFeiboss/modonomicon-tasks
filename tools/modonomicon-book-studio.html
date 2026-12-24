@@ -449,7 +449,7 @@ function defaultSidebar() {
 }
 function defaultSidebarEntry(type) {
   const t = ['text', 'data', 'link'].includes(type) ? type : 'text';
-  return { type: t, label: '', value: '', book: '', entry: '', page: -1, anchor: '' };
+  return { type: t, label: '', value: '', book: '', entry: '', page: -1, anchor: '', icon: '', provider: '' };
 }
 function normalizeSidebar(raw) {
   const out = defaultSidebar();
@@ -474,6 +474,8 @@ function normalizeSidebar(raw) {
     const pg = Number(e.page);
     item.page = Number.isFinite(pg) && pg >= 0 ? Math.floor(pg) : -1;
     item.anchor = String(e.anchor ?? '').trim();
+    item.icon = String(e.icon ?? e.icon_item ?? '').trim();
+    item.provider = type === 'link' ? '' : String(e.provider ?? e.data_provider ?? e.dynamic ?? '').trim();
     return item;
   });
   return out;
@@ -579,9 +581,10 @@ function demoProject() {
                 sidebar: {
                   title: '任务资料', openByDefault: false,
                   entries: [
-                    { type: 'data', label: '任务数量', value: '共 3 个任务' },
-                    { type: 'text', label: '提示', value: '先完成底部当前任务；被后续任务依赖的任务完成后，下一个任务才会解锁。\n\n右侧栏可以向下滚动，点击蓝色链接会打开关联书页。' },
-                    { type: 'link', label: '相关页面：工作台与工具', entry: 'basics/crafting_goal', anchor: 'next_steps', page: -1, book: '' }
+                    { type: 'data', label: '任务数量', value: '共 3 个任务', icon: 'minecraft:book' },
+                    { type: 'data', label: '实时示例', value: '等待 KJS 刷新', icon: 'minecraft:clock', provider: 'kjsdemo:live_demo' },
+                    { type: 'text', label: '提示', value: '先完成底部当前任务；被后续任务依赖的任务完成后，下一个任务才会解锁。\n\n右侧栏可以向下滚动，点击蓝色链接会打开关联书页。', icon: 'minecraft:paper' },
+                    { type: 'link', label: '相关页面：工作台与工具', entry: 'basics/crafting_goal', anchor: 'next_steps', page: -1, book: '', icon: 'minecraft:crafting_table' }
                   ]
                 },
                 tasks: [
@@ -965,11 +968,15 @@ function renderSidebarEditor(page) {
   sb.entries.forEach((e, i) => {
     const attr = 'data-scope="sidebarEntry" data-sei="' + i + '"';
     const typeLabel = { text: '文本块', data: '数据行', link: '页面链接' }[e.type] || e.type;
-    html += '<div class="task-card" style="margin-top:11px; border-left-color:#8a6b39"><div class="task-head"><div class="task-title"><span class="task-index"><span>' + (i + 1) + '</span></span><span><span>' + esc(typeLabel + (e.label ? ' · ' + e.label : '')) + '</span></span></div>'
+    html += '<div class="task-card" style="margin-top:11px; border-left-color:#8a6b39"><div class="task-head"><div class="task-title"><span class="task-index"><span>' + (i + 1) + '</span></span><span><span>' + esc(typeLabel + (e.label ? ' · ' + e.label : '') + (e.provider ? ' · 实时' : '')) + '</span></span></div>'
       + '<div class="btn-row"><button class="mini-btn" data-action="move-sidebar-entry" data-sei="' + i + '" data-dir="-1" title="上移">↑</button><button class="mini-btn" data-action="move-sidebar-entry" data-sei="' + i + '" data-dir="1" title="下移">↓</button><button class="mini-btn" data-action="del-sidebar-entry" data-sei="' + i + '" title="删除">×</button></div></div>';
     html += '<div class="grid2">'
       + selectField('条目类型', e.type, [['text', '文本块（标题 + 正文）'], ['data', '数据行（键 / 值）'], ['link', '页面链接']], attr + ' data-field="type" data-rerender="1"')
       + textField(e.type === 'data' ? '键（key）' : (e.type === 'link' ? '链接文字（label）' : '文本标题（title）'), e.label || '', attr + ' data-field="label"')
+      + '</div>';
+    html += '<div class="grid2" style="margin-top:8px">'
+      + textField('图标物品 ID（icon，可选）', e.icon || '', attr + ' data-field="icon"', { hint: '显示在条目左侧的 16×16 物品图标，例如 minecraft:gold_ingot；留空不显示' })
+      + (e.type !== 'link' ? textField('实时数据 ID（provider，可选）', e.provider || '', attr + ' data-field="provider"', { hint: '对应 KJS ModonomiconTasks.registerSidebarData 的 ID（如 mypack:coins）；实时值不可用时显示静态回退值' }) : '')
       + '</div>';
     if (e.type === 'link') {
       html += '<div class="grid2" style="margin-top:8px">'
@@ -1805,20 +1812,30 @@ class NativeStage {
         const entry = sidebar.entries[sei];
         if (!entry) continue;
         const entryTop = y;
+        const iconId = String(entry.icon || '').trim();
+        const hasIcon = !!iconId && !!(NP.itemMeta && NP.itemMeta.icons[iconId]);
+        const indent = hasIcon ? 18 : 0;
+        const cx = textX + indent;
+        const cw = Math.max(12, textWidth - indent);
+        if (hasIcon) {
+          const iy = entryTop - 1;
+          if (iy + 16 > body.y && iy < body.y + body.h) NP.drawItem(ctx, iconId, textX, iy);
+        }
         if (entry.type === 'text') {
           if (String(entry.label || '').trim()) {
-            for (const line of npWrapTextWidth(entry.label, textWidth)) {
-              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, textX, y, '#4D3A23', {});
+            for (const line of npWrapTextWidth(entry.label, cw)) {
+              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, cx, y, '#4D3A23', {});
               y += 9;
             }
             y += 1;
           }
           if (String(entry.value || '').trim()) {
-            for (const line of npWrapTextWidth(entry.value, textWidth)) {
-              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, textX, y, '#2B2118', {});
+            for (const line of npWrapTextWidth(entry.value, cw)) {
+              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, cx, y, '#2B2118', {});
               y += 9;
             }
           }
+          if (hasIcon) y = Math.max(y, entryTop + 17);
           y += 6;
           // studio helper: click text/data row to edit that entry in the form
           const tRect = { x: textX - 2, y: entryTop - 1, w: textWidth + 4, h: y - entryTop };
@@ -1829,22 +1846,29 @@ class NativeStage {
             this.addHotspot({
               x: tvx, y: tvy, w: tvw, h: tvh,
               onClick: () => focusSidebarEditor('auto', sei),
-              tooltip: () => [{ text: '点击编辑侧栏内容', color: '#aaaaaa' }]
+              tooltip: () => {
+                const lines = [];
+                if (hasIcon) lines.push({ text: NP.itemName(iconId), color: '#ffffff' });
+                if (String(entry.provider || '').trim()) lines.push({ text: '实时数据：' + entry.provider.trim() + '（离线预览显示回退值）', color: '#aaaaaa' });
+                lines.push({ text: '点击编辑侧栏内容', color: '#aaaaaa' });
+                return lines;
+              }
             });
           }
         } else if (entry.type === 'data') {
           if (String(entry.label || '').trim()) {
-            for (const line of npWrapTextWidth(entry.label, textWidth)) {
-              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, textX, y, '#7A5A36', {});
+            for (const line of npWrapTextWidth(entry.label, cw)) {
+              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, cx, y, '#7A5A36', {});
               y += 9;
             }
           }
           if (String(entry.value || '').trim()) {
-            for (const line of npWrapTextWidth(entry.value, textWidth)) {
-              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, textX, y, '#2B2118', {});
+            for (const line of npWrapTextWidth(entry.value, cw)) {
+              if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, cx, y, '#2B2118', {});
               y += 9;
             }
           }
+          if (hasIcon) y = Math.max(y, entryTop + 17);
           y += 5;
           const dRect = { x: textX - 2, y: entryTop - 1, w: textWidth + 4, h: y - entryTop };
           const dvx = Math.max(dRect.x, body.x), dvy = Math.max(dRect.y, body.y);
@@ -1854,13 +1878,19 @@ class NativeStage {
             this.addHotspot({
               x: dvx, y: dvy, w: dvw, h: dvh,
               onClick: () => focusSidebarEditor('auto', sei),
-              tooltip: () => [{ text: '点击编辑侧栏内容', color: '#aaaaaa' }]
+              tooltip: () => {
+                const lines = [];
+                if (hasIcon) lines.push({ text: NP.itemName(iconId), color: '#ffffff' });
+                if (String(entry.provider || '').trim()) lines.push({ text: '实时数据：' + entry.provider.trim() + '（离线预览显示回退值）', color: '#aaaaaa' });
+                lines.push({ text: '点击编辑侧栏内容', color: '#aaaaaa' });
+                return lines;
+              }
             });
           }
         } else if (entry.type === 'link') {
           const target = this.resolveSidebarTarget(entry);
           const label = String(entry.label || '').trim() || (target ? target.name : String(entry.entry || ''));
-          const linkLines = npWrapTextWidth('> ' + label, textWidth);
+          const linkLines = npWrapTextWidth('> ' + label, cw);
           const height = linkLines.length * 9;
           const hitRect = { x: textX - 2, y: y - 1, w: textWidth + 4, h: height + 2 };
           const hovered = this.isHover(hitRect.x, hitRect.y, hitRect.w, hitRect.h)
@@ -1872,9 +1902,10 @@ class NativeStage {
           }
           const color = !target ? LINK_MISSING : (hovered ? LINK_HOVER : LINK_COLOR);
           for (const line of linkLines) {
-            if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, textX, y, color, {});
+            if (y + 9 > body.y && y < body.y + body.h) NP.drawString(ctx, line, cx, y, color, {});
             y += 9;
           }
+          if (hasIcon) y = Math.max(y, entryTop + 17);
           y += 5;
           const vx = Math.max(hitRect.x, body.x), vy = Math.max(hitRect.y, body.y);
           const vw = Math.min(hitRect.x + hitRect.w, body.x + body.w) - vx;
@@ -1888,6 +1919,7 @@ class NativeStage {
               },
               tooltip: () => {
                 const lines = this.sidebarLinkTooltip(label, target);
+                if (hasIcon) lines.push({ text: '图标：' + NP.itemName(iconId), color: '#aaaaaa' });
                 lines.push({ text: target ? 'Alt+点击编辑此链接' : '点击编辑此链接', color: '#aaaaaa' });
                 return lines;
               }
@@ -3144,15 +3176,20 @@ function sidebarToJson(sb) {
   const o = { title: s.title || '' };
   if (s.openByDefault) o.open_by_default = true;
   o.entries = s.entries.map(e => {
-    if (e.type === 'data') return { type: 'data', key: e.label || '', value: e.value || '' };
+    const withMeta = item => {
+      if (e.icon && String(e.icon).trim()) item.icon = String(e.icon).trim();
+      if (e.type !== 'link' && e.provider && String(e.provider).trim()) item.provider = String(e.provider).trim();
+      return item;
+    };
+    if (e.type === 'data') return withMeta({ type: 'data', key: e.label || '', value: e.value || '' });
     if (e.type === 'link') {
       const l = { type: 'link', label: e.label || '', entry: e.entry || '' };
       if (e.book && e.book.trim()) l.book = e.book.trim();
       if (Number.isInteger(e.page) && e.page >= 0) l.page = e.page;
       if (e.anchor && e.anchor.trim()) l.anchor = e.anchor.trim();
-      return l;
+      return withMeta(l);
     }
-    return { type: 'text', title: e.label || '', text: e.value || '' };
+    return withMeta({ type: 'text', title: e.label || '', text: e.value || '' });
   });
   return o;
 }
@@ -3356,11 +3393,26 @@ function emitSidebarJs(p, indent) {
   let out = '';
   if (s.title && String(s.title).trim()) out += pad + 'page.setSidebarTitle(' + jsStr(String(s.title).trim()) + ');\n';
   if (s.openByDefault) out += pad + 'page.setSidebarOpenByDefault(true);\n';
-  for (const e of s.entries) {
+  for (let si = 0; si < s.entries.length; si++) {
+    const e = s.entries[si];
+    const icon = String(e.icon || '').trim();
+    const provider = e.type === 'link' ? '' : String(e.provider || '').trim();
     if (e.type === 'text') {
-      out += pad + 'page.addSidebarText(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ');\n';
+      if (provider) {
+        out += pad + 'page.addSidebarDynamicText(' + jsStr(e.label || '') + ', ' + jsStr(provider) + ', ' + jsStr(e.value || '') + (icon ? ', ' + jsStr(icon) : '') + ');\n';
+      } else if (icon) {
+        out += pad + 'page.addSidebarText(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ', ' + jsStr(icon) + ');\n';
+      } else {
+        out += pad + 'page.addSidebarText(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ');\n';
+      }
     } else if (e.type === 'data') {
-      out += pad + 'page.addSidebarData(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ');\n';
+      if (provider) {
+        out += pad + 'page.addSidebarDynamicData(' + jsStr(e.label || '') + ', ' + jsStr(provider) + ', ' + jsStr(e.value || '') + (icon ? ', ' + jsStr(icon) : '') + ');\n';
+      } else if (icon) {
+        out += pad + 'page.addSidebarData(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ', ' + jsStr(icon) + ');\n';
+      } else {
+        out += pad + 'page.addSidebarData(' + jsStr(e.label || '') + ', ' + jsStr(e.value || '') + ');\n';
+      }
     } else if (e.type === 'link') {
       const label = jsStr(e.label || '');
       const entry = jsStr(e.entry || '');
@@ -3377,6 +3429,7 @@ function emitSidebarJs(p, indent) {
       } else {
         out += pad + 'page.addSidebarLink(' + label + ', ' + entry + ');\n';
       }
+      if (icon) out += pad + 'page.setSidebarEntryIcon(' + si + ', ' + jsStr(icon) + ');\n';
     }
   }
   return out;

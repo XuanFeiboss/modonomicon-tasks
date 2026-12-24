@@ -143,8 +143,10 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 | `text` | `title`、`text` | 带标题的文本块；支持 `\n` 换行，自动换行并支持鼠标滚轮滚动 |
 | `data` | `key`、`value`（也可写 `label`/`value`） | 键值对数据行：上方显示键，下方显示值 |
 | `link` | `label`、`entry`、`book`（可选）、`page`（可选，0 开始，-1 为默认页）、`anchor`（可选，优先于 `page`） | 可点击的蓝色链接；点击后打开目标书/条目的指定页或锚点页，并把当前页压入返回历史；目标不存在时显示灰色并在悬停提示中说明 |
+| 通用可选 | `icon`（别名 `icon_item`） | 条目左侧绘制 16×16 物品图标（物品 ID，如 `minecraft:gold_ingot`）；文本整体右移 18px，悬停图标显示物品名；留空或无效 ID 不显示图标 |
+| `text` / `data` 可选 | `provider`（别名 `data_provider` / `dynamic`） | KJS 实时数据 ID（见 `ModonomiconTasks.registerSidebarData`）；已注册时用实时值替换 `text` / `value`，未注册、返回 `null` 或抛错时显示原来的 `text` / `value` 作为回退值 |
 
-`sidebar` 顶层字段：`title`（标题，省略时显示“任务资料”）、`open_by_default`（首次打开任务页是否默认展开，默认 `false`）、`entries`（条目数组）。`entry` 省略命名空间时按所属书命名空间解析，`book` 省略时表示当前书。
+`sidebar` 顶层字段：`title`（标题，省略时显示“任务资料”）、`open_by_default`（首次打开任务页是否默认展开，默认 `false`）、`entries`（条目数组）。`entry` 省略命名空间时按所属书命名空间解析，`book` 省略时表示当前书。`provider` 建议写完整 ID；省略命名空间时 `registerSidebarData` 与侧栏页面都会按默认命名空间解析（`modonomicon_tasks` 或所属书命名空间）。
 
 ```json
 {
@@ -155,10 +157,10 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
     "title": "任务资料",
     "open_by_default": false,
     "entries": [
-      { "type": "data", "key": "任务类型", "value": "物品提交" },
-      { "type": "data", "key": "目标数量", "value": "8 个橡木原木" },
+      { "type": "data", "key": "任务类型", "value": "物品提交", "icon": "minecraft:book" },
+      { "type": "data", "key": "冒险者等级", "value": "等待数据", "icon": "minecraft:experience_bottle", "provider": "yourpack:level" },
       { "type": "text", "title": "提示", "text": "先完成底部当前任务。\n\n右侧栏可上下滚动。" },
-      { "type": "link", "label": "相关页面：后续任务", "entry": "modonomicon_tasks:basics/crafting_goal", "anchor": "final_tasks" }
+      { "type": "link", "label": "相关页面：后续任务", "entry": "modonomicon_tasks:basics/crafting_goal", "anchor": "final_tasks", "icon": "minecraft:crafting_table" }
     ]
   },
   "tasks": []
@@ -357,6 +359,17 @@ ModonomiconTasks.modifyTask('modonomicon_tasks:craft_table', task => {
 | `unregisterCondition(id)` | `boolean` | 注销已注册的 KubeJS 条件，成功移除返回 `true` |
 | `hasCondition(id)` | `boolean` | 判断指定 KubeJS 条件是否已注册 |
 | `getConditions()` | `List<String>` | 返回当前所有已注册 KubeJS 条件的 ID 列表 |
+
+#### 侧栏实时数据 Provider
+
+| 方法 | 返回值 | 作用 |
+| --- | --- | --- |
+| `registerSidebarData(providerId, player => value)` | `boolean` | 注册侧栏实时数据 provider；服务端每 10 tick（0.5 秒）为每个在线玩家调用一次回调，仅在值变化时同步给客户端。回调可返回 `String`、`Number`（整数去掉 `.0`）、`Boolean`、`Component` 或任意对象（转字符串）；返回 `null` 或抛错时侧栏显示条目静态回退值，过长截断到 512 字符。ID 不带命名空间时默认 `modonomicon_tasks:`；注册成功返回 `true` |
+| `unregisterSidebarData(providerId)` | `boolean` | 注销已注册的 provider；成功移除返回 `true` 并触发重新同步，引用它的侧栏立即回退到静态值 |
+| `hasSidebarData(providerId)` | `boolean` | 判断指定 provider 是否已注册 |
+| `getSidebarDataIds()` | `List<String>` | 返回当前所有已注册 provider 的完整 ID（按字母序） |
+
+> 脚本重载会清空并重新注册 provider；数据在服务端求值，客户端只接收 `providerId -> 文本` 的缓存。未注册 provider 时侧栏仍正常显示静态回退值；所有 provider 被移除（或脚本重载后没有注册任何 provider）时，服务端会在下一次同步发送空快照清空客户端旧值。
 
 #### 玩家任务操作
 
@@ -793,7 +806,16 @@ ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_
 | `setSidebarTitle(title)` | 设置右侧栏标题；传 `null` 或空白时使用默认标题“任务资料” |
 | `setSidebarOpenByDefault(value)` | 设置首次打开该任务页时右侧栏是否默认展开，默认 `false`（只显示侧栏标签） |
 | `addSidebarText(title, text)` | 添加文本块（`title` 可为空，`text` 支持 `\n` 换行） |
+| `addSidebarText(title, text, icon)` | 添加带 16×16 物品图标的文本块，`icon` 为物品 ID（如 `minecraft:paper`），空串不显示图标 |
 | `addSidebarData(key, value)` | 添加一行键值对数据（上方键、下方值） |
+| `addSidebarData(key, value, icon)` | 添加带 16×16 物品图标的键值对数据 |
+| `addSidebarDynamicData(key, providerId)` | 添加实时数据行，值来自 `registerSidebarData` 注册的 provider；无静态回退值 |
+| `addSidebarDynamicData(key, providerId, fallback)` | 同上，provider 不可用时显示 `fallback` |
+| `addSidebarDynamicData(key, providerId, fallback, icon)` | 同上，并在键左侧显示 16×16 物品图标 |
+| `addSidebarDynamicText(title, providerId)` | 添加实时文本块，正文来自 provider；无静态回退正文 |
+| `addSidebarDynamicText(title, providerId, fallback)` | 同上，provider 不可用时显示 `fallback` 正文 |
+| `addSidebarDynamicText(title, providerId, fallback, icon)` | 同上，并在文本左侧显示 16×16 物品图标 |
+| `setSidebarEntryIcon(index, icon)` | 为已有条目设置物品图标（`index` 从 0 开始，文本/数据/链接全部计数）；传 `""` 清除图标，`icon` 非空但不是合法物品 ID 时抛错；链接条目可用它补图标 |
 | `addSidebarLink(label, entryId)` | 添加同书链接，打开目标条目默认/上次页面 |
 | `addSidebarLink(label, entryId, page)` | 添加同书链接，打开目标条目指定 `0` 起始页码 |
 | `addSidebarLink(label, bookId, entryId, page)` | 添加跨书链接，`page` 传 `-1` 表示默认页 |
@@ -873,7 +895,7 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
    - 章节：名称、图标、背景、滚动区域、排序；
    - 条目：名称、图标、坐标、前置条目、条件；
    - 页面：文本页、任务页、聚焦页、图片页、空白页或自定义 JSON 页；
-   - 任务页：标题、正文、页面条件及完整任务列表（提交要求、前置、解锁条件、自动完成、奖励、隐藏），以及「任务页右侧栏」（标题、默认展开、文本块 / 数据行 / 页面链接，支持排序与删除）。
+   - 任务页：标题、正文、页面条件及完整任务列表（提交要求、前置、解锁条件、自动完成、奖励、隐藏），以及「任务页右侧栏」（标题、默认展开、文本块 / 数据行 / 页面链接，每条可设置物品图标 `icon` 与实时数据 ID `provider`，支持排序与删除）。离线预览会绘制物品图标并缩进内容，动态条目显示静态回退值（悬停提示实时数据 ID）。
 4. 中间使用 **Canvas 2D 原生渲染** 实时预览游戏内画面：双页/单页书页、聚光灯页、图片页、空白页、节点概览（章节标签、连接线、未读标记、搜索/书签/全部已读按钮）与索引模式；`display_mode=node` 时点击节点进入条目，左右箭头翻页，悬停书页底部图标/按钮/节点可查看原版 tooltip。
    - 任务页预览上方可切换 **任务状态**（备齐 / 未备齐 / 未解锁 / 已完成）与 **显示编辑按钮**；点击底部图标可切换多个任务，点击完成按钮会将该任务在预览中置为已完成（仅预览状态，不改项目数据）。
    - 任务页配置了右侧栏时，书页右边缘会显示像素标签：点击展开/收起，右上角 X 或 `Esc` 可关闭；侧栏内支持鼠标滚轮滚动，点击蓝色链接会跳转当前项目内的目标条目页/锚点页，目标不存在时显示灰色并提示「关联页面不存在」。在离线编辑器中，点击预览里的侧栏标题、文本块或数据行会跳到表单对应字段，链接可 `Alt+点击` 编辑；也可使用工具栏「编辑侧栏」按钮。侧栏编辑表单位于任务列表上方。

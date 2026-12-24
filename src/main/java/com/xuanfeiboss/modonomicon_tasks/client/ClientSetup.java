@@ -31,5 +31,6 @@ public final class ClientSetup {
         TaskClientCache.clear();
         TaskUiMemory.clear();
         TaskSidebarController.clear();
+        SidebarClientData.clear();
     }
 }

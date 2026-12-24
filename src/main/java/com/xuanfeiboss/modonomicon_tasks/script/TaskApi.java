@@ -5,6 +5,7 @@ import com.klikli_dev.modonomicon.data.BookDataManager;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
+import com.xuanfeiboss.modonomicon_tasks.sidebar.SidebarDataRegistry;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskManager;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -134,6 +136,53 @@ public final class TaskApi {
     public static List<String> getConditions() {
         List<String> ids = new ArrayList<>();
         for (ResourceLocation id : ScriptConditionRegistry.ids()) {
+            ids.add(id.toString());
+        }
+        return ids;
+    }
+
+    // ---------------------------------------------------------------------
+    // Custom live sidebar data (KubeJS)
+    // ---------------------------------------------------------------------
+
+    /**
+     * Registers a live sidebar data provider evaluated on the server every 0.5 seconds for each
+     * online player. The callback receives the player and may return a String, Number, Boolean,
+     * Component or null (null / errors fall back to the sidebar entry's static value).
+     *
+     * <p>Use the provider id in a task page sidebar entry, either via data pack JSON
+     * {@code {"type":"data","label":"金币","provider":"yourpack:coins","value":"0"}} or from KJS
+     * with {@code PageEditor.addSidebarDynamicData("金币", "yourpack:coins", "0", "minecraft:gold_ingot")}.</p>
+     *
+     * @param providerId provider id; ids without a namespace use {@code modonomicon_tasks}
+     * @return true if the provider was registered
+     */
+    public static boolean registerSidebarData(String providerId, Function<ServerPlayer, Object> provider) {
+        if (provider == null) {
+            return false;
+        }
+        boolean ok = SidebarDataRegistry.register(resolveId(providerId), provider::apply);
+        if (ok) {
+            SidebarDataRegistry.onProviderRegistryChanged();
+        }
+        return ok;
+    }
+
+    public static boolean unregisterSidebarData(String providerId) {
+        boolean removed = SidebarDataRegistry.unregister(resolveId(providerId));
+        if (removed) {
+            SidebarDataRegistry.onProviderRegistryChanged();
+        }
+        return removed;
+    }
+
+    public static boolean hasSidebarData(String providerId) {
+        return SidebarDataRegistry.has(resolveId(providerId));
+    }
+
+    public static List<String> getSidebarDataIds() {
+        List<String> ids = new ArrayList<>();
+        for (ResourceLocation id : SidebarDataRegistry.ids()) {
             ids.add(id.toString());
         }
         return ids;

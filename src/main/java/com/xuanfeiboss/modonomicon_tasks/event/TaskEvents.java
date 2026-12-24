@@ -3,6 +3,7 @@ package com.xuanfeiboss.modonomicon_tasks.event;
 import com.xuanfeiboss.modonomicon_tasks.bookscript.BookScriptService;
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
 import com.xuanfeiboss.modonomicon_tasks.script.TaskScriptService;
+import com.xuanfeiboss.modonomicon_tasks.sidebar.SidebarDataRegistry;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskManager;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +20,7 @@ public final class TaskEvents {
         BookScriptService.onServerTick(event.getServer());
         TaskScriptService.onServerTick(event.getServer());
         TaskManager.onServerTick(event.getServer());
+        SidebarDataRegistry.onServerTick(event.getServer());
     }
 
     public static void onAdvancement(AdvancementEvent.AdvancementProgressEvent event) {
@@ -46,5 +48,6 @@ public final class TaskEvents {
 
     public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         TaskManager.clearPlayerCache(event.getEntity().getUUID());
+        SidebarDataRegistry.clearPlayerCache(event.getEntity().getUUID());
     }
 }
