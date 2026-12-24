@@ -184,7 +184,7 @@ textarea.inp{resize:vertical; min-height:82px; line-height:1.6}
 .native-controls input[type=checkbox]{accent-color:#d6a24a; width:13px; height:13px; margin:0}
 .native-controls .nc-hint{font-size:10px; color:#bca986; margin-left:auto}
 .native-stage{position:relative; display:flex; justify-content:center; align-items:center; padding:10px; background:radial-gradient(ellipse at 50% 40%,#2c241b 0%,#14100c 78%); border:1px solid #5d4932; border-radius:12px; box-shadow:inset 0 0 36px rgba(0,0,0,.5), 0 8px 20px rgba(10,7,4,.35); overflow:hidden}
-.native-stage canvas{display:block; width:100%; height:auto; image-rendering:pixelated; image-rendering:crisp-edges; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.55); user-select:none}
+.native-stage canvas{display:block; width:100%; height:auto; background:#0d0c0b; image-rendering:auto; border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,.55); user-select:none}
 .native-hint{margin-top:8px; text-align:center; font-size:10px; color:#bca986; letter-spacing:.2px}
 .native-closed{min-height:300px; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:#f3e5cb; text-align:center; padding:24px}
 .native-closed .nc-book{width:74px; height:54px; border-radius:5px 9px 9px 5px; background:linear-gradient(90deg,#3b6a4e 0 9px,#2d5540 9px 100%); box-shadow:inset -5px 0 0 rgba(255,255,255,.07), 0 6px 16px rgba(0,0,0,.45); position:relative}
@@ -1456,10 +1456,11 @@ class NativeStage {
     this.indexPage = 0;
     this.onStateChange = nativeRuntime.onStateChange || null;
     this.setupScene();
-    canvas.width = this.sceneW * 2; canvas.height = this.sceneH * 2;
+    this.renderScale = this.preferredScale();
+    this.resizeCanvas();
     canvas.style.aspectRatio = this.sceneW + ' / ' + this.sceneH;
-    canvas.addEventListener('mousemove', e => { this.updateMouse(e); this.draw(); });
-    canvas.addEventListener('mouseleave', () => { this.mx = -1; this.my = -1; canvas.style.cursor = 'default'; this.draw(); });
+    canvas.addEventListener('mousemove', e => { this.updateMouse(e); this.requestDraw(); });
+    canvas.addEventListener('mouseleave', () => { this.mx = -1; this.my = -1; canvas.style.cursor = 'default'; this.requestDraw(); });
     canvas.addEventListener('click', e => {
       this.updateMouse(e);
       const hit = this.hitAt(this.mx, this.my);
@@ -1471,6 +1472,31 @@ class NativeStage {
     // entry and index are BookPaginatedScreen layouts (272x178 book centered in a 288x198 scene)
     if (this.mode.type === 'entry' || this.mode.type === 'index') { this.sceneW = 288; this.sceneH = 198; }
     else { this.sceneW = 360; this.sceneH = 216; }
+  }
+  preferredScale() {
+    // 4x base supersampling, up to 6x on HiDPI screens (old build was fixed 2x)
+    const dpr = Math.max(1, Number(window.devicePixelRatio) || 1);
+    return Math.min(6, Math.max(4, Math.ceil(dpr * 2 + 2)));
+  }
+  resizeCanvas() {
+    this.canvas.width = Math.round(this.sceneW * this.renderScale);
+    this.canvas.height = Math.round(this.sceneH * this.renderScale);
+  }
+  syncResolution() {
+    const next = this.preferredScale();
+    if (next === this.renderScale) return;
+    this.renderScale = next;
+    this.resizeCanvas();
+    this.draw();
+  }
+  requestDraw() {
+    if (this._rafPending) return;
+    this._rafPending = true;
+    const run = () => {
+      this._rafPending = false;
+      if (NP.active === this) this.draw();
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run); else run();
   }
   updateMouse(e) {
     const r = this.canvas.getBoundingClientRect();
@@ -1490,7 +1516,8 @@ class NativeStage {
   draw() {
     this.hotspots = [];
     const ctx = this.ctx;
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const s = this.renderScale || 2;
+    ctx.setTransform(s, 0, 0, s, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, this.sceneW, this.sceneH);
     this.drawBackdrop(ctx);
@@ -2295,6 +2322,9 @@ const nativeRuntime = {
   }
 };
 window.NativePreviewRefresh = function () { if (NP.active) NP.active.draw(); };
+window.addEventListener('resize', () => {
+  if (NP.active && NP.active.syncResolution) NP.active.syncResolution();
+});
 
 /* ---------- 视图模型与挂载 ---------- */
 function nativeViewModel() {
@@ -2321,6 +2351,7 @@ function renderPreview() {
     nativeRuntime.closedKey = null;
   }
   if (nativeRuntime.closedBook) {
+    if (NP.active) NP.active = null;
     root.innerHTML = '<div class="preview-head"><strong>游戏内原生渲染</strong><span>已退出书籍 · CANVAS</span></div>'
       + '<div class="native-stage"><div class="native-closed">'
       + '<div class="nc-book"></div>'
@@ -2368,7 +2399,7 @@ function renderPreview() {
     + controls
     + '<div class="native-stage"><canvas id="nativeCanvas" aria-label="Modonomicon 原生渲染预览"></canvas></div>'
     + '<div class="native-hint">左右箭头翻页 · 点击节点/章节/任务按钮 · 悬停查看原版 tooltip</div>'
-    + '<div class="preview-note">Canvas 2D 逐坐标移植 Modonomicon 1.123.4 的 BookContentRenderer / BookPageRenderer / BookTextPageRenderer / BookSpotlightPageRenderer / BookImagePageRenderer / BookTaskPageRenderer / TaskButton，以及原版 Minecraft 的 GuiGraphics.blit / blitWithBorder / Font 排版。贴图、ASCII 字体图集与物品图标均内嵌自模组和 MC 1.21.1 资源；浏览器无法直接执行 Java 渲染类，因此用等价的 Canvas 2D 代码逐像素复现。</div>';
+    + '<div class="preview-note">Canvas 2D 逐坐标移植 Modonomicon 1.123.4 的 BookContentRenderer / BookPageRenderer / BookTextPageRenderer / BookSpotlightPageRenderer / BookImagePageRenderer / BookTaskPageRenderer / TaskButton，以及原版 Minecraft 的 GuiGraphics.blit / blitWithBorder / Font 排版。贴图、ASCII 字体图集与物品图标均内嵌自模组和 MC 1.21.1 资源；浏览器无法直接执行 Java 渲染类，因此用等价的 Canvas 2D 代码逐像素复现。渲染画布已升级为按设备 DPR 自动选择 4×–6× 逻辑分辨率超采样（旧版固定 2×），文字和像素贴图更清晰。</div>';
   const canvas = document.getElementById('nativeCanvas');
   if (isTaskPage) {
     const sel = document.getElementById('taskPreviewMode');
