@@ -10,6 +10,12 @@
   - 数据包支持 `sidebar` JSON（对象或条目数组），支持 `title` / `open_by_default` / `entries`；游戏内编辑器保存任务页时保留已有 `sidebar`
   - 新增 KJS `PageEditor` 方法：`setSidebarTitle` / `setSidebarOpenByDefault` / `addSidebarText` / `addSidebarData` / `addSidebarLink`（3 个重载）/ `addSidebarLinkAnchor`（2 个重载）/ `clearSidebar`，并带撤销恢复
   - 7 个新方法的单方法示例加入 `examples/kubejs/by_class/PageEditor/`，内置示例书 `modonomicon_tasks:guide` 的任务页加入侧栏演示数据
+- 离线单文件编辑器 `tools/modonomicon-book-studio.html` 同步任务右侧栏：
+  - 任务页编辑表单新增「任务页右侧栏」：可设置标题、默认展开，并新增/排序/删除文本块、数据行、页面链接（`label` / `entry` / `book` / `page` / `anchor`）；示例项目任务页内置侧栏演示
+  - 数据包导入/导出与项目 JSON 完整保留 `sidebar`（对象或数组写法均可导入，导出使用标准 `title` / `open_by_default` / `entries` 结构）
+  - 生成 KJS 脚本自动输出 `setSidebarTitle` / `setSidebarOpenByDefault` / `addSidebarText` / `addSidebarData` / `addSidebarLink` / `addSidebarLinkAnchor`
+  - Canvas 原生预览移植 `TaskSidebarController`：复刻书页右侧标签、羊皮纸面板、关闭按钮、文本/数据/链接配色、滚动条与滚轮滚动；点击链接可跳转当前项目内目标条目页/锚点页，缺失目标显示灰色与提示，`Esc` 可收起侧栏
+  - 预览画布升级为按设备 DPR 自动 4×–6× 超采样（旧版固定 2×）
 
 ## 未发布（离线编辑器原生渲染）
 
