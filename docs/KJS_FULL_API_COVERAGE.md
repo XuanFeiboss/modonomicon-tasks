@@ -4,7 +4,7 @@
 
 所有示例位于 `examples/kubejs/by_class/`，每个类型目录自带 `00_shared_*.js` 共享书引导文件；使用说明见 `examples/kubejs/README.md`。
 
-共 13 个 API 类型、221 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
+共 13 个 API 类型、228 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
 
 ## ModonomiconTasks（20 个方法）
 
@@ -226,12 +226,17 @@
 - [`EntryEditor/setX.js`](../examples/kubejs/by_class/EntryEditor/setX.js) — `EntryEditor.setX` — `EntryEditor setX(int x)`
 - [`EntryEditor/setY.js`](../examples/kubejs/by_class/EntryEditor/setY.js) — `EntryEditor.setY` — `EntryEditor setY(int y)`
 
-## PageEditor（18 个方法）
+## PageEditor（25 个方法）
 
 - 共享书籍：共享示例书 `kjsdemo:pageeditor_demo`（由 `00_shared_pageeditor.js` 创建）
 - 共享书引导文件：[`PageEditor/00_shared_pageeditor.js`](../examples/kubejs/by_class/PageEditor/00_shared_pageeditor.js)
 
+- [`PageEditor/addSidebarData.js`](../examples/kubejs/by_class/PageEditor/addSidebarData.js) — `PageEditor.addSidebarData` — `PageEditor addSidebarData(String key, String value)`
+- [`PageEditor/addSidebarLink.js`](../examples/kubejs/by_class/PageEditor/addSidebarLink.js) — `PageEditor.addSidebarLink` — `PageEditor addSidebarLink(String label, String entryId) / PageEditor addSidebarLink(String label, String entryId, int page) / PageEditor addSidebarLink(String label, String bookId, String entryId, int page)`
+- [`PageEditor/addSidebarLinkAnchor.js`](../examples/kubejs/by_class/PageEditor/addSidebarLinkAnchor.js) — `PageEditor.addSidebarLinkAnchor` — `PageEditor addSidebarLinkAnchor(String label, String entryId, String anchor) / PageEditor addSidebarLinkAnchor(String label, String bookId, String entryId, String anchor)`
+- [`PageEditor/addSidebarText.js`](../examples/kubejs/by_class/PageEditor/addSidebarText.js) — `PageEditor.addSidebarText` — `PageEditor addSidebarText(String title, String text)`
 - [`PageEditor/addTask.js`](../examples/kubejs/by_class/PageEditor/addTask.js) — `PageEditor.addTask` — `PageEditor addTask(String taskId, Consumer<TaskEditor> config)`
+- [`PageEditor/clearSidebar.js`](../examples/kubejs/by_class/PageEditor/clearSidebar.js) — `PageEditor.clearSidebar` — `PageEditor clearSidebar()`
 - [`PageEditor/clearTasks.js`](../examples/kubejs/by_class/PageEditor/clearTasks.js) — `PageEditor.clearTasks` — `PageEditor clearTasks()`
 - [`PageEditor/editTask.js`](../examples/kubejs/by_class/PageEditor/editTask.js) — `PageEditor.editTask` — `PageEditor editTask(int index, Consumer<TaskEditor> config)`
 - [`PageEditor/getAnchor.js`](../examples/kubejs/by_class/PageEditor/getAnchor.js) — `PageEditor.getAnchor` — `String getAnchor()`
@@ -244,6 +249,8 @@
 - [`PageEditor/setEditorId.js`](../examples/kubejs/by_class/PageEditor/setEditorId.js) — `PageEditor.setEditorId` — `PageEditor setEditorId(String editorId)`
 - [`PageEditor/setImages.js`](../examples/kubejs/by_class/PageEditor/setImages.js) — `PageEditor.setImages` — `PageEditor setImages(List<String> imageIds)`
 - [`PageEditor/setShowTitleSeparator.js`](../examples/kubejs/by_class/PageEditor/setShowTitleSeparator.js) — `PageEditor.setShowTitleSeparator` — `PageEditor setShowTitleSeparator(boolean value)`
+- [`PageEditor/setSidebarOpenByDefault.js`](../examples/kubejs/by_class/PageEditor/setSidebarOpenByDefault.js) — `PageEditor.setSidebarOpenByDefault` — `PageEditor setSidebarOpenByDefault(boolean value)`
+- [`PageEditor/setSidebarTitle.js`](../examples/kubejs/by_class/PageEditor/setSidebarTitle.js) — `PageEditor.setSidebarTitle` — `PageEditor setSidebarTitle(String title)`
 - [`PageEditor/setSpotlightItem.js`](../examples/kubejs/by_class/PageEditor/setSpotlightItem.js) — `PageEditor.setSpotlightItem` — `PageEditor setSpotlightItem(String itemId)`
 - [`PageEditor/setText.js`](../examples/kubejs/by_class/PageEditor/setText.js) — `PageEditor.setText` — `PageEditor setText(String text)`
 - [`PageEditor/setTitle.js`](../examples/kubejs/by_class/PageEditor/setTitle.js) — `PageEditor.setTitle` — `PageEditor setTitle(String title)`

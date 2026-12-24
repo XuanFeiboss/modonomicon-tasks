@@ -33,6 +33,10 @@ public class BookTaskPage extends BookPage {
     private BookTextHolder text;
     private final List<TaskDefinition> tasks;
     /**
+     * Optional right sidebar shown while this task page is open (defined by data pack JSON or KJS).
+     */
+    private TaskSidebar sidebar = new TaskSidebar();
+    /**
      * Stable id used by the in-game editor to address this page across reloads.
      * Falls back to "page_<index>" for pages defined without an explicit JSON "id".
      */
@@ -85,8 +89,11 @@ public class BookTaskPage extends BookPage {
                 }
             }
         }
-        return new BookTaskPage(title, text, useMarkdownInTitle, showTitleSeparator, tasks, anchor, condition,
+        TaskSidebar sidebar = json.has("sidebar") ? TaskSidebar.fromJson(json.get("sidebar")) : new TaskSidebar();
+        BookTaskPage page = new BookTaskPage(title, text, useMarkdownInTitle, showTitleSeparator, tasks, anchor, condition,
                 editorId.isBlank() ? null : editorId, false);
+        page.setSidebar(sidebar);
+        return page;
     }
 
     public static BookTaskPage fromNetwork(RegistryFriendlyByteBuf buffer) {
@@ -99,12 +106,15 @@ public class BookTaskPage extends BookPage {
         for (int i = 0; i < count; i++) {
             tasks.add(TaskDefinition.fromNetwork(buffer));
         }
+        TaskSidebar sidebar = TaskSidebar.fromNetwork(buffer);
         String anchor = buffer.readUtf();
         BookCondition condition = BookCondition.fromNetwork(buffer);
         String editorId = buffer.readUtf();
         boolean custom = buffer.readBoolean();
-        return new BookTaskPage(title, text, useMarkdownInTitle, showTitleSeparator, tasks, anchor, condition,
+        BookTaskPage page = new BookTaskPage(title, text, useMarkdownInTitle, showTitleSeparator, tasks, anchor, condition,
                 editorId.isBlank() ? null : editorId, custom);
+        page.setSidebar(sidebar);
+        return page;
     }
 
     @Override
@@ -153,6 +163,7 @@ public class BookTaskPage extends BookPage {
         for (TaskDefinition task : this.tasks) {
             task.toNetwork(buffer);
         }
+        this.getSidebar().toNetwork(buffer);
         super.toNetwork(buffer);
         buffer.writeUtf(this.editorId == null ? "" : this.editorId);
         buffer.writeBoolean(this.custom);
@@ -171,7 +182,7 @@ public class BookTaskPage extends BookPage {
                 return true;
             }
         }
-        return false;
+        return this.getSidebar().matchesQuery(lower);
     }
 
     public boolean useMarkdownInTitle() {
@@ -200,6 +211,18 @@ public class BookTaskPage extends BookPage {
 
     public List<TaskDefinition> getTasks() {
         return this.tasks;
+    }
+
+    public TaskSidebar getSidebar() {
+        if (this.sidebar == null) {
+            this.sidebar = new TaskSidebar();
+        }
+        return this.sidebar;
+    }
+
+    public void setSidebar(TaskSidebar sidebar) {
+        this.sidebar = sidebar == null ? new TaskSidebar() : sidebar;
+        this.sidebar.normalize();
     }
 
     /**

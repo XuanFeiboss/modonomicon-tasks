@@ -132,8 +132,40 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 | `id` | 否 | 游戏内编辑器使用的稳定页面 ID |
 | `condition` | 否 | 页面解锁条件，与原版 Modonomicon 条件语法一致 |
 | `tasks` | 否 | 任务数组，每个元素为一个任务定义 |
+| `sidebar` | 否 | 任务页右侧栏定义：可填对象 `{title, open_by_default, entries}` 或直接填条目数组；为空时任务页不显示侧栏标签 |
 
-### 3.4 任务字段
+### 3.4 任务页右侧栏 `sidebar`
+
+任务页打开时会在书页右边缘显示一个小标签，点击即可展开右侧栏；再次点击标签、右上角 X 或按 `Esc` 收起。侧栏内容用 `entries` 数组定义，支持三种条目：
+
+| 条目 `type` | 字段 | 说明 |
+| --- | --- | --- |
+| `text` | `title`、`text` | 带标题的文本块；支持 `\n` 换行，自动换行并支持鼠标滚轮滚动 |
+| `data` | `key`、`value`（也可写 `label`/`value`） | 键值对数据行：上方显示键，下方显示值 |
+| `link` | `label`、`entry`、`book`（可选）、`page`（可选，0 开始，-1 为默认页）、`anchor`（可选，优先于 `page`） | 可点击的蓝色链接；点击后打开目标书/条目的指定页或锚点页，并把当前页压入返回历史；目标不存在时显示灰色并在悬停提示中说明 |
+
+`sidebar` 顶层字段：`title`（标题，省略时显示“任务资料”）、`open_by_default`（首次打开任务页是否默认展开，默认 `false`）、`entries`（条目数组）。`entry` 省略命名空间时按所属书命名空间解析，`book` 省略时表示当前书。
+
+```json
+{
+  "type": "modonomicon_tasks:task",
+  "title": "任务示例",
+  "text": "任务页正文。",
+  "sidebar": {
+    "title": "任务资料",
+    "open_by_default": false,
+    "entries": [
+      { "type": "data", "key": "任务类型", "value": "物品提交" },
+      { "type": "data", "key": "目标数量", "value": "8 个橡木原木" },
+      { "type": "text", "title": "提示", "text": "先完成底部当前任务。\n\n右侧栏可上下滚动。" },
+      { "type": "link", "label": "相关页面：后续任务", "entry": "modonomicon_tasks:basics/crafting_goal", "anchor": "final_tasks" }
+    ]
+  },
+  "tasks": []
+}
+```
+
+### 3.5 任务字段
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
@@ -148,7 +180,7 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 | `reward` | 否 | 首次完成时发放的奖励 |
 | `hide_when_locked` | 否 | 未解锁时是否隐藏任务，默认 `false` |
 
-### 3.5 提交要求 `submit`
+### 3.6 提交要求 `submit`
 
 三选一，必须且只能使用其中一种匹配方式：
 
@@ -172,7 +204,7 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 | `count` | 需求数量，默认 `1`（`item` 为带数量物品栈时默认取其数量） |
 | `consume` | 完成时是否扣除物品，默认 `true` |
 
-### 3.6 奖励 `reward`
+### 3.7 奖励 `reward`
 
 | 字段 | 说明 |
 | --- | --- |
@@ -182,7 +214,7 @@ data/<命名空间>/modonomicon/books/<书路径>/entries/<条目路径>.json
 
 奖励仅在任务第一次完成时发放一次。
 
-### 3.7 解锁条件
+### 3.8 解锁条件
 
 模组新增三种条件，可用于任务页 `condition`、条目 / 章节 / 分类的 `condition`，以及任务的 `condition` / `complete_when`：
 
@@ -212,7 +244,7 @@ KubeJS 自定义条件在 JSON 中这样引用：
 
 `tooltip` 可省略，省略时使用脚本注册条件时提供的提示文本。任务 ID 省略命名空间时会按所在条目解析。
 
-### 3.8 点击对勾完成条件 `modonomicon_tasks:click`
+### 3.9 点击对勾完成条件 `modonomicon_tasks:click`
 
 无提交物品要求的任务可以显式配置特殊完成条件，使其在解锁后直接显示底部对勾按钮，点击即完成：
 
@@ -753,6 +785,21 @@ ModonomiconBooks.addEntry('mypack:guide', 'mypack:basics', 'mypack:basics/first_
 | `editTask(index, task => { ... })` | 编辑指定索引（从 `0` 开始）的任务，未修改字段保留原值；索引越界抛出异常 |
 | `removeTask(index)` | 删除指定索引的任务，索引越界抛出异常 |
 | `clearTasks()` | 清空任务页上的全部任务 |
+
+#### 任务页右侧栏（KJS）
+
+| 方法 | 作用 |
+| --- | --- |
+| `setSidebarTitle(title)` | 设置右侧栏标题；传 `null` 或空白时使用默认标题“任务资料” |
+| `setSidebarOpenByDefault(value)` | 设置首次打开该任务页时右侧栏是否默认展开，默认 `false`（只显示侧栏标签） |
+| `addSidebarText(title, text)` | 添加文本块（`title` 可为空，`text` 支持 `\n` 换行） |
+| `addSidebarData(key, value)` | 添加一行键值对数据（上方键、下方值） |
+| `addSidebarLink(label, entryId)` | 添加同书链接，打开目标条目默认/上次页面 |
+| `addSidebarLink(label, entryId, page)` | 添加同书链接，打开目标条目指定 `0` 起始页码 |
+| `addSidebarLink(label, bookId, entryId, page)` | 添加跨书链接，`page` 传 `-1` 表示默认页 |
+| `addSidebarLinkAnchor(label, entryId, anchor)` | 添加同书链接，按目标条目页面 `anchor` 定位 |
+| `addSidebarLinkAnchor(label, bookId, entryId, anchor)` | 添加跨书链接，按目标条目页面 `anchor` 定位 |
+| `clearSidebar()` | 清空右侧栏全部条目、标题和默认展开设置（之后任务页不再显示侧栏标签） |
 
 #### 聚焦页专用
 

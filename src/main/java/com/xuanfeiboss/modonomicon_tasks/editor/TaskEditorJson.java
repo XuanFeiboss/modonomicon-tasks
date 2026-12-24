@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import com.xuanfeiboss.modonomicon_tasks.ModonomiconTasks;
+import com.xuanfeiboss.modonomicon_tasks.book.TaskSidebar;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -77,6 +78,12 @@ public final class TaskEditorJson {
                 if (task.rewardCommand == null) task.rewardCommand = "";
             }
             page.tasks.removeIf(java.util.Objects::isNull);
+            if (page.sidebar == null) {
+                page.sidebar = new TaskSidebar();
+            } else if (page.sidebar.entries == null) {
+                page.sidebar.entries = new ArrayList<>();
+            }
+            page.sidebar.normalize();
             result.add(page);
         }
         return result;

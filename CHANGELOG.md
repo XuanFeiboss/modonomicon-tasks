@@ -1,5 +1,16 @@
 # 更新日志
 
+## 1.1.5
+
+- 任务页新增**右侧栏**（可展开 / 可滚动 / 支持鼠标滚轮与 `Esc` 收起）：
+  - 任务页打开时在书页右边缘显示小标签，点击展开右侧栏；再次点击、点右上角 X 或按 `Esc` 收起；窄屏时侧栏自动收窄并在必要时覆盖书页右边缘，保证可读性
+  - 支持三种条目：`text` 文本块（自动换行、支持 `\n`）、`data` 键值对数据行、`link` 可点击关联页面链接（打开对应书/条目的指定 `page` 或 `anchor` 页，并压入返回历史，可配合返回按钮回到原任务页）
+  - 链接目标不存在时显示灰色并在悬停提示中说明“关联页面不存在”；有效链接悬停显示目标条目名与页码
+  - 侧栏外观沿用 Modonomicon 羊皮纸/金棕像素风格，关闭按钮复用 `book_content.png` 原版退出图标，新增 `sidebar_buttons.png` 像素标签贴图（原版任务按钮配色）
+  - 数据包支持 `sidebar` JSON（对象或条目数组），支持 `title` / `open_by_default` / `entries`；游戏内编辑器保存任务页时保留已有 `sidebar`
+  - 新增 KJS `PageEditor` 方法：`setSidebarTitle` / `setSidebarOpenByDefault` / `addSidebarText` / `addSidebarData` / `addSidebarLink`（3 个重载）/ `addSidebarLinkAnchor`（2 个重载）/ `clearSidebar`，并带撤销恢复
+  - 7 个新方法的单方法示例加入 `examples/kubejs/by_class/PageEditor/`，内置示例书 `modonomicon_tasks:guide` 的任务页加入侧栏演示数据
+
 ## 未发布（离线编辑器原生渲染）
 
 - 重写离线单文件编辑器 `tools/modonomicon-book-studio.html` 的右侧预览为 **Canvas 2D 原生渲染**（Modonomicon 1.123.4 与 Minecraft 1.21.1 渲染类逐坐标移植）：

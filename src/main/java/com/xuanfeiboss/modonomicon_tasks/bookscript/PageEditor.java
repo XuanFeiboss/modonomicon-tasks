@@ -6,9 +6,9 @@ import com.klikli_dev.modonomicon.book.page.BookImagePage;
 import com.klikli_dev.modonomicon.book.page.BookPage;
 import com.klikli_dev.modonomicon.book.page.BookSpotlightPage;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
-import com.mojang.datafixers.util.Either;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
-import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
+import com.xuanfeiboss.modonomicon_tasks.book.TaskSidebar;
+import com.mojang.datafixers.util.Either;
 import com.xuanfeiboss.modonomicon_tasks.script.TaskEditor;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -148,6 +148,110 @@ public final class PageEditor extends BaseEditor {
         tasks.clear();
         BookScriptService.markChanged();
         return this;
+    }
+
+    // ---------- task page right sidebar ----------
+
+    private PageEditor editSidebar(BookTaskPage taskPage, java.util.function.Consumer<TaskSidebar> modifier) {
+        TaskSidebar snapshot = taskPage.getSidebar().copy();
+        TaskSidebar replacement = taskPage.getSidebar().copy();
+        modifier.accept(replacement);
+        replacement.normalize();
+        BookScriptService.pushUndo(() -> taskPage.setSidebar(snapshot));
+        taskPage.setSidebar(replacement);
+        BookScriptService.markChanged();
+        return this;
+    }
+
+    /** Sets the title shown in the task page's right sidebar header. */
+    public PageEditor setSidebarTitle(String title) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        return this.editSidebar(taskPage, sidebar -> sidebar.title = title == null ? "" : title.trim());
+    }
+
+    /** Whether the right sidebar starts opened the first time the task page is shown. Default false. */
+    public PageEditor setSidebarOpenByDefault(boolean value) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        return this.editSidebar(taskPage, sidebar -> sidebar.openByDefault = value);
+    }
+
+    /** Adds a text block with an optional title to the task sidebar. */
+    public PageEditor addSidebarText(String title, String text) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        return this.editSidebar(taskPage, sidebar -> sidebar.addText(title == null ? "" : title, text == null ? "" : text));
+    }
+
+    /** Adds a key/value data row to the task sidebar. */
+    public PageEditor addSidebarData(String key, String value) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        return this.editSidebar(taskPage, sidebar -> sidebar.addData(key == null ? "" : key, value == null ? "" : value));
+    }
+
+    /** Adds a clickable link to another entry in the same book (opens the entry's default page). */
+    public PageEditor addSidebarLink(String label, String entryId) {
+        return this.addSidebarLink(label, "", entryId, -1);
+    }
+
+    /** Adds a clickable link to another entry in the same book at a specific 0-based page index. */
+    public PageEditor addSidebarLink(String label, String entryId, int page) {
+        return this.addSidebarLink(label, "", entryId, page);
+    }
+
+    /**
+     * Adds a clickable link to an entry in any book.
+     *
+     * @param bookId target book id, or an empty string to use the current book
+     * @param page   target 0-based page index, or -1 to use the entry's default/remembered page
+     */
+    public PageEditor addSidebarLink(String label, String bookId, String entryId, int page) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        String cleanEntry = entryId == null ? "" : entryId.trim();
+        if (cleanEntry.isEmpty()) {
+            throw new IllegalArgumentException("Sidebar link entry id must not be empty");
+        }
+        String cleanBook = bookId == null ? "" : bookId.trim();
+        if (!cleanBook.isEmpty() && ResourceLocation.tryParse(cleanBook) == null) {
+            throw new IllegalArgumentException("Invalid sidebar link book id: '" + bookId + "'");
+        }
+        int cleanPage = Math.max(-1, page);
+        return this.editSidebar(taskPage, sidebar -> sidebar.addLink(label == null ? "" : label, cleanBook, cleanEntry, cleanPage, ""));
+    }
+
+    /** Adds a clickable link to a page of another entry in the same book identified by its page anchor. */
+    public PageEditor addSidebarLinkAnchor(String label, String entryId, String anchor) {
+        return this.addSidebarLinkAnchor(label, "", entryId, anchor);
+    }
+
+    /**
+     * Adds a clickable link to a page of an entry in any book identified by its page anchor.
+     *
+     * @param bookId target book id, or an empty string to use the current book
+     */
+    public PageEditor addSidebarLinkAnchor(String label, String bookId, String entryId, String anchor) {
+        BookTaskPage taskPage = this.requireTaskPage();
+        String cleanEntry = entryId == null ? "" : entryId.trim();
+        String cleanAnchor = anchor == null ? "" : anchor.trim();
+        String cleanBook = bookId == null ? "" : bookId.trim();
+        if (cleanEntry.isEmpty()) {
+            throw new IllegalArgumentException("Sidebar link entry id must not be empty");
+        }
+        if (cleanAnchor.isEmpty()) {
+            throw new IllegalArgumentException("Sidebar link anchor must not be empty");
+        }
+        if (!cleanBook.isEmpty() && ResourceLocation.tryParse(cleanBook) == null) {
+            throw new IllegalArgumentException("Invalid sidebar link book id: '" + bookId + "'");
+        }
+        return this.editSidebar(taskPage, sidebar -> sidebar.addLink(label == null ? "" : label, cleanBook, cleanEntry, -1, cleanAnchor));
+    }
+
+    /** Removes all sidebar entries, the title and the open-by-default flag. */
+    public PageEditor clearSidebar() {
+        BookTaskPage taskPage = this.requireTaskPage();
+        return this.editSidebar(taskPage, sidebar -> {
+            sidebar.clear();
+            sidebar.title = "";
+            sidebar.openByDefault = false;
+        });
     }
 
     // ---------- spotlight page ----------

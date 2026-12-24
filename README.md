@@ -9,6 +9,7 @@
 ## 功能特性
 
 - **数据驱动任务页**：使用 `modonomicon_tasks:task` 页面类型，可在任意 Modonomicon 书籍条目中声明任务页；页面上方沿用原版 Modonomicon 的标题/分隔线与完整 Markdown 正文排版，只保留底部一行任务提示。
+- **任务页右侧栏（1.1.5+）**：任务页右侧可展开可滚动的侧栏，查看任务文本、键值对数据或点击关联书页链接；数据包用 `sidebar` JSON 定义，KJS 用 `page.setSidebarTitle / addSidebarText / addSidebarData / addSidebarLink / addSidebarLinkAnchor` 定义；点击书页右侧小标签或按 Esc 收起/展开，链接跳转保留返回历史。
 - **物品提交任务**：
   - 同一页有多个任务时，点击底部提示行可切换任务；已完成的任务会自动切换到下一个可进行任务
   - 支持单个物品、物品标签（如 `#minecraft:planks`）、物品列表（任意一种）三种匹配方式
@@ -227,7 +228,7 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 | 书籍 | `addBook(bookId, book => {})` / `defineBook(bookId, book => {})` / `modifyBook(bookId, book => {})` / `removeBook(bookId)` | `addBook` 要求 ID 不存在；`defineBook` 新建或替换同 ID 书；`BookEditor` 支持 `setName/setDescription/setTooltip/setCreativeTab/setModel/setGenerateBookItem/setCustomBookItem/setFont/setBookOverviewTexture/setFrameTexture/setBookContentTexture/setCraftingTexture/setTurnPageSound/setSinglePageTexture/setDefaultTitleColor/setDefaultTextColor/setCategoryButtonIconScale/setAutoAddReadConditions/setDisplayMode/setPageDisplayMode/setAllowOpenBooksWithInvalidLinks/setTextOffsets` |
 | 章节 | `addCategory(bookId, categoryId, c => {})` / `modifyCategory(...)` / `removeCategory(bookId, categoryId)` | `CategoryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setSortNumber/setDisplayMode/setBackground/setBackgroundSize/setMaxScroll/setBackgroundTextureZoomMultiplier/setEntryTextures/setShowCategoryButton/setEntryToOpen/clearEntryToOpen/setOpenEntryToOpenOnlyOnce` |
 | 条目 | `addEntry(bookId, categoryId, entryId, e => {})` / `modifyEntry(bookId, entryId, e => {})` / `removeEntry(bookId, entryId)` | `EntryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setPosition/setX/setY/setSortNumber/setBackgroundIndices/setHideWhileLocked/setShowWhenAnyParentUnlocked/setParents/setParent/clearParents`；页面方法 `getPageCount/getPageTypes/addTextPage/addTaskPage/addSpotlightPage/addImagePage/addEmptyPage/addPageJson/editPage/insertPage/removePage/clearPages` |
-| 页面 | 在 `addXxxPage(page => {})` / `editPage(index, page => {})` 中配置 | 通用 `setAnchor/setTitle/setText/setUseMarkdownTitle/setShowTitleSeparator`；任务页 `setEditorId/addTask/editTask/removeTask/clearTasks`；聚焦页 `setSpotlightItem`；图片页 `setImages/setBorder/setUseLegacyRendering`；任意原生页面 JSON 可用 `addPageJson(json) / insertPage(index, json)` |
+| 页面 | 在 `addXxxPage(page => {})` / `editPage(index, page => {})` 中配置 | 通用 `setAnchor/setTitle/setText/setUseMarkdownTitle/setShowTitleSeparator`；任务页 `setEditorId/addTask/editTask/removeTask/clearTasks`；任务页右侧栏 `setSidebarTitle/setSidebarOpenByDefault/addSidebarText/addSidebarData/addSidebarLink/addSidebarLinkAnchor/clearSidebar`；聚焦页 `setSpotlightItem`；图片页 `setImages/setBorder/setUseLegacyRendering`；任意原生页面 JSON 可用 `addPageJson(json) / insertPage(index, json)` |
 | 任务 | 在任务页 `addTask(taskId, task => {})` / `editTask(index, task => {})` 中配置 | `TaskEditor.create(taskId)` 新建任务；支持 `setTitle/setDescription/setIcon/setSubmitItem/setSubmitTag/setSubmitItems/clearSubmit/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
 | 条件 | 任意 `BookEditor` / `CategoryEditor` / `EntryEditor` / `PageEditor` 可用 | `clearCondition` / `setConditionTrue` / `setConditionKjs` / `setConditionTaskCompleted` / `setConditionAllTasksCompleted` / `setConditionAnyTasksCompleted` / `setConditionAdvancement` / `setConditionEntryUnlocked` / `setConditionEntryRead` / `setConditionModLoaded` / `setConditionJson` |
 
@@ -264,7 +265,7 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 
 ```text
 src/main/java/com/xuanfeiboss/modonomicon_tasks/
-├── book/        # 任务页类型 BookTaskPage、任务定义 TaskDefinition
+├── book/        # 任务页类型 BookTaskPage、任务定义 TaskDefinition、右侧栏 TaskSidebar
 ├── condition/   # 扩展解锁条件（task_completed / all_tasks_completed / any_tasks_completed）
 ├── task/        # 任务目录、状态管理、背包匹配、存档与客户端缓存
 ├── client/      # 原版书页 + 底部任务提示渲染、按钮与编辑器界面（client/editor）

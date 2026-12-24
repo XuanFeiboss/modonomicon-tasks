@@ -202,5 +202,11 @@
   "tooltip.modonomicon_tasks.condition.click": "点击对勾按钮直接完成",
   "editor.modonomicon_tasks.completion.click": "点击对勾完成",
   "editor.modonomicon_tasks.hint.auto_click": "无需填写参数；不设置提交要求时，任务底部直接显示对勾按钮，点击即可完成",
-  "editor.modonomicon_tasks.error.click_with_submit": "“点击对勾完成”条件不能与提交物品要求同时使用"
+  "editor.modonomicon_tasks.error.click_with_submit": "“点击对勾完成”条件不能与提交物品要求同时使用",
+  "gui.modonomicon_tasks.sidebar.title": "任务资料",
+  "gui.modonomicon_tasks.sidebar.open": "打开任务右侧栏",
+  "gui.modonomicon_tasks.sidebar.close": "关闭任务右侧栏",
+  "gui.modonomicon_tasks.sidebar.link_tooltip": "点击打开：%s",
+  "gui.modonomicon_tasks.sidebar.link_page": "第 %s 页",
+  "gui.modonomicon_tasks.sidebar.link_missing": "关联页面不存在"
 }

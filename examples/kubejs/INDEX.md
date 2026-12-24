@@ -2,7 +2,7 @@
 
 每个文件只演示一个 API 方法（同名重载集中在同一个文件内全部展示）；同一个 API 类型目录中的示例方法统一指向同一本示例书（或统一查询内置示例书）。
 
-共 13 个 API 类型、221 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
+共 13 个 API 类型、228 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
 
 ## ModonomiconTasks（20 个方法）
 
@@ -224,12 +224,17 @@
 - [`EntryEditor/setX.js`](by_class/EntryEditor/setX.js) — `EntryEditor.setX` — `EntryEditor setX(int x)`
 - [`EntryEditor/setY.js`](by_class/EntryEditor/setY.js) — `EntryEditor.setY` — `EntryEditor setY(int y)`
 
-## PageEditor（18 个方法）
+## PageEditor（25 个方法）
 
 - 共享书籍：共享示例书 `kjsdemo:pageeditor_demo`（由 `00_shared_pageeditor.js` 创建）
 - 共享书引导文件：[`PageEditor/00_shared_pageeditor.js`](by_class/PageEditor/00_shared_pageeditor.js)
 
+- [`PageEditor/addSidebarData.js`](by_class/PageEditor/addSidebarData.js) — `PageEditor.addSidebarData` — `PageEditor addSidebarData(String key, String value)`
+- [`PageEditor/addSidebarLink.js`](by_class/PageEditor/addSidebarLink.js) — `PageEditor.addSidebarLink` — `PageEditor addSidebarLink(String label, String entryId) / PageEditor addSidebarLink(String label, String entryId, int page) / PageEditor addSidebarLink(String label, String bookId, String entryId, int page)`
+- [`PageEditor/addSidebarLinkAnchor.js`](by_class/PageEditor/addSidebarLinkAnchor.js) — `PageEditor.addSidebarLinkAnchor` — `PageEditor addSidebarLinkAnchor(String label, String entryId, String anchor) / PageEditor addSidebarLinkAnchor(String label, String bookId, String entryId, String anchor)`
+- [`PageEditor/addSidebarText.js`](by_class/PageEditor/addSidebarText.js) — `PageEditor.addSidebarText` — `PageEditor addSidebarText(String title, String text)`
 - [`PageEditor/addTask.js`](by_class/PageEditor/addTask.js) — `PageEditor.addTask` — `PageEditor addTask(String taskId, Consumer<TaskEditor> config)`
+- [`PageEditor/clearSidebar.js`](by_class/PageEditor/clearSidebar.js) — `PageEditor.clearSidebar` — `PageEditor clearSidebar()`
 - [`PageEditor/clearTasks.js`](by_class/PageEditor/clearTasks.js) — `PageEditor.clearTasks` — `PageEditor clearTasks()`
 - [`PageEditor/editTask.js`](by_class/PageEditor/editTask.js) — `PageEditor.editTask` — `PageEditor editTask(int index, Consumer<TaskEditor> config)`
 - [`PageEditor/getAnchor.js`](by_class/PageEditor/getAnchor.js) — `PageEditor.getAnchor` — `String getAnchor()`
@@ -242,6 +247,8 @@
 - [`PageEditor/setEditorId.js`](by_class/PageEditor/setEditorId.js) — `PageEditor.setEditorId` — `PageEditor setEditorId(String editorId)`
 - [`PageEditor/setImages.js`](by_class/PageEditor/setImages.js) — `PageEditor.setImages` — `PageEditor setImages(List<String> imageIds)`
 - [`PageEditor/setShowTitleSeparator.js`](by_class/PageEditor/setShowTitleSeparator.js) — `PageEditor.setShowTitleSeparator` — `PageEditor setShowTitleSeparator(boolean value)`
+- [`PageEditor/setSidebarOpenByDefault.js`](by_class/PageEditor/setSidebarOpenByDefault.js) — `PageEditor.setSidebarOpenByDefault` — `PageEditor setSidebarOpenByDefault(boolean value)`
+- [`PageEditor/setSidebarTitle.js`](by_class/PageEditor/setSidebarTitle.js) — `PageEditor.setSidebarTitle` — `PageEditor setSidebarTitle(String title)`
 - [`PageEditor/setSpotlightItem.js`](by_class/PageEditor/setSpotlightItem.js) — `PageEditor.setSpotlightItem` — `PageEditor setSpotlightItem(String itemId)`
 - [`PageEditor/setText.js`](by_class/PageEditor/setText.js) — `PageEditor.setText` — `PageEditor setText(String text)`
 - [`PageEditor/setTitle.js`](by_class/PageEditor/setTitle.js) — `PageEditor.setTitle` — `PageEditor setTitle(String title)`

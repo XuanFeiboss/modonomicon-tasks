@@ -16,6 +16,10 @@ public final class ClientSetup {
     public static void init(IEventBus modEventBus) {
         modEventBus.addListener(ClientSetup::onClientSetup);
         NeoForge.EVENT_BUS.addListener(ClientSetup::onLoggingOut);
+        NeoForge.EVENT_BUS.addListener(TaskSidebarController::onRenderPost);
+        NeoForge.EVENT_BUS.addListener(TaskSidebarController::onMouseButtonPressed);
+        NeoForge.EVENT_BUS.addListener(TaskSidebarController::onMouseScrolled);
+        NeoForge.EVENT_BUS.addListener(TaskSidebarController::onKeyPressed);
     }
 
     private static void onClientSetup(FMLClientSetupEvent event) {
@@ -26,5 +30,6 @@ public final class ClientSetup {
     private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         TaskClientCache.clear();
         TaskUiMemory.clear();
+        TaskSidebarController.clear();
     }
 }

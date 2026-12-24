@@ -202,5 +202,11 @@
   "tooltip.modonomicon_tasks.condition.click": "Click the check button to complete",
   "editor.modonomicon_tasks.completion.click": "Click Check to Complete",
   "editor.modonomicon_tasks.hint.auto_click": "No value needed. With no submit requirement, the task shows a check button at the bottom and completes when clicked",
-  "editor.modonomicon_tasks.error.click_with_submit": "The click-to-complete condition cannot be combined with an item submission requirement"
+  "editor.modonomicon_tasks.error.click_with_submit": "The click-to-complete condition cannot be combined with an item submission requirement",
+  "gui.modonomicon_tasks.sidebar.title": "Task Info",
+  "gui.modonomicon_tasks.sidebar.open": "Open task sidebar",
+  "gui.modonomicon_tasks.sidebar.close": "Close task sidebar",
+  "gui.modonomicon_tasks.sidebar.link_tooltip": "Click to open: %s",
+  "gui.modonomicon_tasks.sidebar.link_page": "Page %s",
+  "gui.modonomicon_tasks.sidebar.link_missing": "Linked page not found"
 }

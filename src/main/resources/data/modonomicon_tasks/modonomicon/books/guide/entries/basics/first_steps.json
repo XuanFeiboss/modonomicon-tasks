@@ -94,7 +94,28 @@
         }
       ],
       "id": "tasks_main",
-      "text": "book.modonomicon_tasks.first_steps.tasks.text"
+      "text": "book.modonomicon_tasks.first_steps.tasks.text",
+      "sidebar": {
+        "title": "任务资料",
+        "entries": [
+          {
+            "type": "data",
+            "key": "任务数量",
+            "value": "共 3 个任务"
+          },
+          {
+            "type": "text",
+            "title": "提示",
+            "text": "先完成底部当前任务；被后续任务依赖的任务完成后，下一个任务才会解锁。\n\n右侧栏可以向下滚动，点击蓝色链接会打开关联书页。"
+          },
+          {
+            "type": "link",
+            "label": "相关页面：后续任务",
+            "entry": "modonomicon_tasks:basics/crafting_goal",
+            "anchor": "final_tasks"
+          }
+        ]
+      }
     },
     {
       "type": "modonomicon:text",

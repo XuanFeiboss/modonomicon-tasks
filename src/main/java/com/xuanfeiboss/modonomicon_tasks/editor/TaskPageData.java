@@ -7,6 +7,7 @@ import com.klikli_dev.modonomicon.book.conditions.BookNoneCondition;
 import com.xuanfeiboss.modonomicon_tasks.TaskIds;
 import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
+import com.xuanfeiboss.modonomicon_tasks.book.TaskSidebar;
 import com.xuanfeiboss.modonomicon_tasks.condition.KjsCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskCompletedCondition;
 import com.xuanfeiboss.modonomicon_tasks.condition.TaskListCondition;
@@ -34,6 +35,7 @@ public final class TaskPageData {
     public String unlockType = "none";
     public String unlockValue = "";
     public List<TaskData> tasks = new ArrayList<>();
+    public TaskSidebar sidebar = new TaskSidebar();
 
     public TaskPageData copy() {
         TaskPageData copy = new TaskPageData();
@@ -52,6 +54,7 @@ public final class TaskPageData {
                 copy.tasks.add(task.copy());
             }
         }
+        copy.sidebar = this.sidebar == null ? new TaskSidebar() : this.sidebar.copy();
         return copy;
     }
 
@@ -68,6 +71,7 @@ public final class TaskPageData {
         for (TaskDefinition task : page.getTasks()) {
             data.tasks.add(TaskData.fromDefinition(safeEntryId(entryId), task));
         }
+        data.sidebar = page.getSidebar().copy();
         return data;
     }
 
@@ -127,7 +131,9 @@ public final class TaskPageData {
 
         String id = this.editorId == null || this.editorId.isBlank() ? "page_" + System.currentTimeMillis() : this.editorId;
         String pageAnchor = this.anchor == null ? "" : this.anchor;
-        return new BookTaskPage(titleHolder, textHolder, false, true, definitions, pageAnchor, condition, id, this.custom);
+        BookTaskPage page = new BookTaskPage(titleHolder, textHolder, false, true, definitions, pageAnchor, condition, id, this.custom);
+        page.setSidebar(this.sidebar == null ? new TaskSidebar() : this.sidebar.copy());
+        return page;
     }
 
     /**
