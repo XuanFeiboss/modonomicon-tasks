@@ -827,7 +827,9 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
    - 条目：名称、图标、坐标、前置条目、条件；
    - 页面：文本页、任务页、聚焦页、图片页、空白页或自定义 JSON 页；
    - 任务页：标题、正文、页面条件及完整任务列表（提交要求、前置、解锁条件、自动完成、奖励、隐藏）。
-4. 中间实时预览原版 Modonomicon 书页排版与底部任务提示行。
+4. 中间使用 **Canvas 2D 原生渲染** 实时预览游戏内画面：双页/单页书页、聚光灯页、图片页、空白页、节点概览（章节标签、连接线、未读标记、搜索/书签/全部已读按钮）与索引模式；`display_mode=node` 时点击节点进入条目，左右箭头翻页，悬停书页底部图标/按钮/节点可查看原版 tooltip。
+   - 任务页预览上方可切换 **任务状态**（备齐 / 未备齐 / 未解锁 / 已完成）与 **显示编辑按钮**；点击底部图标可切换多个任务，点击完成按钮会将该任务在预览中置为已完成（仅预览状态，不改项目数据）。
+   - 预览层按 Modonomicon 1.123.4 与 Minecraft 1.21.1 的渲染类逐坐标移植（`BookContentRenderer`、`BookPageRenderer`、`BookTextPageRenderer`、`BookSpotlightPageRenderer`、`BookImagePageRenderer`、`BookTaskPageRenderer`、`TaskButton`、`GuiGraphics.blitWithBorder`、`Font` 排版等），并内嵌模组 GUI 贴图、ASCII 字体图集与 1543 个物品/方块图标；浏览器不能直接执行 Java 渲染类，因此以等价的 Canvas 2D 代码复现。图片页与自定义 `raw` 页在离线预览中以占位/简化文本显示，不加载外部资源。
 5. 编辑内容会自动保存在浏览器本地存储中。
 
 ### 8.2 导入与导出
