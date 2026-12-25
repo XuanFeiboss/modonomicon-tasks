@@ -279,7 +279,6 @@ public final class TaskSidebarController {
 
         TaskSidebar sidebar = displayed.sidebar;
         sidebar.normalize();
-        String defaultNamespace = displayed.page.getBook() == null ? null : displayed.page.getBook().getId().getNamespace();
         for (TaskSidebar.Entry entry : sidebar.entries) {
             if (entry == null) {
                 continue;
@@ -302,9 +301,6 @@ public final class TaskSidebarController {
                     }
                 }
             }
-            // A registered KJS provider supplies the live value; the static value is the fallback.
-            String liveValue = entry.hasProvider() ? SidebarClientData.get(entry.provider, defaultNamespace) : null;
-            String contentValue = liveValue != null ? liveValue : entry.value;
             if (TaskSidebar.TYPE_TEXT.equals(entry.type)) {
                 if (!entry.label.isBlank()) {
                     List<FormattedCharSequence> titleLines = wrap(font, entry.label, contentWidth);
@@ -316,8 +312,8 @@ public final class TaskSidebarController {
                     }
                     y += 1;
                 }
-                if (!contentValue.isBlank()) {
-                    List<FormattedCharSequence> bodyLines = wrap(font, contentValue, contentWidth);
+                if (!entry.value.isBlank()) {
+                    List<FormattedCharSequence> bodyLines = wrap(font, entry.value, contentWidth);
                     for (FormattedCharSequence line : bodyLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
                             GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_TEXT, false);
@@ -337,8 +333,8 @@ public final class TaskSidebarController {
                         y += LINE_HEIGHT;
                     }
                 }
-                if (!contentValue.isBlank()) {
-                    List<FormattedCharSequence> valueLines = wrap(font, contentValue, contentWidth);
+                if (!entry.value.isBlank()) {
+                    List<FormattedCharSequence> valueLines = wrap(font, entry.value, contentWidth);
                     for (FormattedCharSequence line : valueLines) {
                         if (visible(y, LINE_HEIGHT, body)) {
                             GuiGraphicsExt.drawString(guiGraphics, font, line, contentX, y, COLOR_TEXT, false);

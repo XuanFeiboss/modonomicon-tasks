@@ -9,7 +9,7 @@
 ## 功能特性
 
 - **数据驱动任务页**：使用 `modonomicon_tasks:task` 页面类型，可在任意 Modonomicon 书籍条目中声明任务页；页面上方沿用原版 Modonomicon 的标题/分隔线与完整 Markdown 正文排版，只保留底部一行任务提示。
-- **任务页右侧栏（1.1.5+，1.1.6 扩展）**：任务页右侧可展开可滚动的侧栏，查看任务文本、键值对数据或点击关联书页链接；条目可带 16×16 物品图标（`icon`），文本块与数据行的值可由 KJS 注册的 provider 实时更新（`ModonomiconTasks.registerSidebarData`，每 0.5 秒同步变化值，取不到时回退到静态值）。数据包用 `sidebar` JSON 定义，KJS 用 `page.setSidebarTitle / addSidebarText / addSidebarData / addSidebarDynamicData / addSidebarDynamicText / addSidebarLink / addSidebarLinkAnchor / setSidebarEntryIcon` 定义；点击书页右侧小标签或按 Esc 收起/展开，链接跳转保留返回历史。
+- **任务页右侧栏（1.1.5+，1.1.7 纯静态版）**：任务页右侧可展开可滚动的侧栏，查看静态文本、键值对数据或点击关联书页链接；每条条目都可带 16×16 物品图标（`icon`）并自定义显示文字。数据包用 `sidebar` JSON 定义，KJS 用 `page.setSidebarTitle / addSidebarText / addSidebarData / addSidebarLink / addSidebarLinkAnchor / setSidebarEntryIcon` 定义；点击书页右侧小标签或按 Esc 收起/展开，链接跳转保留返回历史。
 - **物品提交任务**：
   - 同一页有多个任务时，点击底部提示行可切换任务；已完成的任务会自动切换到下一个可进行任务
   - 支持单个物品、物品标签（如 `#minecraft:planks`）、物品列表（任意一种）三种匹配方式
@@ -228,7 +228,7 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 | 书籍 | `addBook(bookId, book => {})` / `defineBook(bookId, book => {})` / `modifyBook(bookId, book => {})` / `removeBook(bookId)` | `addBook` 要求 ID 不存在；`defineBook` 新建或替换同 ID 书；`BookEditor` 支持 `setName/setDescription/setTooltip/setCreativeTab/setModel/setGenerateBookItem/setCustomBookItem/setFont/setBookOverviewTexture/setFrameTexture/setBookContentTexture/setCraftingTexture/setTurnPageSound/setSinglePageTexture/setDefaultTitleColor/setDefaultTextColor/setCategoryButtonIconScale/setAutoAddReadConditions/setDisplayMode/setPageDisplayMode/setAllowOpenBooksWithInvalidLinks/setTextOffsets` |
 | 章节 | `addCategory(bookId, categoryId, c => {})` / `modifyCategory(...)` / `removeCategory(bookId, categoryId)` | `CategoryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setSortNumber/setDisplayMode/setBackground/setBackgroundSize/setMaxScroll/setBackgroundTextureZoomMultiplier/setEntryTextures/setShowCategoryButton/setEntryToOpen/clearEntryToOpen/setOpenEntryToOpenOnlyOnce` |
 | 条目 | `addEntry(bookId, categoryId, entryId, e => {})` / `modifyEntry(bookId, entryId, e => {})` / `removeEntry(bookId, entryId)` | `EntryEditor` 支持 `setName/setDescription/setIconItem/setIconTexture/setPosition/setX/setY/setSortNumber/setBackgroundIndices/setHideWhileLocked/setShowWhenAnyParentUnlocked/setParents/setParent/clearParents`；页面方法 `getPageCount/getPageTypes/addTextPage/addTaskPage/addSpotlightPage/addImagePage/addEmptyPage/addPageJson/editPage/insertPage/removePage/clearPages` |
-| 页面 | 在 `addXxxPage(page => {})` / `editPage(index, page => {})` 中配置 | 通用 `setAnchor/setTitle/setText/setUseMarkdownTitle/setShowTitleSeparator`；任务页 `setEditorId/addTask/editTask/removeTask/clearTasks`；任务页右侧栏 `setSidebarTitle/setSidebarOpenByDefault/addSidebarText/addSidebarData/addSidebarDynamicData/addSidebarDynamicText/addSidebarLink/addSidebarLinkAnchor/setSidebarEntryIcon/clearSidebar`；实时数据 provider `ModonomiconTasks.registerSidebarData/unregisterSidebarData/hasSidebarData/getSidebarDataIds`；聚焦页 `setSpotlightItem`；图片页 `setImages/setBorder/setUseLegacyRendering`；任意原生页面 JSON 可用 `addPageJson(json) / insertPage(index, json)` |
+| 页面 | 在 `addXxxPage(page => {})` / `editPage(index, page => {})` 中配置 | 通用 `setAnchor/setTitle/setText/setUseMarkdownTitle/setShowTitleSeparator`；任务页 `setEditorId/addTask/editTask/removeTask/clearTasks`；任务页右侧栏 `setSidebarTitle/setSidebarOpenByDefault/addSidebarText/addSidebarData/addSidebarLink/addSidebarLinkAnchor/setSidebarEntryIcon/clearSidebar`（文本/数据支持可选 `icon` 物品 ID，链接可用 `setSidebarEntryIcon` 设置图标）；聚焦页 `setSpotlightItem`；图片页 `setImages/setBorder/setUseLegacyRendering`；任意原生页面 JSON 可用 `addPageJson(json) / insertPage(index, json)` |
 | 任务 | 在任务页 `addTask(taskId, task => {})` / `editTask(index, task => {})` 中配置 | `TaskEditor.create(taskId)` 新建任务；支持 `setTitle/setDescription/setIcon/setSubmitItem/setSubmitTag/setSubmitItems/clearSubmit/setRequires/addRequires/clearRequires/addUnlockCondition/clearUnlockConditions/setCompleteWhenAdvancement/setCompleteWhenTask/setCompleteWhenTasks/setCompleteWhenCondition/clearCompleteWhen/setRewardItems/setRewardXp/setRewardCommand/setHideWhenLocked` |
 | 条件 | 任意 `BookEditor` / `CategoryEditor` / `EntryEditor` / `PageEditor` 可用 | `clearCondition` / `setConditionTrue` / `setConditionKjs` / `setConditionTaskCompleted` / `setConditionAllTasksCompleted` / `setConditionAnyTasksCompleted` / `setConditionAdvancement` / `setConditionEntryUnlocked` / `setConditionEntryRead` / `setConditionModLoaded` / `setConditionJson` |
 
@@ -240,8 +240,8 @@ const entry = ModonomiconBooks.getEntry('modonomicon_tasks:guide', 'basics/first
 
 - 树状导航编辑 **书籍 → 章节 → 条目 → 页面**，支持新增、删除、排序与切换
 - 编辑书籍纹理/模型/字体/颜色/偏移，章节背景与滚动区域，条目坐标/图标/前置条件
-- 支持文本、任务、聚焦、图片、空白与任意原生 JSON 页面，并可编辑页面条件、完整任务体系（提交要求、自动完成、前置任务、奖励等）以及任务页右侧栏（文本块 / 数据行 / 页面链接，可设置物品图标与实时数据 ID，自动导出 `sidebar` JSON 与 KJS 侧栏方法）
-- 右侧使用 **Canvas 2D 原生渲染** 1:1 还原游戏内界面（按 DPR 自动 4×–6× 超采样）：双页/单页书页、聚光灯页、图片页、空白页、节点概览（章节标签/连接线/搜索与书签按钮/未读标记）、索引模式、底部任务提示行与任务页右侧栏（标签展开/收起、滚轮滚动、物品图标与缩进、链接跳转、缺失链接提示；离线预览动态条目显示回退值）；支持悬停原版 tooltip、点击翻页/进入条目，并可切换任务状态（备齐/未备齐/未解锁/已完成）与显示编辑按钮。所有 GUI 贴图、ASCII 字体图集和物品图标均已内嵌，离线可用
+- 支持文本、任务、聚焦、图片、空白与任意原生 JSON 页面，并可编辑页面条件、完整任务体系（提交要求、自动完成、前置任务、奖励等）以及任务页右侧栏（静态文本块 / 数据行 / 页面链接，可设置物品图标与显示文字，自动导出 `sidebar` JSON 与 KJS 侧栏方法）
+- 右侧使用 **Canvas 2D 原生渲染** 1:1 还原游戏内界面（按 DPR 自动 4×–6× 超采样）：双页/单页书页、聚光灯页、图片页、空白页、节点概览（章节标签/连接线/搜索与书签按钮/未读标记）、索引模式、底部任务提示行与任务页右侧栏（标签展开/收起、滚轮滚动、物品图标与文字缩进、链接跳转、缺失链接提示）；支持悬停原版 tooltip、点击翻页/进入条目，并可切换任务状态（备齐/未备齐/未解锁/已完成）与显示编辑按钮。所有 GUI 贴图、ASCII 字体图集和物品图标均已内嵌，离线可用
 - 一键导出 **数据包 ZIP**（可直接解压到 `datapacks/`）、保存/导入项目 JSON、从已有数据包文件夹导入，或生成/复制/下载 **KubeJS 书籍脚本**
 
 ## 构建

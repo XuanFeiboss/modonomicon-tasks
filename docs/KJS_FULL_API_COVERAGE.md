@@ -4,9 +4,9 @@
 
 所有示例位于 `examples/kubejs/by_class/`，每个类型目录自带 `00_shared_*.js` 共享书引导文件；使用说明见 `examples/kubejs/README.md`。
 
-共 13 个 API 类型、235 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
+共 13 个 API 类型、229 个方法示例文件；每个共享类目录额外包含一个 `00_shared_*.js` 用于定义共享示例书，请连同方法文件一起复制。
 
-## ModonomiconTasks（24 个方法）
+## ModonomiconTasks（20 个方法）
 
 - 共享书籍：统一操作内置示例书 `modonomicon_tasks:guide` 中的任务/条件
 
@@ -14,13 +14,11 @@
 - [`ModonomiconTasks/complete.js`](../examples/kubejs/by_class/ModonomiconTasks/complete.js) — `ModonomiconTasks.complete` — `boolean complete(ServerPlayer player, String taskId)` / `boolean complete(ServerPlayer player, String taskId, boolean grantRewards)`
 - [`ModonomiconTasks/evaluate.js`](../examples/kubejs/by_class/ModonomiconTasks/evaluate.js) — `ModonomiconTasks.evaluate` — `void evaluate(ServerPlayer player)`
 - [`ModonomiconTasks/getConditions.js`](../examples/kubejs/by_class/ModonomiconTasks/getConditions.js) — `ModonomiconTasks.getConditions` — `List<String> getConditions()`
-- [`ModonomiconTasks/getSidebarDataIds.js`](../examples/kubejs/by_class/ModonomiconTasks/getSidebarDataIds.js) — `ModonomiconTasks.getSidebarDataIds` — `List<String> getSidebarDataIds()`
 - [`ModonomiconTasks/getProgress.js`](../examples/kubejs/by_class/ModonomiconTasks/getProgress.js) — `ModonomiconTasks.getProgress` — `int getProgress(ServerPlayer player, String taskId)`
 - [`ModonomiconTasks/getTask.js`](../examples/kubejs/by_class/ModonomiconTasks/getTask.js) — `ModonomiconTasks.getTask` — `TaskView getTask(String taskId)`
 - [`ModonomiconTasks/getTaskCount.js`](../examples/kubejs/by_class/ModonomiconTasks/getTaskCount.js) — `ModonomiconTasks.getTaskCount` — `int getTaskCount()`
 - [`ModonomiconTasks/getTasks.js`](../examples/kubejs/by_class/ModonomiconTasks/getTasks.js) — `ModonomiconTasks.getTasks` — `List<TaskView> getTasks()`
 - [`ModonomiconTasks/hasCondition.js`](../examples/kubejs/by_class/ModonomiconTasks/hasCondition.js) — `ModonomiconTasks.hasCondition` — `boolean hasCondition(String conditionId)`
-- [`ModonomiconTasks/hasSidebarData.js`](../examples/kubejs/by_class/ModonomiconTasks/hasSidebarData.js) — `ModonomiconTasks.hasSidebarData` — `boolean hasSidebarData(String providerId)`
 - [`ModonomiconTasks/hasTask.js`](../examples/kubejs/by_class/ModonomiconTasks/hasTask.js) — `ModonomiconTasks.hasTask` — `boolean hasTask(String taskId)`
 - [`ModonomiconTasks/isAvailable.js`](../examples/kubejs/by_class/ModonomiconTasks/isAvailable.js) — `ModonomiconTasks.isAvailable` — `boolean isAvailable(ServerPlayer player, String taskId)`
 - [`ModonomiconTasks/isCompleted.js`](../examples/kubejs/by_class/ModonomiconTasks/isCompleted.js) — `ModonomiconTasks.isCompleted` — `boolean isCompleted(ServerPlayer player, String taskId)`
@@ -28,12 +26,10 @@
 - [`ModonomiconTasks/refresh.js`](../examples/kubejs/by_class/ModonomiconTasks/refresh.js) — `ModonomiconTasks.refresh` — `void refresh(ServerPlayer player)`
 - [`ModonomiconTasks/refreshAll.js`](../examples/kubejs/by_class/ModonomiconTasks/refreshAll.js) — `ModonomiconTasks.refreshAll` — `void refreshAll()`
 - [`ModonomiconTasks/registerCondition.js`](../examples/kubejs/by_class/ModonomiconTasks/registerCondition.js) — `ModonomiconTasks.registerCondition` — `boolean registerCondition(String conditionId, Predicate<ServerPlayer> predicate)` / `boolean registerCondition(String conditionId, String tooltip, BiPredicate<ServerPlayer, ConditionContext> predicate)`
-- [`ModonomiconTasks/registerSidebarData.js`](../examples/kubejs/by_class/ModonomiconTasks/registerSidebarData.js) — `ModonomiconTasks.registerSidebarData` — `boolean registerSidebarData(String providerId, Function<ServerPlayer, Object> provider)`
 - [`ModonomiconTasks/removeProgress.js`](../examples/kubejs/by_class/ModonomiconTasks/removeProgress.js) — `ModonomiconTasks.removeProgress` — `boolean removeProgress(ServerPlayer player, String taskId, int delta)` / `boolean removeProgress(ServerPlayer player, String taskId, int delta, boolean grantRewards)`
 - [`ModonomiconTasks/reset.js`](../examples/kubejs/by_class/ModonomiconTasks/reset.js) — `ModonomiconTasks.reset` — `boolean reset(ServerPlayer player, String taskId)`
 - [`ModonomiconTasks/setProgress.js`](../examples/kubejs/by_class/ModonomiconTasks/setProgress.js) — `ModonomiconTasks.setProgress` — `boolean setProgress(ServerPlayer player, String taskId, int value)` / `boolean setProgress(ServerPlayer player, String taskId, int value, boolean grantRewards)`
 - [`ModonomiconTasks/unregisterCondition.js`](../examples/kubejs/by_class/ModonomiconTasks/unregisterCondition.js) — `ModonomiconTasks.unregisterCondition` — `boolean unregisterCondition(String conditionId)`
-- [`ModonomiconTasks/unregisterSidebarData.js`](../examples/kubejs/by_class/ModonomiconTasks/unregisterSidebarData.js) — `ModonomiconTasks.unregisterSidebarData` — `boolean unregisterSidebarData(String providerId)`
 
 ## TaskEditor（40 个方法）
 
@@ -230,14 +226,12 @@
 - [`EntryEditor/setX.js`](../examples/kubejs/by_class/EntryEditor/setX.js) — `EntryEditor.setX` — `EntryEditor setX(int x)`
 - [`EntryEditor/setY.js`](../examples/kubejs/by_class/EntryEditor/setY.js) — `EntryEditor.setY` — `EntryEditor setY(int y)`
 
-## PageEditor（28 个方法）
+## PageEditor（26 个方法）
 
 - 共享书籍：共享示例书 `kjsdemo:pageeditor_demo`（由 `00_shared_pageeditor.js` 创建）
 - 共享书引导文件：[`PageEditor/00_shared_pageeditor.js`](../examples/kubejs/by_class/PageEditor/00_shared_pageeditor.js)
 
 - [`PageEditor/addSidebarData.js`](../examples/kubejs/by_class/PageEditor/addSidebarData.js) — `PageEditor.addSidebarData` — `PageEditor addSidebarData(String key, String value)` / `PageEditor addSidebarData(String key, String value, String icon)`
-- [`PageEditor/addSidebarDynamicData.js`](../examples/kubejs/by_class/PageEditor/addSidebarDynamicData.js) — `PageEditor.addSidebarDynamicData` — `PageEditor addSidebarDynamicData(String key, String providerId)` / `PageEditor addSidebarDynamicData(String key, String providerId, String fallback)` / `PageEditor addSidebarDynamicData(String key, String providerId, String fallback, String icon)`
-- [`PageEditor/addSidebarDynamicText.js`](../examples/kubejs/by_class/PageEditor/addSidebarDynamicText.js) — `PageEditor.addSidebarDynamicText` — `PageEditor addSidebarDynamicText(String title, String providerId)` / `PageEditor addSidebarDynamicText(String title, String providerId, String fallback)` / `PageEditor addSidebarDynamicText(String title, String providerId, String fallback, String icon)`
 - [`PageEditor/addSidebarLink.js`](../examples/kubejs/by_class/PageEditor/addSidebarLink.js) — `PageEditor.addSidebarLink` — `PageEditor addSidebarLink(String label, String entryId) / PageEditor addSidebarLink(String label, String entryId, int page) / PageEditor addSidebarLink(String label, String bookId, String entryId, int page)`
 - [`PageEditor/addSidebarLinkAnchor.js`](../examples/kubejs/by_class/PageEditor/addSidebarLinkAnchor.js) — `PageEditor.addSidebarLinkAnchor` — `PageEditor addSidebarLinkAnchor(String label, String entryId, String anchor) / PageEditor addSidebarLinkAnchor(String label, String bookId, String entryId, String anchor)`
 - [`PageEditor/addSidebarText.js`](../examples/kubejs/by_class/PageEditor/addSidebarText.js) — `PageEditor.addSidebarText` — `PageEditor addSidebarText(String title, String text)` / `PageEditor addSidebarText(String title, String text, String icon)`

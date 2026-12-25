@@ -31,9 +31,6 @@ public final class ModNetwork {
         registrar.playToClient(TaskStateSyncMessage.TYPE, TaskStateSyncMessage.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> com.xuanfeiboss.modonomicon_tasks.client.TaskClientPacketHandler.handle(payload)));
 
-        registrar.playToClient(SidebarDataSyncMessage.TYPE, SidebarDataSyncMessage.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> com.xuanfeiboss.modonomicon_tasks.client.SidebarClientData.update(payload.values())));
-
         registrar.playToServer(RequestEditorOpenMessage.TYPE, RequestEditorOpenMessage.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     if (context.player() instanceof ServerPlayer player) {
@@ -71,10 +68,6 @@ public final class ModNetwork {
     }
 
     public static void sendToPlayer(ServerPlayer player, TaskStateSyncMessage message) {
-        PacketDistributor.sendToPlayer(player, message);
-    }
-
-    public static void sendToPlayer(ServerPlayer player, SidebarDataSyncMessage message) {
         PacketDistributor.sendToPlayer(player, message);
     }
 

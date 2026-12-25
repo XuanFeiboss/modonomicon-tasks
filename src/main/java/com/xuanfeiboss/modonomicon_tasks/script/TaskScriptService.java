@@ -12,7 +12,6 @@ import com.xuanfeiboss.modonomicon_tasks.book.BookTaskPage;
 import com.xuanfeiboss.modonomicon_tasks.book.TaskDefinition;
 import com.xuanfeiboss.modonomicon_tasks.condition.ScriptConditionRegistry;
 import com.xuanfeiboss.modonomicon_tasks.editor.TaskEditorService;
-import com.xuanfeiboss.modonomicon_tasks.sidebar.SidebarDataRegistry;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskCatalog;
 import com.xuanfeiboss.modonomicon_tasks.task.TaskManager;
 import net.minecraft.resources.ResourceLocation;
@@ -72,7 +71,6 @@ public final class TaskScriptService {
         MODIFIERS.clear();
         WARNED_MISSING.clear();
         ScriptConditionRegistry.clear();
-        SidebarDataRegistry.clear();
         TaskCatalog.invalidate();
         pendingSync = true;
     }

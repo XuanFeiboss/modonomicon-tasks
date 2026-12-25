@@ -20,10 +20,7 @@ import java.util.List;
  *     <li>{@code link}: a clickable link to another book entry (and optionally a specific page or anchor).</li>
  * </ul>
  *
- * <p>Every entry may also define an {@code icon} item id shown before its content, and text/data
- * entries may define a {@code provider} id registered from KubeJS through
- * {@code ModonomiconTasks.registerSidebarData(id, player => value)}. Dynamic providers replace the
- * entry's {@code value} while available; the static value acts as the fallback.</p>
+ * <p>Every entry may also define an {@code icon} item id shown before its content.</p>
  */
 public final class TaskSidebar {
     public static final String TYPE_TEXT = "text";
@@ -88,20 +85,6 @@ public final class TaskSidebar {
         this.entries.add(entry);
     }
 
-    public void addDynamicData(String key, String provider, String fallback, String icon) {
-        Entry entry = Entry.data(key, fallback);
-        entry.provider = provider == null ? "" : provider.trim();
-        entry.icon = icon == null ? "" : icon.trim();
-        this.entries.add(entry);
-    }
-
-    public void addDynamicText(String title, String provider, String fallback, String icon) {
-        Entry entry = Entry.text(title, fallback);
-        entry.provider = provider == null ? "" : provider.trim();
-        entry.icon = icon == null ? "" : icon.trim();
-        this.entries.add(entry);
-    }
-
     public void addLink(String label, String book, String entry, int page, String anchor) {
         this.entries.add(Entry.link(label, book, entry, page, anchor));
     }
@@ -152,8 +135,6 @@ public final class TaskSidebar {
             int page = json.has("page") ? GsonHelper.getAsInt(json, "page", -1) : -1;
             String anchor = firstString(json, "anchor", "");
             String icon = firstString(json, "icon", firstString(json, "icon_item", ""));
-            String provider = firstString(json, "provider",
-                    firstString(json, "data_provider", firstString(json, "dynamic", "")));
             if (type.isBlank()) {
                 if (!entry.isBlank()) {
                     type = TYPE_LINK;
@@ -165,7 +146,6 @@ public final class TaskSidebar {
             }
             Entry parsed = new Entry(type, label, value, book, entry, page, anchor);
             parsed.icon = icon;
-            parsed.provider = provider;
             target.add(parsed);
         }
     }
@@ -196,7 +176,6 @@ public final class TaskSidebar {
             buffer.writeVarInt(entry.page);
             writeUtf(buffer, entry.anchor);
             writeUtf(buffer, entry.icon);
-            writeUtf(buffer, entry.provider);
         }
     }
 
@@ -213,7 +192,6 @@ public final class TaskSidebar {
                     buffer.readUtf(),
                     buffer.readUtf(),
                     buffer.readVarInt(),
-                    buffer.readUtf(),
                     buffer.readUtf(),
                     buffer.readUtf()
             ));
@@ -260,18 +238,16 @@ public final class TaskSidebar {
         public String anchor = "";
         /** Optional item id (e.g. {@code minecraft:gold_ingot}) drawn before the entry content. */
         public String icon = "";
-        /** Optional KubeJS sidebar data provider id. When registered, its live value replaces {@link #value}. */
-        public String provider = "";
 
         public Entry() {
         }
 
         public Entry(String type, String label, String value, String book, String entry, int page, String anchor) {
-            this(type, label, value, book, entry, page, anchor, "", "");
+            this(type, label, value, book, entry, page, anchor, "");
         }
 
         public Entry(String type, String label, String value, String book, String entry, int page, String anchor,
-                     String icon, String provider) {
+                     String icon) {
             this.type = type == null ? TYPE_TEXT : type;
             this.label = label == null ? "" : label;
             this.value = value == null ? "" : value;
@@ -280,7 +256,6 @@ public final class TaskSidebar {
             this.page = page;
             this.anchor = anchor == null ? "" : anchor;
             this.icon = icon == null ? "" : icon;
-            this.provider = provider == null ? "" : provider;
         }
 
         public static Entry text(String title, String text) {
@@ -297,7 +272,7 @@ public final class TaskSidebar {
 
         public Entry copy() {
             return new Entry(this.type, this.label, this.value, this.book, this.entry, this.page, this.anchor,
-                    this.icon, this.provider);
+                    this.icon);
         }
 
         public void normalize() {
@@ -314,9 +289,7 @@ public final class TaskSidebar {
             if (this.entry == null) this.entry = "";
             if (this.anchor == null) this.anchor = "";
             if (this.icon == null) this.icon = "";
-            if (this.provider == null) this.provider = "";
             this.icon = this.icon.trim();
-            this.provider = this.provider.trim();
             if (this.page < -1) this.page = -1;
         }
 
@@ -324,16 +297,11 @@ public final class TaskSidebar {
             return this.icon != null && !this.icon.isBlank();
         }
 
-        public boolean hasProvider() {
-            return this.provider != null && !this.provider.isBlank();
-        }
-
         public boolean matchesQuery(String lower) {
             return this.label.toLowerCase().contains(lower)
                     || this.value.toLowerCase().contains(lower)
                     || this.entry.toLowerCase().contains(lower)
-                    || this.icon.toLowerCase().contains(lower)
-                    || this.provider.toLowerCase().contains(lower);
+                    || this.icon.toLowerCase().contains(lower);
         }
     }
 }

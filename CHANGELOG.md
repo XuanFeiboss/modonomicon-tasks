@@ -1,5 +1,13 @@
 # 更新日志
 
+## 1.1.7
+
+- 任务页右侧栏改为**纯静态内容**：
+  - 移除 1.1.6 的 KJS 实时数据 provider 机制：删除 `ModonomiconTasks.registerSidebarData / unregisterSidebarData / hasSidebarData / getSidebarDataIds`、`PageEditor.addSidebarDynamicData / addSidebarDynamicText`、服务端定时求值与 `modonomicon_tasks:sidebar_data_sync` 同步数据包；侧栏文本、数据行与链接只显示配置的静态文字，并随任务页数据正常同步到客户端
+  - 保留并完善 KJS 静态自定义侧栏条目的**图标与文字**：`addSidebarText(title, text, icon)` / `addSidebarData(key, value, icon)` 直接指定文字与 16×16 物品图标；链接条目用 `label` 自定义文字，并可用 `setSidebarEntryIcon(index, icon)` 为任意条目设置或清除图标；侧栏 JSON 保留 `icon`（别名 `icon_item`），不再解析动态数据字段
+- 离线编辑器 `tools/modonomicon-book-studio.html` 移除「实时数据 ID」输入、动态 KJS 生成与预览提示；保留图标物品 ID 输入、Canvas 16×16 图标绘制与文字缩进、JSON `icon` 导出；内置示例任务页侧栏改为纯静态演示条目（自定义图标 + 文字）
+- 示例库移除 6 个动态数据方法示例（13 个 API 类型、229 个方法示例文件），更新静态图标相关示例与文档：`README.md`、`docs/USAGE_zh-CN.md`、`docs/KJS_FULL_API_COVERAGE.md`、`examples/kubejs/INDEX.md`、`examples/kubejs/README.md`
+
 ## 1.1.6
 
 - 任务页右侧栏支持**物品图标**与 **KJS 实时更新数据**：
