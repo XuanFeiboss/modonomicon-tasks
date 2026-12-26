@@ -1,0 +1,29 @@
+{
+  "minecraft": {
+    "version": "1.21.1",
+    "modLoaders": [
+      {
+        "id": "neoforge-21.1.265",
+        "primary": true
+      }
+    ]
+  },
+  "manifestType": "minecraftModpack",
+  "manifestVersion": 1,
+  "name": "Modonomicon Tasks",
+  "version": "1.1.7",
+  "author": "xuanfeiboss",
+  "files": [
+    {
+      "projectID": 538392,
+      "fileID": 10412313,
+      "required": true
+    },
+    {
+      "projectID": 238086,
+      "fileID": 9396059,
+      "required": true
+    }
+  ],
+  "overrides": "overrides"
+}
